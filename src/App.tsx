@@ -124,17 +124,12 @@ export function App() {
     if (typeof window === 'undefined') return;
     const checkKeyboard = () => {
       const vv = window.visualViewport;
-      const activeTag = document.activeElement?.tagName;
-      const isInputFocused = activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT';
       const viewportShrank = vv ? window.innerHeight - vv.height > 140 : false;
-      setIsMobileKeyboardOpen(window.innerWidth < 768 && (isInputFocused || viewportShrank));
+      setIsMobileKeyboardOpen(window.innerWidth < 768 && viewportShrank);
     };
     window.visualViewport?.addEventListener('resize', checkKeyboard);
-    window.addEventListener('focusin', checkKeyboard);
-    window.addEventListener('focusout', () => setTimeout(checkKeyboard, 80));
     return () => {
       window.visualViewport?.removeEventListener('resize', checkKeyboard);
-      window.removeEventListener('focusin', checkKeyboard);
     };
   }, []);
   const [isNotificationBoxOpen, setIsNotificationBoxOpen] = useState(false);
@@ -489,7 +484,7 @@ export function App() {
   }
 
   return (
-    <div className="min-h-screen bg-[var(--wr-background)] text-[var(--wr-text)] flex flex-col antialiased overflow-x-hidden">
+    <div className="min-h-screen bg-[var(--wr-background)] text-[var(--wr-text)] flex flex-col antialiased overflow-x-clip">
       {/* Unified Single-Row Application Header (Warm Espresso with Gold Bottom Border) */}
       <header className="no-print bg-[var(--wr-espresso)] text-[var(--wr-background)] shrink-0 border-b-2 border-[var(--wr-gold)] shadow-sm sticky top-0 z-40 px-3 lg:px-5 min-h-[64px] md:h-[74px] flex items-center justify-between gap-2 safe-area-pt">
         {/* LEFT: Brand Identity + Vertical Separator */}
@@ -817,7 +812,11 @@ export function App() {
       {/* Workspace Body: Full-Width Main Content */}
       <div className="flex-1 flex flex-col min-h-0">
         {/* Main Workspace Area */}
-        <main className="no-print flex-1 min-w-0 p-2 pb-[calc(8.5rem+env(safe-area-inset-bottom))] md:px-4 md:py-3 md:pb-3 w-full mx-auto overflow-x-hidden">
+        <main className={`no-print flex-1 min-w-0 w-full mx-auto overflow-x-clip ${
+          activeSection === 'billing'
+            ? 'px-2 pt-1 pb-0 md:px-4 md:py-3'
+            : 'px-2 pt-1.5 pb-[calc(8.5rem+env(safe-area-inset-bottom))] md:px-4 md:py-3 md:pb-3'
+        }`}>
           <WorkspaceErrorBoundary onReset={() => setActiveSection('billing')}>
             <Suspense fallback={
               <div className="flex items-center justify-center min-h-[350px] text-xs font-bold text-[#64748B]">
@@ -896,7 +895,7 @@ export function App() {
 
       {/* Mobile Fixed 5-Tab Bottom Navigation Bar: Tables, POS, Sales, Menu, More */}
       {!isMobileKeyboardOpen && (
-      <nav className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[var(--wr-espresso)] text-[var(--wr-background)] border-t border-[var(--wr-gold)] flex items-center justify-around py-1.5 px-2 shadow-2xl safe-area-pb">
+      <nav className="md:hidden fixed bottom-0 left-0 right-0 z-40 min-h-[60px] bg-[var(--wr-espresso)] text-[var(--wr-background)] border-t border-[var(--wr-gold)] flex items-center justify-around py-1.5 px-2 shadow-2xl safe-area-pb">
         {(['tables', 'billing', 'sales', 'products'] as const)
           .map((id) => navItems.find((item) => item.id === id))
           .filter((item): item is NonNullable<typeof item> => Boolean(item))

@@ -94,6 +94,7 @@ export const BillingSection: React.FC<BillingSectionProps> = ({ isActiveTab = tr
   const [isCustomerDropdownOpen, setIsCustomerDropdownOpen] = useState(false);
   const [isMobileDropdownOpen, setIsMobileDropdownOpen] = useState(false);
   const [isAddCustomerModalOpen, setIsAddCustomerModalOpen] = useState(false);
+  const [isMobileCashDrawerOpen, setIsMobileCashDrawerOpen] = useState(false);
   const [selectedCustomerIndex, setSelectedCustomerIndex] = useState(-1);
   const [selectedMobileIndex, setSelectedMobileIndex] = useState(-1);
   const customerContainerRef = useRef<HTMLDivElement>(null);
@@ -202,7 +203,9 @@ export const BillingSection: React.FC<BillingSectionProps> = ({ isActiveTab = tr
   useEffect(() => {
     loadProducts();
     restoreActiveCartFromIndexedDB().then(() => {
-      setTimeout(() => barcodeInputRef.current?.focus(), 150);
+      if (typeof window !== 'undefined' && window.innerWidth >= 768) {
+        setTimeout(() => barcodeInputRef.current?.focus(), 150);
+      }
     });
     checkConnectionStatus();
 
@@ -1467,11 +1470,11 @@ export const BillingSection: React.FC<BillingSectionProps> = ({ isActiveTab = tr
       )}
 
       {/* Scrollable Order Lines (+ Mobile Order Controls when isSheet) */}
-      <div className="flex-1 overflow-y-auto min-h-0 px-3 sm:px-4 space-y-3">
+      <div className={`flex-1 overflow-y-auto min-h-0 px-3 sm:px-4 ${isSheet ? 'space-y-2' : 'space-y-3'}`}>
         {isSheet && (
-          <div className="space-y-2.5 pt-1">
+          <div className="space-y-1.5 pt-1">
             {/* Order Type + Table Switcher */}
-            <div className="grid grid-cols-3 gap-1.5 bg-[var(--wr-background)] p-1 rounded-lg border border-[var(--wr-border)]">
+            <div className="grid grid-cols-3 gap-1 bg-[var(--wr-background)] p-1 rounded-lg border border-[var(--wr-border)]">
               {([
                 ...(billingSettings?.enableTableManagement !== false
                   ? [{ id: 'dine_in' as const, label: 'Dine in', icon: <UtensilsCrossed className="w-3.5 h-3.5" strokeWidth={1.5} /> }]
@@ -1483,7 +1486,7 @@ export const BillingSection: React.FC<BillingSectionProps> = ({ isActiveTab = tr
                   key={ot.id}
                   type="button"
                   onClick={() => setOrderContext({ orderType: ot.id })}
-                  className={`min-h-[40px] flex items-center justify-center gap-1 rounded-md text-[12px] font-medium cursor-pointer transition-colors ${
+                  className={`min-h-[38px] flex items-center justify-center gap-1 rounded-md text-[12px] font-medium cursor-pointer transition-colors ${
                     orderType === ot.id
                       ? 'bg-[var(--wr-espresso)] text-[var(--wr-background)]'
                       : 'text-[var(--wr-text-secondary)] hover:text-[var(--wr-text)]'
@@ -1502,7 +1505,7 @@ export const BillingSection: React.FC<BillingSectionProps> = ({ isActiveTab = tr
                   setIsMobileOrderSheetOpen(false);
                   onNavigateToTables?.();
                 }}
-                className="w-full min-h-[44px] px-3 rounded-lg bg-[var(--wr-background)] border border-[var(--wr-border)] flex items-center justify-between text-[13px] text-[var(--wr-text)] cursor-pointer"
+                className="w-full min-h-[40px] px-3 rounded-lg bg-[var(--wr-background)] border border-[var(--wr-border)] flex items-center justify-between text-[13px] text-[var(--wr-text)] cursor-pointer"
               >
                 <span className="flex items-center gap-2">
                   <UtensilsCrossed className="w-4 h-4 text-[var(--wr-text-secondary)]" strokeWidth={1.5} />
@@ -1516,7 +1519,7 @@ export const BillingSection: React.FC<BillingSectionProps> = ({ isActiveTab = tr
             <div className="relative">
               <div className="flex items-center gap-1.5">
                 <div className="relative flex-1 min-w-0">
-                  <User className="w-4 h-4 text-[var(--wr-text-muted)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" strokeWidth={1.5} />
+                  <User className="w-4 h-4 text-[var(--wr-text-muted)] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" strokeWidth={1.5} />
                   <input
                     type="text"
                     value={customerName}
@@ -1526,13 +1529,13 @@ export const BillingSection: React.FC<BillingSectionProps> = ({ isActiveTab = tr
                       setIsCustomerDropdownOpen(true);
                     }}
                     placeholder="Customer (Cash Customer)"
-                    className="w-full min-h-[44px] pl-9 pr-3 bg-[var(--wr-background)] border border-[var(--wr-border)] rounded-lg text-[14px] text-[var(--wr-text)] placeholder:text-[var(--wr-text-muted)] focus:outline-none focus:border-[var(--wr-primary)]"
+                    className="w-full min-h-[40px] pl-8 pr-2.5 bg-[var(--wr-background)] border border-[var(--wr-border)] rounded-lg text-[13px] text-[var(--wr-text)] placeholder:text-[var(--wr-text-muted)] focus:outline-none focus:border-[var(--wr-primary)]"
                   />
                 </div>
                 <button
                   type="button"
                   onClick={() => setIsAddCustomerModalOpen(true)}
-                  className="min-h-[44px] px-3 rounded-lg bg-[var(--wr-background)] hover:bg-[var(--wr-surface-muted)] border border-[var(--wr-border)] text-[12px] font-medium text-[var(--wr-text)] shrink-0 cursor-pointer"
+                  className="min-h-[40px] px-2.5 rounded-lg bg-[var(--wr-background)] hover:bg-[var(--wr-surface-muted)] border border-[var(--wr-border)] text-[12px] font-medium text-[var(--wr-text)] shrink-0 cursor-pointer"
                   title="Add Customer"
                 >
                   + Client
@@ -1599,7 +1602,7 @@ export const BillingSection: React.FC<BillingSectionProps> = ({ isActiveTab = tr
             items.map((item) => {
               const itemTitle = item.productName.toLowerCase().replace(/\b\w/g, (ch) => ch.toUpperCase());
               return (
-                <div key={item.id} className="py-2.5 flex items-center justify-between gap-2">
+                <div key={item.id} className={`${isSheet ? 'py-1.5' : 'py-2.5'} flex items-center justify-between gap-2`}>
                   <div className="flex-1 min-w-0">
                     <div className="text-[14px] font-medium text-[var(--wr-text)] truncate">
                       {itemTitle}
@@ -1815,37 +1818,56 @@ export const BillingSection: React.FC<BillingSectionProps> = ({ isActiveTab = tr
       </div>
 
       {/* Check Footer: Totals, Payment Mode & Primary Action (Always visible while cart scrolls) */}
-      <div className="border-t border-[var(--wr-border)] bg-[var(--wr-background)]/90 p-3 sm:p-4 space-y-2.5 shrink-0">
-        <div className="space-y-1 text-[13px]">
-          <div className="flex justify-between text-[var(--wr-text-secondary)]">
-            <span>Subtotal</span>
-            <span className="font-mono tabular-nums text-[var(--wr-text)]">₹{totals.subtotal.toFixed(2)}</span>
-          </div>
-          {totals.totalDiscount > 0 && (
-            <div className="flex justify-between text-[var(--wr-success)]">
-              <span>Discount</span>
-              <span className="font-mono tabular-nums">-₹{totals.totalDiscount.toFixed(2)}</span>
+      <div className={`border-t border-[var(--wr-border)] bg-[var(--wr-background)]/95 ${isSheet ? 'px-3 py-2 space-y-1.5' : 'p-4 space-y-2.5'} shrink-0`}>
+        {isSheet ? (
+          <div className="flex items-baseline justify-between gap-2">
+            <div className="min-w-0">
+              <span className="text-[14px] font-medium text-[var(--wr-text)]">Total amount</span>
+              {(totals.totalDiscount > 0 || deliveryPackingFee > 0 || isGstEnabled) && (
+                <div className="text-[11px] text-[var(--wr-text-muted)] font-mono truncate tabular-nums">
+                  Sub ₹{totals.subtotal.toFixed(0)}
+                  {totals.totalDiscount > 0 ? ` · Disc -₹${totals.totalDiscount.toFixed(0)}` : ''}
+                  {deliveryPackingFee > 0 ? ` · Pack ₹${deliveryPackingFee.toFixed(0)}` : ''}
+                  {isGstEnabled ? ` · GST ₹${totals.totalGst.toFixed(0)}` : ''}
+                </div>
+              )}
             </div>
-          )}
-          {deliveryPackingFee > 0 && (
-            <div className="flex justify-between text-[var(--wr-text-secondary)]">
-              <span>Packing charge (Delivery)</span>
-              <span className="font-mono tabular-nums text-[var(--wr-text)]">₹{deliveryPackingFee.toFixed(2)}</span>
-            </div>
-          )}
-          {isGstEnabled && (
-            <div className="flex justify-between text-[var(--wr-text-secondary)]">
-              <span>GST</span>
-              <span className="font-mono tabular-nums text-[var(--wr-text)]">₹{totals.totalGst.toFixed(2)}</span>
-            </div>
-          )}
-          <div className="flex items-baseline justify-between pt-1.5 border-t border-[var(--wr-border)]">
-            <span className="text-[14px] font-medium text-[var(--wr-text)]">Total amount</span>
-            <span className="text-[20px] sm:text-[22px] font-semibold font-mono text-[var(--wr-text)] tabular-nums">
+            <span className="text-[19px] font-semibold font-mono text-[var(--wr-text)] tabular-nums shrink-0">
               {formatCurrency(finalPayableAfterWallet)}
             </span>
           </div>
-        </div>
+        ) : (
+          <div className="space-y-1 text-[13px]">
+            <div className="flex justify-between text-[var(--wr-text-secondary)]">
+              <span>Subtotal</span>
+              <span className="font-mono tabular-nums text-[var(--wr-text)]">₹{totals.subtotal.toFixed(2)}</span>
+            </div>
+            {totals.totalDiscount > 0 && (
+              <div className="flex justify-between text-[var(--wr-success)]">
+                <span>Discount</span>
+                <span className="font-mono tabular-nums">-₹{totals.totalDiscount.toFixed(2)}</span>
+              </div>
+            )}
+            {deliveryPackingFee > 0 && (
+              <div className="flex justify-between text-[var(--wr-text-secondary)]">
+                <span>Packing charge (Delivery)</span>
+                <span className="font-mono tabular-nums text-[var(--wr-text)]">₹{deliveryPackingFee.toFixed(2)}</span>
+              </div>
+            )}
+            {isGstEnabled && (
+              <div className="flex justify-between text-[var(--wr-text-secondary)]">
+                <span>GST</span>
+                <span className="font-mono tabular-nums text-[var(--wr-text)]">₹{totals.totalGst.toFixed(2)}</span>
+              </div>
+            )}
+            <div className="flex items-baseline justify-between pt-1.5 border-t border-[var(--wr-border)]">
+              <span className="text-[14px] font-medium text-[var(--wr-text)]">Total amount</span>
+              <span className="text-[22px] font-semibold font-mono text-[var(--wr-text)] tabular-nums">
+                {formatCurrency(finalPayableAfterWallet)}
+              </span>
+            </div>
+          </div>
+        )}
 
         {/* Payment Mode Selector: fits 360px cleanly with no cut-off text */}
         <div className="grid grid-cols-5 gap-1">
@@ -1879,7 +1901,7 @@ export const BillingSection: React.FC<BillingSectionProps> = ({ isActiveTab = tr
                     setOnlineTenderedInput('0');
                   }
                 }}
-                className={`min-h-[44px] flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1 px-1 py-1.5 rounded-lg text-[12px] font-medium border cursor-pointer transition-colors disabled:opacity-45 whitespace-nowrap ${
+                className={`${isSheet ? 'min-h-[40px] py-1' : 'min-h-[44px] py-1.5'} flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1 px-1 rounded-lg text-[12px] font-medium border cursor-pointer transition-colors disabled:opacity-45 whitespace-nowrap ${
                   isSelected
                     ? 'bg-[var(--wr-espresso)] text-[var(--wr-background)] border-[var(--wr-espresso)]'
                     : 'bg-[var(--wr-surface)] text-[var(--wr-text-secondary)] border-[var(--wr-border)] hover:bg-[var(--wr-surface-muted)] hover:text-[var(--wr-text)]'
@@ -1892,8 +1914,78 @@ export const BillingSection: React.FC<BillingSectionProps> = ({ isActiveTab = tr
           })}
         </div>
 
-        {/* Cash Tendered / Split Cash + UPI / Return Change Drawer */}
-        {items.length > 0 && (paymentMode === 'cash' || paymentMode === 'split') && (
+        {/* Cash Tendered (collapsed behind "Cash received" tap on mobile sheet) / Split Cash + UPI */}
+        {items.length > 0 && paymentMode === 'cash' && isSheet && (
+          <div className="rounded-lg bg-[var(--wr-surface)] border border-[var(--wr-border)] overflow-hidden">
+            <button
+              type="button"
+              onClick={() => setIsMobileCashDrawerOpen((v) => !v)}
+              className="w-full min-h-[38px] px-2.5 flex items-center justify-between text-[12px] font-medium text-[var(--wr-text-secondary)] hover:text-[var(--wr-text)] cursor-pointer"
+            >
+              <span>Cash received</span>
+              <span className="flex items-center gap-1.5 font-mono text-[var(--wr-text)] tabular-nums">
+                {cashTenderedInput ? `₹${cashTenderedInput}` : 'Exact'}
+                {changeReturnAmount > 0 && (
+                  <span className="text-[var(--wr-success)]">(Chg ₹{changeReturnAmount.toFixed(0)})</span>
+                )}
+                {isMobileCashDrawerOpen ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+              </span>
+            </button>
+            {isMobileCashDrawerOpen && (
+              <div className="p-2.5 pt-1.5 border-t border-[var(--wr-border)] space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[12px] text-[var(--wr-text-secondary)]">Amount</span>
+                  <input
+                    type="number"
+                    step="0.01"
+                    min={0}
+                    value={cashTenderedInput}
+                    {...selectAllOnTap}
+                    onChange={(e) => {
+                      setCashTenderedInput(e.target.value);
+                      setOnlineTenderedInput('0');
+                    }}
+                    placeholder={finalPayableAfterWallet.toFixed(0)}
+                    className="w-28 min-h-[40px] px-2.5 bg-[var(--wr-background)] border border-[var(--wr-border)] rounded-lg text-right font-mono text-[14px] font-medium text-[var(--wr-text)] focus:outline-none focus:border-[var(--wr-primary)] focus:bg-[var(--wr-surface)] tabular-nums"
+                  />
+                </div>
+                <div className="flex items-center gap-1.5">
+                  {[100, 200, 500, 2000].map((note) => (
+                    <button
+                      key={note}
+                      type="button"
+                      onClick={() => {
+                        setCashTenderedInput(String(note));
+                        setOnlineTenderedInput('0');
+                      }}
+                      className="flex-1 min-h-[36px] py-1 rounded bg-[var(--wr-background)] hover:bg-[var(--wr-surface-muted)] border border-[var(--wr-border)] text-[12px] font-mono text-[var(--wr-text-secondary)] hover:text-[var(--wr-text)] cursor-pointer transition-colors tabular-nums"
+                    >
+                      ₹{note}
+                    </button>
+                  ))}
+                </div>
+                <div className="flex items-center justify-between pt-1 border-t border-[var(--wr-border)] text-[12px]">
+                  <span className="text-[var(--wr-text-secondary)]">
+                    {creditDueAmount > 0 ? 'Balance due' : 'Return change'}
+                  </span>
+                  <span
+                    className={`font-mono font-medium tabular-nums ${
+                      creditDueAmount > 0
+                        ? 'text-[var(--wr-danger)]'
+                        : changeReturnAmount > 0
+                        ? 'text-[var(--wr-success)]'
+                        : 'text-[var(--wr-text-muted)]'
+                    }`}
+                  >
+                    ₹{(creditDueAmount > 0 ? creditDueAmount : changeReturnAmount).toFixed(2)}
+                  </span>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
+        {items.length > 0 && ((paymentMode === 'cash' && !isSheet) || paymentMode === 'split') && (
           <div className="p-2.5 rounded-lg bg-[var(--wr-surface)] border border-[var(--wr-border)] space-y-2">
             {paymentMode === 'cash' ? (
               <>
@@ -2018,18 +2110,18 @@ export const BillingSection: React.FC<BillingSectionProps> = ({ isActiveTab = tr
   );
 
   return (
-    <div className={`flex flex-col ${isDenseLaptop ? 'lg:h-[calc(100vh-5.4rem)] lg:gap-3' : 'lg:h-[calc(100vh-6rem)] lg:gap-4'} gap-2.5 bg-[var(--wr-background)] p-1.5 sm:p-3 lg:p-4 rounded-xl lg:rounded-2xl text-[var(--wr-text)] font-normal ${
+    <div className={`flex flex-col h-[calc(100dvh-64px-60px-env(safe-area-inset-bottom))] md:h-[calc(100dvh-74px-1.5rem)] ${isDenseLaptop ? 'lg:h-[calc(100vh-5.4rem)] lg:gap-3' : 'lg:h-[calc(100vh-6rem)] lg:gap-4'} gap-1.5 bg-[var(--wr-background)] p-0 lg:p-4 rounded-xl lg:rounded-2xl text-[var(--wr-text)] font-normal ${
       isReturnMode ? 'bg-rose-50/70 border border-rose-300' : ''
     }`}>
-      {/* Sticky Top Bar on Mobile: Table / Order Context | Search | Mode */}
-      <div className="sticky top-[64px] md:static z-20 flex flex-wrap items-center justify-between gap-2 lg:gap-3 bg-[var(--wr-surface)] border border-[var(--wr-border)] rounded-xl px-2.5 py-2 lg:px-4 lg:py-2.5 shrink-0 shadow-[0_1px_2px_rgba(31,27,22,0.04)]">
-        {/* Left: Table Selector or Order Mode */}
-        <div className="flex items-center gap-2">
-          {billingSettings?.enableTableManagement !== false && orderType === 'dine_in' ? (
+      {/* Top Region: Order Type / Table / Search + Mobile Category Chips */}
+      <div className="flex flex-col gap-1.5 shrink-0">
+        <div className="flex flex-wrap items-center justify-between gap-2 lg:gap-3 bg-[var(--wr-surface)] border border-[var(--wr-border)] rounded-xl px-2.5 py-2 lg:px-4 lg:py-2.5 shadow-[0_1px_2px_rgba(31,27,22,0.04)]">
+          {/* Left: Table Selector (only when Dine in is active) */}
+          {billingSettings?.enableTableManagement !== false && orderType === 'dine_in' && (
             <button
               type="button"
               onClick={() => onNavigateToTables?.()}
-              className="min-h-[44px] flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-[var(--wr-background)] hover:bg-[var(--wr-surface-muted)] border border-[var(--wr-border)] transition-colors cursor-pointer"
+              className="min-h-[40px] flex items-center gap-2 px-2.5 py-1 rounded-lg bg-[var(--wr-background)] hover:bg-[var(--wr-surface-muted)] border border-[var(--wr-border)] transition-colors cursor-pointer"
               title="Switch table"
             >
               <UtensilsCrossed className="w-4 h-4 text-[var(--wr-text-secondary)]" strokeWidth={1.5} />
@@ -2037,89 +2129,127 @@ export const BillingSection: React.FC<BillingSectionProps> = ({ isActiveTab = tr
                 <div className="text-[13px] font-medium text-[var(--wr-text)]">
                   {tableName ? `Table ${tableName}` : 'Select table'}
                 </div>
-                <div className="text-[12px] text-[var(--wr-success)] flex items-center gap-1.5">
+                <div className="text-[11px] text-[var(--wr-success)] flex items-center gap-1">
                   <span className="w-1.5 h-1.5 rounded-full bg-[var(--wr-success)]" />
                   <span>{guestCount || 4} seats · Active</span>
                 </div>
               </div>
             </button>
-          ) : (
-            <div className="min-h-[44px] flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-[var(--wr-background)] border border-[var(--wr-border)]">
-              {orderType === 'delivery' ? (
-                <Bike className="w-4 h-4 text-[var(--wr-text-secondary)]" strokeWidth={1.5} />
-              ) : (
-                <ShoppingBag className="w-4 h-4 text-[var(--wr-text-secondary)]" strokeWidth={1.5} />
-              )}
-              <span className="text-[13px] font-medium text-[var(--wr-text)]">
-                {orderType === 'delivery' ? 'Delivery' : 'Takeaway'}
-              </span>
-            </div>
           )}
-        </div>
 
-        {/* Center: Search Dishes */}
-        <div className="relative w-full lg:flex-1 lg:max-w-md lg:min-w-[200px] order-3 lg:order-2">
-          <Search className="w-4 h-4 text-[var(--wr-text-muted)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" strokeWidth={1.5} />
-          <input
-            ref={barcodeInputRef}
-            type="text"
-            value={tileFilter}
-            onFocus={() => setIsMobileSearchFocused(true)}
-            onBlur={() => setTimeout(() => setIsMobileSearchFocused(false), 120)}
-            onChange={(e) => setTileFilter(e.target.value)}
-            placeholder="Search dishes..."
-            className="w-full min-h-[44px] pl-9 pr-10 lg:pr-14 bg-[var(--wr-background)] border border-[var(--wr-border)] rounded-lg text-[14px] text-[var(--wr-text)] placeholder:text-[var(--wr-text-muted)] focus:outline-none focus:border-[var(--wr-primary)] focus:bg-[var(--wr-surface)] transition-colors"
-          />
-          {tileFilter ? (
-            <button
-              type="button"
-              onClick={() => setTileFilter('')}
-              className="min-w-[40px] min-h-[40px] inline-flex items-center justify-center absolute right-1 top-1/2 -translate-y-1/2 text-[var(--wr-text-muted)] hover:text-[var(--wr-text)] cursor-pointer"
-              aria-label="Clear search"
-            >
-              <X className="w-4 h-4" strokeWidth={1.5} />
-            </button>
-          ) : (
-            <kbd className="hidden lg:inline-block absolute right-2.5 top-1/2 -translate-y-1/2 px-1.5 py-0.5 rounded bg-[var(--wr-surface)] border border-[var(--wr-border)] text-[10px] font-mono text-[var(--wr-text-muted)]">
-              F2
-            </kbd>
-          )}
-        </div>
-
-        {/* Right: Order Type */}
-        <div className="flex items-center gap-2 w-full lg:w-auto order-2 lg:order-3">
-          <div className="flex-1 lg:flex-initial grid grid-cols-3 lg:inline-flex items-center bg-[var(--wr-background)] p-1 rounded-lg border border-[var(--wr-border)] gap-1">
-            {([
-              ...(billingSettings?.enableTableManagement !== false
-                ? [{ id: 'dine_in' as const, label: 'Dine in', icon: <UtensilsCrossed className="w-3.5 h-3.5" strokeWidth={1.5} /> }]
-                : []),
-              { id: 'takeaway' as const, label: 'Takeaway', icon: <ShoppingBag className="w-3.5 h-3.5" strokeWidth={1.5} /> },
-              { id: 'delivery' as const, label: 'Delivery', icon: <Bike className="w-3.5 h-3.5" strokeWidth={1.5} /> }
-            ]).map((ot) => (
+          {/* Center: Search Dishes */}
+          <div className="relative w-full lg:flex-1 lg:max-w-md lg:min-w-[200px] order-2">
+            <Search className="w-4 h-4 text-[var(--wr-text-muted)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" strokeWidth={1.5} />
+            <input
+              ref={barcodeInputRef}
+              type="text"
+              value={tileFilter}
+              onFocus={() => setIsMobileSearchFocused(true)}
+              onBlur={() => setTimeout(() => setIsMobileSearchFocused(false), 120)}
+              onChange={(e) => setTileFilter(e.target.value)}
+              placeholder="Search dishes..."
+              className="w-full min-h-[40px] lg:min-h-[44px] pl-9 pr-10 lg:pr-14 bg-[var(--wr-background)] border border-[var(--wr-border)] rounded-lg text-[14px] text-[var(--wr-text)] placeholder:text-[var(--wr-text-muted)] focus:outline-none focus:border-[var(--wr-primary)] focus:bg-[var(--wr-surface)] transition-colors"
+            />
+            {tileFilter ? (
               <button
-                key={ot.id}
                 type="button"
-                onClick={() => setOrderContext({ orderType: ot.id })}
-                className={`min-h-[40px] flex items-center justify-center gap-1.5 px-2.5 lg:px-3 py-1.5 rounded-md text-[12px] lg:text-[13px] font-medium cursor-pointer transition-colors ${
-                  orderType === ot.id
-                    ? 'bg-[var(--wr-espresso)] text-[var(--wr-background)]'
-                    : 'text-[var(--wr-text-secondary)] hover:text-[var(--wr-text)]'
-                }`}
+                onClick={() => setTileFilter('')}
+                className="min-w-[40px] min-h-[40px] inline-flex items-center justify-center absolute right-1 top-1/2 -translate-y-1/2 text-[var(--wr-text-muted)] hover:text-[var(--wr-text)] cursor-pointer"
+                aria-label="Clear search"
               >
-                {ot.icon}
-                <span>{ot.label}</span>
+                <X className="w-4 h-4" strokeWidth={1.5} />
               </button>
-            ))}
+            ) : (
+              <kbd className="hidden lg:inline-block absolute right-2.5 top-1/2 -translate-y-1/2 px-1.5 py-0.5 rounded bg-[var(--wr-surface)] border border-[var(--wr-border)] text-[10px] font-mono text-[var(--wr-text-muted)]">
+                F2
+              </kbd>
+            )}
           </div>
+
+          {/* Right: Order Type */}
+          <div className="flex items-center gap-2 w-full lg:w-auto order-1 lg:order-3">
+            <div className="flex-1 lg:flex-initial grid grid-cols-3 lg:inline-flex items-center bg-[var(--wr-background)] p-1 rounded-lg border border-[var(--wr-border)] gap-1">
+              {([
+                ...(billingSettings?.enableTableManagement !== false
+                  ? [{ id: 'dine_in' as const, label: 'Dine in', icon: <UtensilsCrossed className="w-3.5 h-3.5" strokeWidth={1.5} /> }]
+                  : []),
+                { id: 'takeaway' as const, label: 'Takeaway', icon: <ShoppingBag className="w-3.5 h-3.5" strokeWidth={1.5} /> },
+                { id: 'delivery' as const, label: 'Delivery', icon: <Bike className="w-3.5 h-3.5" strokeWidth={1.5} /> }
+              ]).map((ot) => (
+                <button
+                  key={ot.id}
+                  type="button"
+                  onClick={() => setOrderContext({ orderType: ot.id })}
+                  className={`min-h-[38px] lg:min-h-[40px] flex items-center justify-center gap-1.5 px-2.5 lg:px-3 py-1 rounded-md text-[12px] lg:text-[13px] font-medium cursor-pointer transition-colors ${
+                    orderType === ot.id
+                      ? 'bg-[var(--wr-espresso)] text-[var(--wr-background)]'
+                      : 'text-[var(--wr-text-secondary)] hover:text-[var(--wr-text)]'
+                  }`}
+                >
+                  {ot.icon}
+                  <span>{ot.label}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Mobile Category Bar (fully visible & swipeable inside sticky header) */}
+        <div className="flex lg:hidden items-center gap-1.5">
+          <div className="flex items-center gap-1.5 overflow-x-auto touch-scroll no-scrollbar flex-1 min-w-0 py-0.5">
+            {menuCategories.map((cat) => {
+              const isSelected = menuCategory === cat;
+              const label = cat === 'ALL'
+                ? 'All'
+                : cat.toLowerCase().replace(/\b\w/g, (ch) => ch.toUpperCase());
+              return (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => setMenuCategory(cat)}
+                  className={`min-h-[40px] px-3 py-1 rounded-lg text-[13px] font-medium cursor-pointer shrink-0 transition-colors border whitespace-nowrap ${
+                    isSelected
+                      ? 'bg-[var(--wr-espresso)] text-[var(--wr-background)] border-[var(--wr-espresso)]'
+                      : 'bg-[var(--wr-surface)] text-[var(--wr-text-secondary)] border-[var(--wr-border)]'
+                  }`}
+                >
+                  {label}
+                </button>
+              );
+            })}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setIsQuickPriceOpen(true)}
+            className="min-h-[40px] flex items-center gap-1 px-2.5 py-1 rounded-lg text-[12px] font-medium border border-[var(--wr-border)] bg-[var(--wr-surface)] text-[var(--wr-text)] cursor-pointer shrink-0"
+            title="Add custom item by price"
+          >
+            <Plus className="w-3.5 h-3.5 text-[var(--wr-primary)]" strokeWidth={1.75} />
+            <span>Custom</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setVegOnly((v) => !v)}
+            className={`min-h-[40px] flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[12px] font-medium border cursor-pointer shrink-0 transition-colors ${
+              vegOnly
+                ? 'bg-[var(--wr-success)] text-white border-[var(--wr-success)]'
+                : 'bg-[var(--wr-surface)] text-[var(--wr-text-secondary)] border-[var(--wr-border)]'
+            }`}
+          >
+            <span className={`w-2 h-2 rounded-full ${vegOnly ? 'bg-white' : 'bg-[var(--wr-success)]'}`} />
+            <span>Veg</span>
+          </button>
         </div>
       </div>
 
       {/* Main 2-Column Workspace: Left (Menu) | Right (Order Check) */}
       <div className="grid grid-cols-12 gap-4 flex-1 min-h-0">
-        {/* LEFT (8 cols): Category Filter Bar + Clean Dish Grid */}
+        {/* LEFT (8 cols): Category Filter Bar (Desktop) + Clean Dish Grid */}
         <div className="col-span-12 lg:col-span-8 min-h-0 h-full flex flex-col gap-3">
-          {/* Swipeable Category Chips + Veg Only Toggle */}
-          <div className="flex items-center gap-2 shrink-0">
+          {/* Desktop Category Chips + Custom Item + Veg Only Toggle */}
+          <div className="hidden lg:flex items-center gap-2 shrink-0">
             <div className="flex items-center gap-1.5 overflow-x-auto touch-scroll no-scrollbar flex-1 min-w-0 py-0.5">
               {menuCategories.map((cat) => {
                 const isSelected = menuCategory === cat;
@@ -2194,7 +2324,7 @@ export const BillingSection: React.FC<BillingSectionProps> = ({ isActiveTab = tr
                 )}
               </div>
             ) : (
-              <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-2.5 sm:gap-3 pb-4 lg:pb-2">
+              <div className={`grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-2 sm:gap-3 ${items.length > 0 ? 'pb-20 lg:pb-2' : 'pb-2'}`}>
                 {filteredMenuTiles.map((prod) => {
                   const existing = items.find((it) => it.productId === prod.id);
                   const isNonVeg = prod.foodType === 'non_veg';
@@ -2236,35 +2366,35 @@ export const BillingSection: React.FC<BillingSectionProps> = ({ isActiveTab = tr
                       }`}
                     >
                       {prod.imageUrl && (
-                        <div className="h-24 w-full overflow-hidden border-b border-[var(--wr-border)]">
+                        <div className="h-14 sm:h-24 w-full overflow-hidden border-b border-[var(--wr-border)]">
                           <img src={prod.imageUrl} alt={dishTitle} className="w-full h-full object-cover" />
                         </div>
                       )}
 
-                      <div className="p-3 flex flex-col justify-between flex-1 w-full gap-2.5">
-                        <div className="flex items-start justify-between gap-2">
-                          <div className="flex items-center gap-1.5 min-w-0">
+                      <div className="p-2 sm:p-3 flex flex-col justify-between flex-1 w-full gap-0.5 sm:gap-2">
+                        <div className="flex items-center justify-between gap-1.5">
+                          <div className="flex items-center gap-1 min-w-0">
                             <span
-                              className={`w-3.5 h-3.5 rounded-[3px] border flex items-center justify-center shrink-0 ${markColor}`}
+                              className={`w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-[3px] border flex items-center justify-center shrink-0 ${markColor}`}
                               aria-hidden="true"
                             >
                               <span className={`w-1.5 h-1.5 rounded-full ${dotBg}`} />
                             </span>
-                            <span className="text-[12px] text-[var(--wr-text-muted)] truncate">{catTitle}</span>
+                            <span className="text-[11px] sm:text-[12px] text-[var(--wr-text-muted)] truncate">{catTitle}</span>
                           </div>
                           {existing && (
-                            <span className="shrink-0 px-1.5 py-0.5 rounded bg-[var(--wr-primary)] text-white text-[12px] font-mono font-medium tabular-nums">
+                            <span className="shrink-0 px-1.5 py-0.5 rounded bg-[var(--wr-primary)] text-white text-[11px] font-mono font-medium tabular-nums">
                               ×{existing.qty}
                             </span>
                           )}
                         </div>
 
-                        <div className="text-[14px] font-medium text-[var(--wr-text)] leading-snug line-clamp-2 min-h-[40px]">
+                        <div className="text-[13px] sm:text-[14px] font-medium text-[var(--wr-text)] leading-tight line-clamp-2">
                           {dishTitle}
                         </div>
 
-                        <div className="flex items-center justify-between gap-1.5 pt-2 border-t border-[var(--wr-border)]">
-                          <span className="text-[15px] font-semibold text-[var(--wr-text)] tabular-nums">
+                        <div className="flex items-center justify-between gap-1 pt-1 sm:pt-2 border-t border-[var(--wr-border)]">
+                          <span className="text-[14px] sm:text-[15px] font-semibold text-[var(--wr-text)] tabular-nums">
                             ₹{prod.saleRate.toFixed(0)}
                           </span>
 
@@ -2329,9 +2459,9 @@ export const BillingSection: React.FC<BillingSectionProps> = ({ isActiveTab = tr
         </div>
       </div>
 
-      {/* Mobile / Tablet Sticky Bottom Order Summary Bar (< lg) */}
-      {!isMobileSearchFocused && !isMobileOrderSheetOpen && (
-        <div className="lg:hidden fixed bottom-[calc(64px+env(safe-area-inset-bottom))] md:bottom-3 left-2.5 right-2.5 z-30 bg-[var(--wr-espresso)] text-[var(--wr-background)] rounded-xl px-3.5 py-2 shadow-xl border border-[var(--wr-gold)]/45 flex items-center justify-between gap-2">
+      {/* Mobile / Tablet Sticky Bottom Order Summary Bar (< lg): hidden when cart is empty, sits directly above bottom nav */}
+      {items.length > 0 && !isMobileOrderSheetOpen && (
+        <div className="lg:hidden fixed bottom-[calc(60px+env(safe-area-inset-bottom))] md:bottom-3 left-2 right-2 z-30 bg-[var(--wr-espresso)] text-[var(--wr-background)] rounded-xl px-3 py-1.5 shadow-xl border border-[var(--wr-gold)]/45 flex items-center justify-between gap-2">
           <button
             type="button"
             onClick={() => setIsMobileOrderSheetOpen(true)}
@@ -2360,7 +2490,7 @@ export const BillingSection: React.FC<BillingSectionProps> = ({ isActiveTab = tr
             onClick={() => setIsMobileOrderSheetOpen(true)}
             className="min-h-[44px] px-4 py-2 rounded-lg bg-[var(--wr-primary)] hover:bg-[var(--wr-primary-hover)] text-white text-[14px] font-medium flex items-center gap-1.5 cursor-pointer transition-colors shrink-0"
           >
-            <span>{items.length > 0 ? 'View Order' : 'Order'}</span>
+            <span>View Order</span>
           </button>
         </div>
       )}
@@ -2372,7 +2502,7 @@ export const BillingSection: React.FC<BillingSectionProps> = ({ isActiveTab = tr
         title={`Current order (${items.length})`}
         subtitle={tableName ? `Table ${tableName}` : orderType === 'delivery' ? 'Delivery order' : 'Takeaway order'}
       >
-        <div className="flex flex-col max-h-[74vh] -m-4">
+        <div className="flex flex-col max-h-[82vh] -m-4">
           {renderOrderPanel(true)}
         </div>
       </BottomSheet>

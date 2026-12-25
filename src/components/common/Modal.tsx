@@ -116,10 +116,10 @@ export const BottomSheet: React.FC<BottomSheetProps> = ({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-2xl bg-[var(--wr-surface)] border-t border-[var(--wr-border)] rounded-t-2xl shadow-2xl overflow-hidden flex flex-col max-h-[88vh]"
+        className="w-full max-w-2xl bg-[var(--wr-surface)] border-t border-[var(--wr-border)] rounded-t-2xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh]"
       >
         {(title || subtitle) && (
-          <div className="flex items-center justify-between gap-3 px-4 py-3 border-b border-[var(--wr-border)] bg-[var(--wr-background)] shrink-0">
+          <div className="flex items-center justify-between gap-3 px-4 py-2.5 border-b border-[var(--wr-border)] bg-[var(--wr-background)] shrink-0">
             <div className="min-w-0">
               {title && (
                 <h3 className="text-[15px] font-semibold text-[var(--wr-text)] truncate">{title}</h3>
