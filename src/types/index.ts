@@ -1,0 +1,631 @@
+export type UnitType = 'Pcs' | 'Pkt' | 'Box' | 'Dozen' | 'Ream' | 'Set' | 'Roll' | 'Pad' | 'Kg' | 'Gm' | 'Ltr' | 'Ml' | 'Plate' | 'Portion';
+export type TaxType = 'inclusive' | 'exclusive';
+export type GstRate = 0 | 5 | 12 | 18 | 28;
+export type PaymentMode = 'cash' | 'upi' | 'card' | 'credit' | 'split' | 'zomato' | 'swiggy';
+export type VoidReasonCode = 'customer_cancelled' | 'wrong_entry' | 'test_bill' | 'duplicate' | 'other';
+export type InvoiceStatus = 'completed' | 'draft' | 'cancelled';
+export type InvoiceType = 'gst' | 'bill_of_supply' | 'delivery_challan' | 'credit_note' | 'quotation' | 'simple';
+export type StockMovementType = 'sale' | 'purchase' | 'adjustment' | 'return';
+export type PrintCopyType = 'original' | 'duplicate' | 'triplicate';
+
+// Restaurant POS Types
+export type OrderType = 'dine_in' | 'takeaway' | 'delivery';
+export type KitchenStation = 'Kitchen' | 'Tandoor' | 'Bar' | 'Beverage' | 'Dessert';
+export type FoodType = 'veg' | 'non_veg' | 'egg' | 'beverage';
+export type TableStatus = 'available' | 'occupied' | 'billed' | 'reserved';
+export type KotStatus = 'sent' | 'preparing' | 'ready' | 'served' | 'cancelled';
+
+export interface MenuVariant {
+  id: string;
+  name: string;
+  price: number;
+  isDefault?: boolean;
+}
+
+export interface MenuAddon {
+  id: string;
+  name: string;
+  price: number;
+}
+
+export interface DiningTable {
+  id: string;
+  name: string;
+  area: string;
+  capacity: number;
+  status: TableStatus;
+  currentOrderId?: string;
+  waiterName?: string;
+  guestCount?: number;
+  occupiedAt?: string;
+  runningTotal?: number;
+  updatedAt: string;
+}
+
+export interface KotItem {
+  id: string;
+  productId: string;
+  productName: string;
+  qty: number;
+  variantName?: string;
+  addons?: MenuAddon[];
+  cookingNote?: string;
+  station: KitchenStation;
+  status: KotStatus;
+}
+
+export interface KOT {
+  id: string;
+  kotNumber: string;
+  tokenNumber?: number;
+  tokenDate?: string;
+  orderType: OrderType;
+  tableId?: string;
+  tableName?: string;
+  waiterName?: string;
+  station: KitchenStation;
+  items: KotItem[];
+  status: KotStatus;
+  notes?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface RecipeIngredient {
+  id: string;
+  menuItemId: string;
+  rawMaterialId: string;
+  rawMaterialName: string;
+  qtyPerServing: number;
+  unit: UnitType;
+}
+
+export interface Product {
+  id: string;
+  sku: string;
+  barcode: string;
+  name: string;
+  category: string;
+  categoryId?: string;
+  brand?: string;
+  packInfo: string;
+  unit: UnitType;
+  mrp: number;
+  purchaseRate: number;
+  saleRate: number;
+  hsnCode: string;
+  gstRate: GstRate;
+  taxType: TaxType;
+  stockQty: number;
+  minStockLevel: number;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+  synced?: boolean;
+  hasSerialTracking?: boolean;
+  alternateBarcodes?: string[];
+  serialNumbers?: string[];
+  // Restaurant menu fields
+  foodType?: FoodType;
+  kitchenStation?: KitchenStation;
+  prepTimeMins?: number;
+  variants?: MenuVariant[];
+  addons?: MenuAddon[];
+  isRawMaterial?: boolean;
+  imageUrl?: string;
+}
+
+export type ProductSerialStatus = 'in_stock' | 'sold' | 'damaged' | 'returned';
+
+export interface ProductSerial {
+  id: string;
+  productId: string;
+  serialNumber: string;
+  status: ProductSerialStatus;
+  invoiceId?: string;
+  costPrice?: number;
+  soldAt?: string;
+  notes?: string;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface InvoiceItem {
+  id: string;
+  productId: string;
+  productName: string;
+  sku: string;
+  barcode: string;
+  serialNumber?: string;
+  batchId?: string;
+  batchNo?: string;
+  hsnCode: string;
+  pack: string;
+  remark?: string;
+  unit: UnitType;
+  qty: number;
+  freeQty: number;
+  mrp: number;
+  unitRate: number;
+  schemeDiscountPct: number;
+  schemeDiscountAmount: number;
+  addlDiscountPct: number;
+  addlDiscountAmount: number;
+  addlDiscountMode?: 'pct' | 'flat';
+  discountPct: number;
+  discountAmount: number;
+  gstRate: GstRate;
+  taxType: TaxType;
+  taxableAmount: number;
+  cgstAmount: number;
+  sgstAmount: number;
+  igstAmount: number;
+  totalAmount: number;
+  availableStock: number;
+  appliedPromoId?: string;
+  appliedPromoName?: string;
+  promoBadge?: string;
+  originalUnitRate?: number;
+  // Restaurant line item fields
+  variantName?: string;
+  addons?: MenuAddon[];
+  cookingNote?: string;
+  kotSentQty?: number;
+  kitchenStation?: KitchenStation;
+}
+
+export interface Invoice {
+  id: string;
+  invoiceNumber: string;
+  invoiceType: InvoiceType;
+  date: string;
+  time: string;
+  customerName: string;
+  customerMobile: string;
+  customerGstin?: string;
+  customerAddress?: string;
+  items: InvoiceItem[];
+  subtotal: number;
+  totalDiscount: number;
+  totalGst: number;
+  cgstTotal: number;
+  sgstTotal: number;
+  igstTotal: number;
+  freightAmount: number;
+  roundOff: number;
+  netPayable: number;
+  paymentMode: PaymentMode;
+  cashAmount?: number;
+  upiAmount?: number;
+  walletAdded?: number;
+  walletUsed?: number;
+  paidAmount: number;
+  balanceAmount: number;
+  status: InvoiceStatus;
+  isInterstate: boolean;
+  copyType?: PrintCopyType;
+  reverseCharge?: boolean;
+  // Restaurant order fields
+  tokenNumber?: number;
+  tokenDate?: string;
+  orderType?: OrderType;
+  tableId?: string;
+  tableName?: string;
+  waiterName?: string;
+  guestCount?: number;
+  serviceChargePct?: number;
+  serviceChargeAmount?: number;
+  packingCharge?: number;
+  deliveryCharge?: number;
+  kotIds?: string[];
+  placeOfSupply?: string;
+  placeOfSupplyCode?: string;
+  challanPurpose?: 'job_work' | 'godown_transfer' | 'approval' | 'others';
+  originalInvoiceId?: string;
+  originalInvoiceNumber?: string;
+  originalInvoiceDate?: string;
+  returnReason?: string;
+  notes?: string;
+  idempotencyKey?: string;
+  upiReference?: string;
+  transactionRef?: string;
+  createdBy?: string;
+  createdByRole?: UserRole;
+  voidReasonCode?: VoidReasonCode | string;
+  voidReasonNote?: string;
+  voidApprovedBy?: string;
+  voidedAt?: string;
+  reprintCount?: number;
+  lastReprintedAt?: string;
+  lastReprintedBy?: string;
+  appliedPromotions?: AppliedPromotionSnapshot[];
+  createdAt: string;
+  synced?: boolean;
+}
+
+export interface DraftInvoice {
+  id: string;
+  draftName: string;
+  customerName: string;
+  customerMobile: string;
+  customerGstin?: string;
+  invoiceType?: InvoiceType;
+  items: InvoiceItem[];
+  paymentMode: PaymentMode;
+  isInterstate: boolean;
+  notes?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface Customer {
+  id: string;
+  name: string;
+  mobile: string;
+  email?: string;
+  address?: string;
+  city?: string;
+  state?: string;
+  pincode?: string;
+  gstin?: string;
+  creditBalance: number;
+  walletBalance?: number;
+  creditLimit?: number;
+  notes?: string;
+  isActive?: boolean;
+  synced?: boolean;
+  createdAt: string;
+  updatedAt?: string;
+}
+
+export interface StockMovement {
+  id: string;
+  productId: string;
+  productName: string;
+  type: StockMovementType;
+  quantityChange: number;
+  previousStock: number;
+  newStock: number;
+  reason: string;
+  createdAt: string;
+  referenceId?: string;
+  batchId?: string;
+  batchNo?: string;
+}
+
+export interface ProductBatch {
+  id: string;
+  productId: string;
+  batchNo: string;
+  mrp: number;
+  purchasePrice: number;
+  salePrice: number;
+  wholesalePrice?: number;
+  stockQty: number;
+  expiryDate?: string;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+  synced?: boolean;
+}
+
+export interface ShopProfile {
+  shopName: string;
+  tagline: string;
+  address: string;
+  phone: string;
+  email: string;
+  gstin: string;
+  state: string;
+  pincode: string;
+  bankName: string;
+  accountNo: string;
+  ifscCode: string;
+  upiId: string;
+  invoicePrefix: string;
+  termsAndConditions: string;
+}
+
+export type PaperSize = '80mm' | '58mm' | 'A5' | 'A4' | 'Thermal';
+export type PrintEngine = 'auto' | 'usb' | 'bluetooth' | 'browser';
+
+export type SilentPrintMode = 'auto' | 'local_bridge' | 'webusb' | 'electron' | 'browser';
+
+export interface PrintSettings {
+  paperSize: PaperSize;
+  printEngine: PrintEngine;
+  silentPrintMode?: SilentPrintMode;
+  localBridgeUrl?: string;
+  preferredPrinterName?: string;
+  autoCutPaper: boolean;
+  openCashDrawer: boolean;
+  showGstBreakdown: boolean;
+  showBankDetails: boolean;
+  showTerms: boolean;
+  autoPrintOnSave: boolean;
+  // Restaurant Bill, KOT & Token Customization
+  autoPrintKotOnBill?: 'off' | 'unsent_only' | 'full_order';
+  billShowOrderTypeTable?: boolean;
+  billShowWaiterName?: boolean;
+  billShowCustomerInfo?: boolean;
+  billShowToken?: boolean;
+  kotTitle?: string;
+  kotShowTableInfo?: boolean;
+  kotShowWaiterName?: boolean;
+  kotShowTime?: boolean;
+  kotShowNotes?: boolean;
+  kotShowToken?: boolean;
+  kotAutoCut?: boolean;
+  tokenLabel?: string;
+  tokenPrefix?: string;
+  tokenZeroPad?: number;
+}
+
+export type WhatsAppReceiptFormat = 'text' | 'pdf' | 'image';
+export type WhatsAppPdfStyle = 'a5' | 'thermal_80mm';
+
+export interface BillingSettings {
+  defaultInvoiceType: 'gst' | 'simple';
+  showAdvancedModes: boolean;
+  enableBos: boolean;
+  enableChallan: boolean;
+  enableEstimate: boolean;
+  enableIgst: boolean;
+  whatsappFormat: WhatsAppReceiptFormat;
+  whatsappPdfStyle: WhatsAppPdfStyle;
+  quickSearchAdd?: boolean;
+  restrictZeroStockBilling?: boolean;
+  updateSpFromSalesCart?: boolean;
+  pinLockEnabled?: boolean;
+  adminPinHash?: string;
+  adminPasswordHash?: string;
+  geminiApiKey?: string;
+  openaiApiKey?: string;
+  aiProvider?: 'gemini' | 'openai';
+  chatGptUrl?: string;
+  soundEnabled?: boolean;
+  showQuickSettleButton?: boolean;
+  enableMultipleBillingCarts?: boolean;
+  enableTableManagement?: boolean;
+  enableTokenSystem?: boolean;
+  deliveryPackingCharge?: number;
+  maxCashierDiscountPct?: number;
+  requirePinForReprint?: boolean;
+}
+
+export type UserRole = 'admin' | 'manager' | 'salesperson' | 'cashier' | 'waiter' | 'kitchen';
+
+export interface RolePermissions {
+  billing: boolean;
+  tables?: boolean;
+  kitchen?: boolean;
+  products: boolean;
+  inventory: boolean;
+  customers: boolean;
+  sales: boolean;
+  promotions?: boolean;
+  settings: boolean;
+  staffAdmin: boolean;
+  canEditPrice: boolean;
+  canGiveDiscount: boolean;
+  canCancelInvoice: boolean;
+  canAdjustStock: boolean;
+  canExportData: boolean;
+}
+
+export interface StaffUser {
+  id: string;
+  name: string;
+  email?: string;
+  role: UserRole;
+  roleLabel?: string;
+  permissions: RolePermissions;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface SupabaseConfig {
+  url: string;
+  anonKey: string;
+  autoSync: boolean;
+  lastSyncAt: string | null;
+}
+
+export interface AuditLog {
+  id: string;
+  action: string;
+  tableName: string;
+  recordId: string;
+  details: Record<string, any>;
+  createdBy?: string;
+  userRole?: UserRole;
+  createdAt: string;
+}
+
+export type PromotionScope = 'product' | 'bill';
+export type PromotionType = 'buy_x_get_y' | 'pct_discount' | 'flat_discount' | 'special_price' | 'bill_discount';
+export type PromotionStatus = 'draft' | 'active' | 'scheduled' | 'paused' | 'expired';
+export type PromotionDayFilter = 'all' | 'weekdays' | 'weekends';
+
+export interface PromotionDiscountConfig {
+  buyQty?: number;
+  freeQty?: number;
+  maxFreeQtyPerBill?: number;
+  discountType?: 'percentage' | 'flat';
+  discountValue?: number;
+  maxDiscountCap?: number;
+  specialPrice?: number;
+  applicableQty?: number;
+  minBillAmount?: number;
+}
+
+export interface PromotionConditionConfig {
+  customerScope: 'all' | 'selected';
+  customerIds: string[];
+  categories: string[];
+  brands: string[];
+  minPurchaseQty?: number;
+  minBillAmount?: number;
+  maxRedemptions?: number;
+  maxRedemptionsPerCustomer?: number;
+  dayFilter: PromotionDayFilter;
+  excludeAlreadyDiscounted: boolean;
+}
+
+export interface Promotion {
+  id: string;
+  name: string;
+  description: string;
+  code?: string;
+  scope: PromotionScope;
+  promoType: PromotionType;
+  status: PromotionStatus;
+  startDate: string;
+  endDate: string;
+  startTime: string;
+  endTime: string;
+  priority: number;
+  allowStacking: boolean;
+  productIds: string[];
+  excludedProductIds: string[];
+  discount: PromotionDiscountConfig;
+  conditions: PromotionConditionConfig;
+  createdBy?: string;
+  createdAt: string;
+  updatedAt: string;
+  synced?: boolean;
+}
+
+export interface PromotionRedemption {
+  id: string;
+  promotionId: string;
+  promotionName: string;
+  invoiceId: string;
+  invoiceNumber: string;
+  customerId?: string;
+  customerName?: string;
+  discountGiven: number;
+  freeQtyGiven: number;
+  billAmount: number;
+  redeemedAt: string;
+}
+
+export interface AppliedPromotionSnapshot {
+  promotionId: string;
+  promotionName: string;
+  code?: string;
+  scope: PromotionScope;
+  promoType: PromotionType;
+  discountGiven: number;
+  freeQtyGiven: number;
+  message: string;
+}
+
+export interface Supplier {
+  id: string;
+  name: string;
+  mobile?: string;
+  gstin?: string;
+  address?: string;
+  balancePayable: number;
+  createdAt: string;
+}
+
+export interface PurchaseInvoiceItem {
+  id: string;
+  purchaseInvoiceId?: string;
+  productId?: string;
+  rawName: string;
+  matchedProductName?: string;
+  hsnCode?: string;
+  qty: number;
+  freeQty?: number;
+  unit: UnitType;
+  purchaseRate: number;
+  mrp: number;
+  saleRate?: number;
+  discountPct?: number;
+  gstRate: GstRate;
+  totalAmount: number;
+  isNewProduct?: boolean;
+}
+
+export interface PurchaseInvoice {
+  id: string;
+  supplierName: string;
+  supplierGstin?: string;
+  invoiceNumber: string;
+  invoiceDate: string;
+  totalItems: number;
+  subtotal: number;
+  totalGst: number;
+  grandTotal: number;
+  billImageUrl?: string;
+  status: 'completed' | 'draft' | 'cancelled';
+  items: PurchaseInvoiceItem[];
+  createdAt: string;
+  synced?: boolean;
+}
+
+export type ExpenseCategory =
+  | 'Tea & Refreshments'
+  | 'Transport & Loading'
+  | 'Packing Material'
+  | 'Cleaning & Maintenance'
+  | 'Courier & Post'
+  | 'Electricity & Utilities'
+  | 'Staff Welfare'
+  | 'Bank Deposit'
+  | 'Other';
+
+export interface PettyExpense {
+  id: string;
+  category: ExpenseCategory;
+  amount: number;
+  description: string;
+  paymentMode?: 'cash' | 'upi';
+  date?: string;
+  sessionId?: string;
+  staffId?: string;
+  staffName?: string;
+  time: string;
+  createdAt: string;
+  synced?: boolean;
+}
+
+export type AttendanceStatus = 'present' | 'absent' | 'half_day' | 'leave' | 'week_off';
+
+export interface StaffAttendance {
+  id: string;
+  staffId: string;
+  staffName: string;
+  date: string; // YYYY-MM-DD
+  status: AttendanceStatus;
+  shiftStart?: string;
+  shiftEnd?: string;
+  notes?: string;
+  markedBy?: string;
+  updatedAt: string;
+  synced?: boolean;
+}
+
+export interface DenominationCount {
+  c500: number;
+  c200: number;
+  c100: number;
+  c50: number;
+  c20: number;
+  c10: number;
+  coins: number;
+}
+
+export interface DailyRegisterData {
+  date: string;
+  openingCash: number;
+  closingCashCounted: number;
+  expenses: PettyExpense[];
+  notes?: string;
+  closedAt?: string;
+}
+
