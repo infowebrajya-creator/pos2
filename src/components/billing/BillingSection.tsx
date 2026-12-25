@@ -95,6 +95,9 @@ export const BillingSection: React.FC<BillingSectionProps> = ({ isActiveTab = tr
   const [isMobileDropdownOpen, setIsMobileDropdownOpen] = useState(false);
   const [isAddCustomerModalOpen, setIsAddCustomerModalOpen] = useState(false);
   const [isMobileCashDrawerOpen, setIsMobileCashDrawerOpen] = useState(false);
+  const [isMobileItemsDrawerOpen, setIsMobileItemsDrawerOpen] = useState(false);
+  const [isMobileDiscountDrawerOpen, setIsMobileDiscountDrawerOpen] = useState(false);
+  const [isMobileCustomerPickerOpen, setIsMobileCustomerPickerOpen] = useState(false);
   const [selectedCustomerIndex, setSelectedCustomerIndex] = useState(-1);
   const [selectedMobileIndex, setSelectedMobileIndex] = useState(-1);
   const customerContainerRef = useRef<HTMLDivElement>(null);
@@ -1446,6 +1449,533 @@ export const BillingSection: React.FC<BillingSectionProps> = ({ isActiveTab = tr
     }
   };
 
+  const renderMobileTakePayment = () => {
+    const totalItemQty = items.reduce((s, it) => s + it.qty, 0);
+    const mobileHeaderLabel = tableName
+      ? `Table ${tableName}, ${totalItemQty} items`
+      : `${orderType === 'delivery' ? 'Delivery' : 'Takeaway'}, ${totalItemQty} items`;
+
+    return (
+      <div className="md:hidden fixed inset-0 z-50 bg-[#F2F2F7] text-[#111827] flex flex-col overflow-hidden">
+        {/* Top Bar */}
+        <div className="px-4 pt-3 pb-2 flex items-start justify-between gap-3 shrink-0">
+          <div>
+            <h2 className="text-[28px] font-bold tracking-tight text-[#111827] leading-tight">
+              Take payment
+            </h2>
+            <p className="text-[14px] text-[#6B7280] mt-0.5 tabular-nums">{mobileHeaderLabel}</p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setIsMobileOrderSheetOpen(false)}
+            className="min-w-[44px] min-h-[44px] rounded-full bg-white border border-slate-200/80 text-[#111827] flex items-center justify-center shadow-2xs cursor-pointer"
+            aria-label="Close Take payment"
+          >
+            <X className="w-5 h-5" strokeWidth={1.75} />
+          </button>
+        </div>
+
+        {/* Scrollable Content */}
+        <div className="flex-1 overflow-y-auto px-4 pb-4 space-y-3 min-h-0">
+          {/* Hero Amount Due Card */}
+          <div className="bg-white rounded-2xl p-4 text-center border border-slate-200/70 shadow-2xs">
+            <div className="text-[13px] text-[#6B7280] font-medium">Amount due</div>
+            <div className="text-[38px] font-bold tracking-tight text-[#111827] tabular-nums leading-tight mt-0.5">
+              {formatCurrency(finalPayableAfterWallet)}
+            </div>
+            <div className="text-[13px] text-[#6B7280] mt-1 tabular-nums">
+              Subtotal ₹{totals.subtotal.toFixed(0)}
+              {isGstEnabled ? ` + GST ₹${totals.totalGst.toFixed(0)}` : ''}
+              {deliveryPackingFee > 0 ? ` + Pack ₹${deliveryPackingFee.toFixed(0)}` : ''}
+              {totals.totalDiscount > 0 ? ` − Disc ₹${totals.totalDiscount.toFixed(0)}` : ''}
+            </div>
+          </div>
+
+          {/* Primary Payment Mode Pills: UPI, Cash, Card */}
+          <div className="grid grid-cols-3 gap-2">
+            {([
+              { id: 'upi' as const, label: 'UPI' },
+              { id: 'cash' as const, label: 'Cash' },
+              { id: 'card' as const, label: 'Card' },
+            ]).map((pm) => {
+              const isSelected = paymentMode === pm.id;
+              return (
+                <button
+                  key={pm.id}
+                  type="button"
+                  disabled={items.length === 0}
+                  onClick={() => {
+                    setPaymentMode(pm.id);
+                    if (pm.id === 'cash') {
+                      setCashTenderedInput(String(finalPayableAfterWallet));
+                      setOnlineTenderedInput('0');
+                    } else {
+                      setOnlineTenderedInput(String(finalPayableAfterWallet));
+                      setCashTenderedInput('0');
+                    }
+                  }}
+                  className={`min-h-[44px] rounded-full text-[14px] font-semibold transition-colors cursor-pointer border ${
+                    isSelected
+                      ? 'bg-[#0066FF] text-white border-[#0066FF] shadow-xs'
+                      : 'bg-white text-[#111827] border-slate-200/80'
+                  }`}
+                >
+                  {pm.label}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Secondary Modes: Split & Khata */}
+          <div className="grid grid-cols-2 gap-2">
+            {([
+              { id: 'split' as const, label: 'Split (Cash + UPI)' },
+              { id: 'credit' as const, label: 'Khata (Credit)' },
+            ]).map((pm) => {
+              const isSelected = paymentMode === pm.id;
+              return (
+                <button
+                  key={pm.id}
+                  type="button"
+                  disabled={items.length === 0}
+                  onClick={() => {
+                    setPaymentMode(pm.id);
+                    if (pm.id === 'split') {
+                      const half = Math.floor(finalPayableAfterWallet / 2);
+                      setCashTenderedInput(String(half));
+                      setOnlineTenderedInput(String(finalPayableAfterWallet - half));
+                    } else {
+                      setCashTenderedInput('0');
+                      setOnlineTenderedInput('0');
+                    }
+                  }}
+                  className={`min-h-[40px] rounded-full text-[13px] font-medium transition-colors cursor-pointer border ${
+                    isSelected
+                      ? 'bg-[#0066FF] text-white border-[#0066FF]'
+                      : 'bg-white/80 text-[#6B7280] border-slate-200/80'
+                  }`}
+                >
+                  {pm.label}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* UPI QR Card */}
+          {paymentMode === 'upi' && (
+            <div className="bg-white rounded-2xl p-4 border border-slate-200/70 flex flex-col items-center justify-center text-center">
+              <div className="w-36 h-36 rounded-xl border-2 border-dashed border-slate-300 flex flex-col items-center justify-center gap-1.5 text-[#6B7280]">
+                <QrCode className="w-10 h-10 text-[#111827]/70" strokeWidth={1.5} />
+                <span className="text-[12px] font-medium">UPI QR</span>
+              </div>
+              {shopProfile.upiId && (
+                <div className="text-[12px] text-[#6B7280] font-mono mt-2">{shopProfile.upiId}</div>
+              )}
+            </div>
+          )}
+
+          {/* Cash Tendered Card (Collapsed by default behind "Cash received") */}
+          {paymentMode === 'cash' && items.length > 0 && (
+            <div className="bg-white rounded-2xl border border-slate-200/70 overflow-hidden">
+              <button
+                type="button"
+                onClick={() => setIsMobileCashDrawerOpen((v) => !v)}
+                className="w-full min-h-[48px] px-4 flex items-center justify-between text-[14px] font-medium text-[#111827] cursor-pointer"
+              >
+                <span>Cash received</span>
+                <span className="flex items-center gap-1.5 font-mono text-[#0066FF] tabular-nums">
+                  {cashTenderedInput ? `₹${cashTenderedInput}` : 'Exact'}
+                  {changeReturnAmount > 0 && (
+                    <span className="text-[#15803D]">(Chg ₹{changeReturnAmount.toFixed(0)})</span>
+                  )}
+                  {isMobileCashDrawerOpen ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+                </span>
+              </button>
+              {isMobileCashDrawerOpen && (
+                <div className="px-4 pb-3.5 pt-2 border-t border-slate-100 space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[13px] text-[#6B7280]">Amount</span>
+                    <input
+                      type="number"
+                      step="0.01"
+                      min={0}
+                      value={cashTenderedInput}
+                      {...selectAllOnTap}
+                      onChange={(e) => {
+                        setCashTenderedInput(e.target.value);
+                        setOnlineTenderedInput('0');
+                      }}
+                      placeholder={finalPayableAfterWallet.toFixed(0)}
+                      className="w-32 min-h-[44px] px-3 bg-[#F2F2F7] rounded-xl text-right font-mono text-[15px] font-semibold text-[#111827] focus:outline-none focus:ring-2 focus:ring-[#0066FF] tabular-nums"
+                    />
+                  </div>
+                  <div className="grid grid-cols-4 gap-1.5">
+                    {[100, 200, 500, 2000].map((note) => (
+                      <button
+                        key={note}
+                        type="button"
+                        onClick={() => {
+                          setCashTenderedInput(String(note));
+                          setOnlineTenderedInput('0');
+                        }}
+                        className="min-h-[40px] rounded-xl bg-[#F2F2F7] text-[13px] font-mono font-medium text-[#111827] cursor-pointer tabular-nums"
+                      >
+                        ₹{note}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="flex items-center justify-between text-[13px] pt-1">
+                    <span className="text-[#6B7280]">{creditDueAmount > 0 ? 'Balance due' : 'Return change'}</span>
+                    <span className={`font-mono font-semibold ${creditDueAmount > 0 ? 'text-[#DC2626]' : 'text-[#15803D]'}`}>
+                      ₹{(creditDueAmount > 0 ? creditDueAmount : changeReturnAmount).toFixed(2)}
+                    </span>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Split Inputs */}
+          {paymentMode === 'split' && items.length > 0 && (
+            <div className="bg-white rounded-2xl p-3.5 border border-slate-200/70 grid grid-cols-2 gap-2.5">
+              <div>
+                <label className="block text-[12px] text-[#6B7280] mb-1">Cash (₹)</label>
+                <input
+                  type="number"
+                  step="0.01"
+                  min={0}
+                  value={cashTenderedInput}
+                  {...selectAllOnTap}
+                  onChange={(e) => setCashTenderedInput(e.target.value)}
+                  className="w-full min-h-[44px] px-3 bg-[#F2F2F7] rounded-xl text-right font-mono text-[15px] font-semibold text-[#111827] tabular-nums"
+                />
+              </div>
+              <div>
+                <label className="block text-[12px] text-[#6B7280] mb-1">UPI / Online (₹)</label>
+                <input
+                  type="number"
+                  step="0.01"
+                  min={0}
+                  value={onlineTenderedInput}
+                  {...selectAllOnTap}
+                  onChange={(e) => setOnlineTenderedInput(e.target.value)}
+                  className="w-full min-h-[44px] px-3 bg-[#F2F2F7] rounded-xl text-right font-mono text-[15px] font-semibold text-[#111827] tabular-nums"
+                />
+              </div>
+            </div>
+          )}
+
+          {/* Grouped iOS List Card: Customer, Discount/Offer, Edit Items & More */}
+          <div className="bg-white rounded-2xl border border-slate-200/70 divide-y divide-slate-100 overflow-hidden">
+            {/* Customer Row */}
+            <div>
+              <div className="min-h-[56px] px-4 py-2.5 flex items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <div className="text-[15px] font-semibold text-[#111827] truncate">
+                    {customerName && customerName !== 'Cash Customer' ? customerName : 'Customer'}
+                  </div>
+                  <div className="text-[12px] text-[#6B7280] truncate">
+                    {customerMobile ? customerMobile : 'For WhatsApp bill & Khata'}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setIsMobileCustomerPickerOpen((v) => !v)}
+                  className="min-h-[44px] px-3 text-[14px] font-semibold text-[#0066FF] cursor-pointer shrink-0"
+                >
+                  {customerName && customerName !== 'Cash Customer' ? 'Change' : 'Add'}
+                </button>
+              </div>
+              {isMobileCustomerPickerOpen && (
+                <div className="px-4 pb-3 pt-1 border-t border-slate-100 space-y-2">
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="text"
+                      value={customerName}
+                      onChange={(e) => setCustomerInfo(e.target.value, customerMobile, customerGstin, customerAddress)}
+                      placeholder="Search or enter customer..."
+                      className="flex-1 min-h-[44px] px-3 bg-[#F2F2F7] rounded-xl text-[14px] text-[#111827]"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setIsAddCustomerModalOpen(true)}
+                      className="min-h-[44px] px-3 rounded-xl bg-[#EBF3FF] text-[#0066FF] text-[13px] font-semibold cursor-pointer shrink-0"
+                    >
+                      + New
+                    </button>
+                  </div>
+                  <div className="max-h-36 overflow-y-auto divide-y divide-slate-100">
+                    {customers
+                      .filter((c) => {
+                        const q = customerName.trim().toLowerCase();
+                        if (!q || q === 'cash customer') return true;
+                        return c.name.toLowerCase().includes(q) || (c.mobile || '').includes(q);
+                      })
+                      .slice(0, 6)
+                      .map((c) => (
+                        <button
+                          key={c.id}
+                          type="button"
+                          onClick={() => {
+                            handleSelectCustomer(c);
+                            setIsMobileCustomerPickerOpen(false);
+                          }}
+                          className="w-full min-h-[44px] py-1.5 text-left text-[13px] flex items-center justify-between cursor-pointer"
+                        >
+                          <span className="font-medium text-[#111827]">{c.name}</span>
+                          <span className="text-[12px] font-mono text-[#6B7280]">{c.mobile}</span>
+                        </button>
+                      ))}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Discount or Offer Row */}
+            <div>
+              <div className="min-h-[56px] px-4 py-2.5 flex items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <div className="text-[15px] font-semibold text-[#111827]">Discount or offer</div>
+                  <div className="text-[12px] text-[#6B7280]">
+                    {totals.totalDiscount > 0
+                      ? `Applied −₹${totals.totalDiscount.toFixed(0)}${promoCode ? ` (${promoCode})` : ''}`
+                      : 'None yet'}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setIsMobileDiscountDrawerOpen((v) => !v)}
+                  className="min-h-[44px] px-3 text-[14px] font-semibold text-[#0066FF] cursor-pointer shrink-0"
+                >
+                  {totals.totalDiscount > 0 ? 'Edit' : 'Apply'}
+                </button>
+              </div>
+              {isMobileDiscountDrawerOpen && (
+                <div className="px-4 pb-3 pt-1 border-t border-slate-100 space-y-2.5">
+                  <div className="grid grid-cols-2 gap-2">
+                    <div>
+                      <label className="block text-[12px] text-[#6B7280] mb-1">Discount %</label>
+                      <input
+                        type="number"
+                        min={0}
+                        max={100}
+                        value={billDiscountPct || ''}
+                        onChange={(e) => handleBillDiscountPctChange(Number(e.target.value) || 0)}
+                        placeholder="0"
+                        className="w-full min-h-[44px] px-3 rounded-xl bg-[#F2F2F7] text-[14px] font-mono tabular-nums"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[12px] text-[#6B7280] mb-1">Discount ₹</label>
+                      <input
+                        type="number"
+                        min={0}
+                        value={billDiscountAmount || ''}
+                        onChange={(e) => handleBillDiscountAmountChange(Number(e.target.value) || 0)}
+                        placeholder="0"
+                        className="w-full min-h-[44px] px-3 rounded-xl bg-[#F2F2F7] text-[14px] font-mono tabular-nums"
+                      />
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="text"
+                      value={promoCode}
+                      onChange={(e) => setPromoCode(e.target.value.toUpperCase())}
+                      placeholder="Offer / promo code"
+                      className="flex-1 min-h-[44px] px-3 rounded-xl bg-[#F2F2F7] text-[14px] uppercase font-mono"
+                    />
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Edit Items & More Actions Row */}
+            <div>
+              <div className="min-h-[56px] px-4 py-2.5 flex items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <div className="text-[15px] font-semibold text-[#111827]">Items &amp; bill options</div>
+                  <div className="text-[12px] text-[#6B7280]">
+                    {totalItemQty} items · {invoiceType.toUpperCase()} · Hold, Return, Remark
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setIsMobileItemsDrawerOpen((v) => !v)}
+                  className="min-h-[44px] px-3 text-[14px] font-semibold text-[#0066FF] cursor-pointer shrink-0"
+                >
+                  {isMobileItemsDrawerOpen ? 'Done' : 'Edit'}
+                </button>
+              </div>
+              {isMobileItemsDrawerOpen && (
+                <div className="px-4 pb-3 pt-2 border-t border-slate-100 space-y-3">
+                  {/* Cart Items with 44px steppers */}
+                  <div className="divide-y divide-slate-100">
+                    {items.map((item) => {
+                      const itemTitle = item.productName.toLowerCase().replace(/\b\w/g, (ch) => ch.toUpperCase());
+                      return (
+                        <div key={item.id} className="py-2 flex items-center justify-between gap-2">
+                          <div className="min-w-0 flex-1">
+                            <div className="text-[14px] font-medium text-[#111827] truncate">{itemTitle}</div>
+                            <div className="text-[12px] text-[#6B7280] font-mono tabular-nums">
+                              ₹{item.unitRate.toFixed(0)} × {item.qty}
+                            </div>
+                          </div>
+                          <div className="inline-flex items-center rounded-xl bg-[#F2F2F7]">
+                            <button
+                              type="button"
+                              onClick={() => (item.qty <= 1 ? removeItem(item.id) : updateItemQty(item.id, item.qty - 1))}
+                              className="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center text-[#111827] cursor-pointer"
+                              aria-label={`Decrease ${itemTitle}`}
+                            >
+                              <Minus className="w-4 h-4" />
+                            </button>
+                            <span className="w-6 text-center text-[14px] font-mono font-semibold tabular-nums">{item.qty}</span>
+                            <button
+                              type="button"
+                              onClick={() => updateItemQty(item.id, item.qty + 1)}
+                              className="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center text-[#111827] cursor-pointer"
+                              aria-label={`Increase ${itemTitle}`}
+                            >
+                              <Plus className="w-4 h-4" />
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  {/* GST / Simple Switch & Remark */}
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[13px] text-[#6B7280]">Bill Mode</span>
+                    <div className="inline-flex rounded-full bg-[#F2F2F7] p-1">
+                      {(['simple', 'gst'] as const).map((mode) => (
+                        <button
+                          key={mode}
+                          type="button"
+                          onClick={() => setInvoiceType(mode)}
+                          className={`min-h-[36px] px-3.5 rounded-full text-[12px] font-semibold uppercase cursor-pointer ${
+                            invoiceType === mode ? 'bg-white text-[#111827] shadow-2xs' : 'text-[#6B7280]'
+                          }`}
+                        >
+                          {mode}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <input
+                    type="text"
+                    value={notes}
+                    onChange={(e) => setNotes(e.target.value)}
+                    placeholder="Order remark (e.g. less spicy)..."
+                    className="w-full min-h-[44px] px-3 rounded-xl bg-[#F2F2F7] text-[14px] text-[#111827]"
+                  />
+
+                  {/* Hold / Recall / Return / New Bill / Save Only / Clear */}
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      disabled={items.length === 0}
+                      onClick={async () => {
+                        await useBillingStore.getState().saveCurrentAsDraft();
+                        onToast('info', 'Order Held', 'Saved to Hold & Recall drafts.');
+                      }}
+                      className="min-h-[44px] px-3 rounded-xl bg-[#F2F2F7] text-[13px] font-medium text-[#111827] cursor-pointer disabled:opacity-45"
+                    >
+                      Hold Order
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setIsHoldDraftsOpen(true)}
+                      className="min-h-[44px] px-3 rounded-xl bg-[#F2F2F7] text-[13px] font-medium text-[#111827] cursor-pointer"
+                    >
+                      Recall Orders
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (isReturnMode) {
+                          const normalCart = carts.find((c) => !c.isReturn);
+                          if (normalCart) switchCart(normalCart.id);
+                          else useBillingStore.setState({ isReturnMode: false });
+                        } else {
+                          const retCart = carts.find((c) => c.isReturn);
+                          if (retCart) switchCart(retCart.id);
+                          else useBillingStore.setState({ isReturnMode: true });
+                        }
+                      }}
+                      className={`min-h-[44px] px-3 rounded-xl text-[13px] font-medium cursor-pointer ${
+                        isReturnMode ? 'bg-[#DC2626] text-white' : 'bg-[#F2F2F7] text-[#111827]'
+                      }`}
+                    >
+                      {isReturnMode ? 'Exit Return' : 'Return Mode'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleOpenNewBill()}
+                      className="min-h-[44px] px-3 rounded-xl bg-[#F2F2F7] text-[13px] font-medium text-[#111827] cursor-pointer"
+                    >
+                      New Bill
+                    </button>
+                    <button
+                      type="button"
+                      disabled={items.length === 0 || isSubmitting}
+                      onClick={() => {
+                        setIsMobileOrderSheetOpen(false);
+                        handleConfirmSaveBill(totals.netPayable, false);
+                      }}
+                      className="min-h-[44px] px-3 rounded-xl bg-[#F2F2F7] text-[13px] font-medium text-[#111827] cursor-pointer disabled:opacity-45"
+                    >
+                      Save Only
+                    </button>
+                    <button
+                      type="button"
+                      disabled={items.length === 0}
+                      onClick={() => {
+                        clearBill();
+                        setIsMobileOrderSheetOpen(false);
+                      }}
+                      className="min-h-[44px] px-3 rounded-xl bg-[#FEE2E2] text-[13px] font-medium text-[#DC2626] cursor-pointer disabled:opacity-45"
+                    >
+                      Clear Order
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Fixed Bottom Action Pills (Page 3) */}
+        <div className="px-4 pb-5 pt-2.5 bg-[#F2F2F7] border-t border-slate-200/80 space-y-2 shrink-0 safe-area-pb">
+          <button
+            type="button"
+            disabled={items.length === 0 || isSubmitting}
+            onClick={() => {
+              setIsMobileOrderSheetOpen(false);
+              handleConfirmSaveBill(totals.netPayable, false);
+            }}
+            className="w-full min-h-[50px] rounded-full bg-[#0066FF] hover:bg-[#0052CC] disabled:opacity-45 text-white text-[15px] font-semibold flex items-center justify-center shadow-sm cursor-pointer"
+          >
+            Paid, send bill
+          </button>
+          <button
+            type="button"
+            disabled={items.length === 0 || isSubmitting}
+            onClick={() => {
+              setIsMobileOrderSheetOpen(false);
+              handleConfirmSaveBill(totals.netPayable, true);
+            }}
+            className="w-full min-h-[50px] rounded-full bg-white border border-slate-200/90 disabled:opacity-45 text-[#0066FF] text-[15px] font-semibold flex items-center justify-center cursor-pointer"
+          >
+            Print {paperFormatLabel} receipt
+          </button>
+        </div>
+      </div>
+    );
+  };
+
   const renderOrderPanel = (isSheet: boolean) => (
     <div className="flex flex-col h-full min-h-0">
       {/* Header (desktop only; BottomSheet renders its own header on mobile) */}
@@ -2110,11 +2640,135 @@ export const BillingSection: React.FC<BillingSectionProps> = ({ isActiveTab = tr
   );
 
   return (
-    <div className={`flex flex-col h-[calc(100dvh-64px-60px-env(safe-area-inset-bottom))] md:h-[calc(100dvh-74px-1.5rem)] ${isDenseLaptop ? 'lg:h-[calc(100vh-5.4rem)] lg:gap-3' : 'lg:h-[calc(100vh-6rem)] lg:gap-4'} gap-1.5 bg-[var(--wr-background)] p-0 lg:p-4 rounded-xl lg:rounded-2xl text-[var(--wr-text)] font-normal ${
+    <div className={`flex flex-col h-[calc(100dvh-16px)] md:h-[calc(100dvh-74px-1.5rem)] ${isDenseLaptop ? 'lg:h-[calc(100vh-5.4rem)] lg:gap-3' : 'lg:h-[calc(100vh-6rem)] lg:gap-4'} gap-2 bg-[#F2F2F7] md:bg-[var(--wr-background)] p-0 lg:p-4 rounded-xl lg:rounded-2xl text-[#111827] md:text-[var(--wr-text)] font-normal ${
       isReturnMode ? 'bg-rose-50/70 border border-rose-300' : ''
     }`}>
-      {/* Top Region: Order Type / Table / Search + Mobile Category Chips */}
-      <div className="flex flex-col gap-1.5 shrink-0">
+      {/* Mobile Page 2 Header: Large Title + Search Pill + Segmented Category Pill */}
+      <div className="flex md:hidden flex-col gap-2.5 shrink-0">
+        <div className="flex items-start justify-between gap-2">
+          <div className="min-w-0">
+            <h2 className="text-[28px] font-bold tracking-tight text-[#111827] leading-tight truncate">
+              {orderType === 'dine_in' && tableName
+                ? `Table ${tableName}`
+                : orderType === 'delivery'
+                ? 'Delivery'
+                : orderType === 'takeaway'
+                ? 'Takeaway'
+                : 'New bill'}
+            </h2>
+            <p className="text-[14px] text-[#6B7280] mt-0.5">
+              {orderType === 'dine_in' ? 'Dine-in' : orderType === 'delivery' ? 'Delivery' : 'Takeaway'}, tap a dish to add
+            </p>
+          </div>
+          <div className="flex items-center gap-1.5 shrink-0">
+            {billingSettings?.enableTableManagement !== false && (
+              <button
+                type="button"
+                onClick={() => onNavigateToTables?.()}
+                className="min-h-[40px] px-3 rounded-full bg-white border border-slate-200/80 text-[12px] font-semibold text-[#0066FF] cursor-pointer"
+              >
+                {orderType === 'dine_in' && !tableName ? 'Pick table' : 'Tables'}
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setIsQuickPriceOpen(true)}
+              className="min-h-[40px] px-3 rounded-full bg-white border border-slate-200/80 text-[12px] font-semibold text-[#111827] flex items-center gap-1 cursor-pointer"
+            >
+              <Plus className="w-3.5 h-3.5 text-[#0066FF]" strokeWidth={2} />
+              <span>Custom</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Order Type Pills (Dine in / Takeaway / Delivery) + Veg Toggle */}
+        <div className="flex items-center gap-2">
+          <div className="flex-1 grid grid-cols-3 bg-[#E5E5EA] p-1 rounded-full gap-1">
+            {([
+              ...(billingSettings?.enableTableManagement !== false
+                ? [{ id: 'dine_in' as const, label: 'Dine in' }]
+                : []),
+              { id: 'takeaway' as const, label: 'Takeaway' },
+              { id: 'delivery' as const, label: 'Delivery' }
+            ]).map((ot) => (
+              <button
+                key={ot.id}
+                type="button"
+                onClick={() => setOrderContext({ orderType: ot.id })}
+                className={`min-h-[36px] rounded-full text-[12px] font-medium cursor-pointer transition-all ${
+                  orderType === ot.id
+                    ? 'bg-white text-[#111827] font-semibold shadow-2xs'
+                    : 'text-[#6B7280]'
+                }`}
+              >
+                {ot.label}
+              </button>
+            ))}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setVegOnly((v) => !v)}
+            className={`min-h-[40px] flex items-center gap-1.5 px-3 rounded-full text-[12px] font-semibold border cursor-pointer shrink-0 transition-colors ${
+              vegOnly
+                ? 'bg-[#15803D] text-white border-[#15803D]'
+                : 'bg-white text-[#6B7280] border-slate-200/80'
+            }`}
+          >
+            <span className={`w-2 h-2 rounded-full ${vegOnly ? 'bg-white' : 'bg-[#15803D]'}`} />
+            <span>Veg</span>
+          </button>
+        </div>
+
+        {/* Search Pill */}
+        <div className="relative">
+          <Search className="w-4 h-4 text-[#6B7280] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" strokeWidth={1.75} />
+          <input
+            type="text"
+            value={tileFilter}
+            onChange={(e) => setTileFilter(e.target.value)}
+            placeholder="Search or scan barcode"
+            className="w-full min-h-[44px] pl-10 pr-10 bg-[#E5E5EA]/85 rounded-full text-[14px] text-[#111827] placeholder:text-[#6B7280] focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#0066FF] transition-colors"
+          />
+          {tileFilter && (
+            <button
+              type="button"
+              onClick={() => setTileFilter('')}
+              className="min-w-[40px] min-h-[40px] inline-flex items-center justify-center absolute right-1 top-1/2 -translate-y-1/2 text-[#6B7280] cursor-pointer"
+              aria-label="Clear search"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          )}
+        </div>
+
+        {/* Segmented Category Pill */}
+        <div className="flex items-center bg-[#E5E5EA] p-1 rounded-full overflow-x-auto touch-scroll no-scrollbar gap-1">
+          {menuCategories.map((cat) => {
+            const isSelected = menuCategory === cat;
+            const label = cat === 'ALL'
+              ? 'All'
+              : cat.toLowerCase().replace(/\b\w/g, (ch) => ch.toUpperCase());
+            return (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => setMenuCategory(cat)}
+                className={`min-h-[38px] px-4 py-1 rounded-full text-[13px] font-medium cursor-pointer shrink-0 transition-all whitespace-nowrap ${
+                  isSelected
+                    ? 'bg-white text-[#111827] font-semibold shadow-2xs'
+                    : 'text-[#6B7280]'
+                }`}
+              >
+                {label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Desktop Top Bar (>= md) */}
+      <div className="hidden md:flex flex-col gap-1.5 shrink-0">
         <div className="flex flex-wrap items-center justify-between gap-2 lg:gap-3 bg-[var(--wr-surface)] border border-[var(--wr-border)] rounded-xl px-2.5 py-2 lg:px-4 lg:py-2.5 shadow-[0_1px_2px_rgba(31,27,22,0.04)]">
           {/* Left: Table Selector (only when Dine in is active) */}
           {billingSettings?.enableTableManagement !== false && orderType === 'dine_in' && (
@@ -2194,8 +2848,8 @@ export const BillingSection: React.FC<BillingSectionProps> = ({ isActiveTab = tr
           </div>
         </div>
 
-        {/* Mobile Category Bar (fully visible & swipeable inside sticky header) */}
-        <div className="flex lg:hidden items-center gap-1.5">
+        {/* Desktop Category Bar */}
+        <div className="hidden">
           <div className="flex items-center gap-1.5 overflow-x-auto touch-scroll no-scrollbar flex-1 min-w-0 py-0.5">
             {menuCategories.map((cat) => {
               const isSelected = menuCategory === cat;
@@ -2324,7 +2978,7 @@ export const BillingSection: React.FC<BillingSectionProps> = ({ isActiveTab = tr
                 )}
               </div>
             ) : (
-              <div className={`grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-2 sm:gap-3 ${items.length > 0 ? 'pb-20 lg:pb-2' : 'pb-2'}`}>
+              <div className={`grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-2.5 sm:gap-3 ${items.length > 0 ? 'pb-24 lg:pb-2' : 'pb-24 md:pb-2'}`}>
                 {filteredMenuTiles.map((prod) => {
                   const existing = items.find((it) => it.productId === prod.id);
                   const isNonVeg = prod.foodType === 'non_veg';
@@ -2359,19 +3013,49 @@ export const BillingSection: React.FC<BillingSectionProps> = ({ isActiveTab = tr
                           handleSelectProduct(prod, undefined, true);
                         }
                       }}
-                      className={`group text-left bg-[var(--wr-surface)] rounded-xl border overflow-hidden transition-colors cursor-pointer flex flex-col justify-between active:scale-[0.99] shadow-[0_1px_2px_rgba(31,27,22,0.03)] ${
+                      className={`group text-left bg-white md:bg-[var(--wr-surface)] rounded-2xl md:rounded-xl overflow-hidden transition-colors cursor-pointer flex flex-col justify-between active:scale-[0.98] shadow-[0_1px_2px_rgba(31,27,22,0.03)] ${
                         existing
-                          ? 'border-[var(--wr-primary)] bg-[#FEF3C7]/35'
-                          : 'border-[var(--wr-border)] hover:border-[var(--wr-espresso)]/30 hover:bg-white'
+                          ? 'border-2 border-[#0066FF] md:border md:border-[var(--wr-primary)] md:bg-[#FEF3C7]/35'
+                          : 'border border-slate-200/80 md:border-[var(--wr-border)] md:hover:border-[var(--wr-espresso)]/30 md:hover:bg-white'
                       }`}
                     >
                       {prod.imageUrl && (
-                        <div className="h-14 sm:h-24 w-full overflow-hidden border-b border-[var(--wr-border)]">
+                        <div className="h-14 sm:h-24 w-full overflow-hidden border-b border-slate-100 md:border-[var(--wr-border)]">
                           <img src={prod.imageUrl} alt={dishTitle} className="w-full h-full object-cover" />
                         </div>
                       )}
 
-                      <div className="p-2 sm:p-3 flex flex-col justify-between flex-1 w-full gap-0.5 sm:gap-2">
+                      {/* Mobile Page 2 Dish Tile */}
+                      <div className="flex md:hidden flex-col justify-between flex-1 p-3.5 gap-1">
+                        <div className="text-[15px] font-semibold text-[#111827] leading-snug line-clamp-2">
+                          {dishTitle}
+                        </div>
+                        <div className="text-[14px] text-[#6B7280] tabular-nums">
+                          ₹{prod.saleRate.toFixed(0)}
+                        </div>
+                        {existing && (
+                          <div className="flex items-center justify-between gap-1 pt-0.5">
+                            <span className="text-[13px] font-semibold text-[#0066FF] tabular-nums">
+                              × {existing.qty} added
+                            </span>
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                if (existing.qty <= 1) removeItem(existing.id);
+                                else updateItemQty(existing.id, existing.qty - 1);
+                              }}
+                              className="w-7 h-7 rounded-full bg-[#EBF3FF] text-[#0066FF] flex items-center justify-center cursor-pointer"
+                              aria-label={`Decrease ${dishTitle}`}
+                            >
+                              <Minus className="w-3.5 h-3.5" strokeWidth={2} />
+                            </button>
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Desktop Dish Tile */}
+                      <div className="hidden md:flex p-3 flex-col justify-between flex-1 w-full gap-2">
                         <div className="flex items-center justify-between gap-1.5">
                           <div className="flex items-center gap-1 min-w-0">
                             <span
@@ -2459,53 +3143,59 @@ export const BillingSection: React.FC<BillingSectionProps> = ({ isActiveTab = tr
         </div>
       </div>
 
-      {/* Mobile / Tablet Sticky Bottom Order Summary Bar (< lg): hidden when cart is empty, sits directly above bottom nav */}
+      {/* Mobile Page 2 Floating Cart Pill (< md): hidden when cart is empty */}
       {items.length > 0 && !isMobileOrderSheetOpen && (
-        <div className="lg:hidden fixed bottom-[calc(60px+env(safe-area-inset-bottom))] md:bottom-3 left-2 right-2 z-30 bg-[var(--wr-espresso)] text-[var(--wr-background)] rounded-xl px-3 py-1.5 shadow-xl border border-[var(--wr-gold)]/45 flex items-center justify-between gap-2">
+        <div className="md:hidden fixed bottom-3 left-3 right-3 z-30 bg-white rounded-full pl-5 pr-2 py-2 shadow-[0_8px_28px_rgba(15,23,42,0.14)] border border-slate-200/90 flex items-center justify-between gap-2 safe-area-pb">
           <button
             type="button"
             onClick={() => setIsMobileOrderSheetOpen(true)}
-            className="min-h-[44px] flex items-center gap-2.5 min-w-0 flex-1 text-left cursor-pointer"
+            className="min-h-[44px] flex flex-col justify-center min-w-0 flex-1 text-left cursor-pointer"
           >
-            <div className="w-9 h-9 rounded-lg bg-[var(--wr-espresso-soft)] border border-white/10 flex items-center justify-center shrink-0">
-              <Receipt className="w-4 h-4 text-[var(--wr-gold)]" strokeWidth={1.5} />
+            <div className="text-[12px] text-[#6B7280] tabular-nums truncate">
+              {items.reduce((s, it) => s + it.qty, 0)} items
+              {pendingKotCount > 0 ? ` · ${pendingKotCount} not sent` : ''}
             </div>
-            <div className="min-w-0">
-              <div className="flex items-center gap-1.5 text-[12px] text-[var(--wr-background)]/75">
-                <span>{items.reduce((s, it) => s + it.qty, 0)} item(s)</span>
-                {pendingKotCount > 0 && (
-                  <span className="px-1.5 py-0.2 rounded bg-[var(--wr-primary)]/35 text-[var(--wr-gold)] font-mono text-[11px]">
-                    {pendingKotCount} new
-                  </span>
-                )}
-              </div>
-              <div className="text-[16px] font-semibold font-mono text-white tabular-nums leading-tight">
-                {formatCurrency(finalPayableAfterWallet)}
-              </div>
+            <div className="text-[20px] font-bold text-[#111827] tabular-nums leading-tight">
+              {formatCurrency(finalPayableAfterWallet)}
             </div>
           </button>
 
-          <button
-            type="button"
-            onClick={() => setIsMobileOrderSheetOpen(true)}
-            className="min-h-[44px] px-4 py-2 rounded-lg bg-[var(--wr-primary)] hover:bg-[var(--wr-primary-hover)] text-white text-[14px] font-medium flex items-center gap-1.5 cursor-pointer transition-colors shrink-0"
-          >
-            <span>View Order</span>
-          </button>
+          {pendingKotCount > 0 && billingSettings?.enableTableManagement !== false ? (
+            <button
+              type="button"
+              onClick={() => void handleHoldAndKot(orderType === 'dine_in' && Boolean(tableId))}
+              className="min-h-[46px] px-5 rounded-full bg-[#0066FF] hover:bg-[#0052CC] text-white text-[14px] font-semibold cursor-pointer transition-colors shrink-0"
+            >
+              Send to kitchen
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setIsMobileOrderSheetOpen(true)}
+              className="min-h-[46px] px-5 rounded-full bg-[#0066FF] hover:bg-[#0052CC] text-white text-[14px] font-semibold cursor-pointer transition-colors shrink-0"
+            >
+              Take payment
+            </button>
+          )}
         </div>
       )}
 
-      {/* Mobile / Tablet Checkout BottomSheet (< lg) using shared BottomSheet */}
-      <BottomSheet
-        isOpen={isMobileOrderSheetOpen}
-        onClose={() => setIsMobileOrderSheetOpen(false)}
-        title={`Current order (${items.length})`}
-        subtitle={tableName ? `Table ${tableName}` : orderType === 'delivery' ? 'Delivery order' : 'Takeaway order'}
-      >
-        <div className="flex flex-col max-h-[82vh] -m-4">
-          {renderOrderPanel(true)}
-        </div>
-      </BottomSheet>
+      {/* Tablet Checkout BottomSheet (md only, < lg) */}
+      <div className="hidden md:block lg:hidden">
+        <BottomSheet
+          isOpen={isMobileOrderSheetOpen}
+          onClose={() => setIsMobileOrderSheetOpen(false)}
+          title={`Current order (${items.length})`}
+          subtitle={tableName ? `Table ${tableName}` : orderType === 'delivery' ? 'Delivery order' : 'Takeaway order'}
+        >
+          <div className="flex flex-col max-h-[82vh] -m-4">
+            {renderOrderPanel(true)}
+          </div>
+        </BottomSheet>
+      </div>
+
+      {/* Mobile Page 3 Full-Screen Take Payment View (< md) */}
+      {isMobileOrderSheetOpen && renderMobileTakePayment()}
 
       {/* Modals */}
       <ProductPickerModal

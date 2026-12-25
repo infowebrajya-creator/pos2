@@ -3,7 +3,7 @@ import {
   ShoppingBag, ShoppingCart, Package, Boxes, Users, Receipt, Settings, Store, 
   Headphones, LogOut, FileSpreadsheet, Download, Smartphone, Monitor,
   ShieldCheck, X, Calculator, LayoutGrid, ChevronDown, Maximize2, Minimize2,
-  Sparkles, Lock, Wrench, Tag, BarChart3, Bell, UtensilsCrossed, ChefHat, Wifi, WifiOff, RefreshCw
+  Sparkles, Lock, Wrench, Tag, BarChart3, Bell, UtensilsCrossed, ChefHat, Wifi, WifiOff, RefreshCw, Plus
 } from 'lucide-react';
 import { BillingSection } from './components/billing/BillingSection';
 import { ToastContainer, ToastMessage } from './components/common/Toast';
@@ -484,9 +484,9 @@ export function App() {
   }
 
   return (
-    <div className="min-h-screen bg-[var(--wr-background)] text-[var(--wr-text)] flex flex-col antialiased overflow-x-clip">
-      {/* Unified Single-Row Application Header (Warm Espresso with Gold Bottom Border) */}
-      <header className="no-print bg-[var(--wr-espresso)] text-[var(--wr-background)] shrink-0 border-b-2 border-[var(--wr-gold)] shadow-sm sticky top-0 z-40 px-3 lg:px-5 min-h-[64px] md:h-[74px] flex items-center justify-between gap-2 safe-area-pt">
+    <div className="min-h-screen bg-[#F2F2F7] md:bg-[var(--wr-background)] text-[#111827] md:text-[var(--wr-text)] flex flex-col antialiased overflow-x-clip">
+      {/* Unified Single-Row Application Header (Desktop & Tablet >= md; Mobile uses screen-level iOS headers) */}
+      <header className="no-print hidden md:flex bg-[var(--wr-espresso)] text-[var(--wr-background)] shrink-0 border-b-2 border-[var(--wr-gold)] shadow-sm sticky top-0 z-40 px-3 lg:px-5 h-[74px] items-center justify-between gap-2">
         {/* LEFT: Brand Identity + Vertical Separator */}
         <div className="flex items-center gap-2.5 shrink-0">
           <div className="w-9 h-9 rounded-[8px] bg-white p-0.5 shadow-xs shrink-0 flex items-center justify-center overflow-hidden border border-white/20">
@@ -813,10 +813,97 @@ export function App() {
       <div className="flex-1 flex flex-col min-h-0">
         {/* Main Workspace Area */}
         <main className={`no-print flex-1 min-w-0 w-full mx-auto overflow-x-clip ${
-          activeSection === 'billing'
-            ? 'px-2 pt-1 pb-0 md:px-4 md:py-3'
-            : 'px-2 pt-1.5 pb-[calc(8.5rem+env(safe-area-inset-bottom))] md:px-4 md:py-3 md:pb-3'
+          activeSection === 'billing' && !isMobileMoreOpen
+            ? 'px-3 pt-3 pb-0 md:px-4 md:py-3'
+            : 'px-4 pt-3 pb-28 md:px-4 md:py-3 md:pb-3'
         }`}>
+          {isMobileMoreOpen && (
+            <div className="md:hidden space-y-4 pb-6">
+              <div>
+                <h2 className="text-[28px] font-bold tracking-tight text-[#111827] leading-tight">More</h2>
+                <p className="text-[14px] text-[#6B7280] mt-0.5">
+                  Signed in as {user?.name || user?.email || 'Admin'}
+                </p>
+              </div>
+
+              <div className="bg-white rounded-2xl border border-slate-200/80 divide-y divide-slate-100 overflow-hidden shadow-2xs">
+                {[
+                  { label: 'Kitchen', sub: 'Open KOTs & kitchen display', action: () => navigateToSection('kitchen') },
+                  { label: 'Customers', sub: 'Directory, dues & wallet', action: () => navigateToSection('customers') },
+                  { label: 'Offers', sub: 'Promotions & promo codes', action: () => navigateToSection('promotions') },
+                  { label: 'Stock take', sub: 'Inventory & stock adjustments', action: () => navigateToSection('inventory') },
+                  { label: 'Purchases', sub: 'Scan & record supplier bills', action: () => navigateToSection('inventory') },
+                  { label: 'CA reports', sub: 'Share GST & sales reports', action: () => setIsShareReportsOpen(true) },
+                  ...(canAccessSettings ? [
+                    { label: 'Staff', sub: 'Roles & PIN permissions', action: () => navigateToSection('settings') },
+                    { label: 'Settings', sub: 'Admin PIN & restaurant setup', action: () => navigateToSection('settings') },
+                  ] : []),
+                ].map((row) => (
+                  <button
+                    key={row.label}
+                    type="button"
+                    onClick={() => {
+                      setIsMobileMoreOpen(false);
+                      row.action();
+                    }}
+                    className="w-full min-h-[54px] px-4 py-2.5 flex items-center justify-between text-left hover:bg-slate-50 active:bg-slate-100 transition-colors cursor-pointer"
+                  >
+                    <div>
+                      <div className="text-[15px] font-semibold text-[#111827]">{row.label}</div>
+                      <div className="text-[12px] text-[#6B7280]">{row.sub}</div>
+                    </div>
+                  </button>
+                ))}
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsMobileMoreOpen(false);
+                    setIsSyncModalOpen(true);
+                  }}
+                  className="w-full min-h-[54px] px-4 py-2.5 flex items-center justify-between text-left hover:bg-slate-50 active:bg-slate-100 transition-colors cursor-pointer"
+                >
+                  <div>
+                    <div className="text-[15px] font-semibold text-[#111827]">Devices in sync</div>
+                    <div className="text-[12px] text-[#6B7280]">Phone and counter PC</div>
+                  </div>
+                  <span className={`text-[14px] font-semibold ${syncMode === 'online' ? 'text-[#15803D]' : 'text-[#B45309]'}`}>
+                    {syncMode === 'online' ? 'On' : 'Offline'}
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsMobileMoreOpen(false);
+                    navigateToSection('settings');
+                  }}
+                  className="w-full min-h-[54px] px-4 py-2.5 flex items-center justify-between text-left hover:bg-slate-50 active:bg-slate-100 transition-colors cursor-pointer"
+                >
+                  <div>
+                    <div className="text-[15px] font-semibold text-[#111827]">Printer</div>
+                    <div className="text-[12px] text-[#6B7280]">Thermal 80 mm / 58 mm</div>
+                  </div>
+                  <span className="text-[14px] font-semibold text-[#15803D]">
+                    {isInsideElectron ? 'Connected' : 'Ready'}
+                  </span>
+                </button>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setIsMobileMoreOpen(false);
+                  useAuthStore.getState().logout();
+                }}
+                className="w-full min-h-[50px] rounded-full bg-white border border-slate-200/80 text-[#DC2626] text-[15px] font-semibold flex items-center justify-center shadow-2xs active:scale-[0.99] transition-transform cursor-pointer"
+              >
+                Log out
+              </button>
+            </div>
+          )}
+
+          <div className={isMobileMoreOpen ? 'hidden md:block' : 'block'}>
           <WorkspaceErrorBoundary onReset={() => setActiveSection('billing')}>
             <Suspense fallback={
               <div className="flex items-center justify-center min-h-[350px] text-xs font-bold text-[#64748B]">
@@ -877,7 +964,7 @@ export function App() {
                 )}
                 {activeSection === 'inventory' && <InventorySection onToast={addToast} />}
                 {activeSection === 'customers' && <CustomersSection onToast={addToast} />}
-                {activeSection === 'sales' && <SalesSection onToast={addToast} onNavigateToBilling={() => navigateToSection('billing')} />}
+                {activeSection === 'sales' && <SalesSection onToast={addToast} onNavigateToBilling={() => navigateToSection('billing')} onOpenCashRegister={() => setIsCashRegisterOpen(true)} />}
                 {activeSection === 'promotions' && <PromotionsSection onToast={addToast} />}
                 {activeSection === 'settings' && (isAdmin ? (
                   <SettingsSection onToast={addToast} />
@@ -890,149 +977,95 @@ export function App() {
             )}
             </Suspense>
           </WorkspaceErrorBoundary>
+          </div>
         </main>
       </div>
 
-      {/* Mobile Fixed 5-Tab Bottom Navigation Bar: Tables, POS, Sales, Menu, More */}
-      {!isMobileKeyboardOpen && (
-      <nav className="md:hidden fixed bottom-0 left-0 right-0 z-40 min-h-[60px] bg-[var(--wr-espresso)] text-[var(--wr-background)] border-t border-[var(--wr-gold)] flex items-center justify-around py-1.5 px-2 shadow-2xl safe-area-pb">
-        {(['tables', 'billing', 'sales', 'products'] as const)
-          .map((id) => navItems.find((item) => item.id === id))
-          .filter((item): item is NonNullable<typeof item> => Boolean(item))
-          .map((item) => {
-            const isActive = activeSection === item.id;
-            const shortLabel = item.id === 'billing' ? 'POS' : item.label;
-            return (
-              <button
-                key={item.id}
-                onClick={() => {
-                  setIsMobileMoreOpen(false);
-                  navigateToSection(item.id);
-                }}
-                className={`relative min-h-[44px] flex flex-col items-center justify-center py-1 px-1 rounded-xl text-[12px] font-medium transition-colors cursor-pointer flex-1 active:scale-95 ${
-                  isActive
-                    ? 'bg-[var(--wr-primary)] text-white shadow-xs'
-                    : 'text-[var(--wr-background)]/75 hover:text-white'
-                }`}
-              >
-                <div className="relative w-5 h-5 flex items-center justify-center">
-                  {item.icon}
-                  {item.id === 'billing' && cartItemsCount > 0 && (
-                    <span className="absolute -top-1.5 -right-2.5 min-w-[16px] h-4 px-1 rounded-full bg-[var(--wr-danger)] text-white text-[10px] font-mono font-medium flex items-center justify-center border border-[var(--wr-espresso)]">
-                      {cartItemsCount}
-                    </span>
-                  )}
-                </div>
-                <span className="mt-0.5 leading-none truncate max-w-full">{shortLabel}</span>
-              </button>
-            );
-          })}
+      {/* Mobile Floating Pill Bottom Navigation Bar: Tables | Sales | + New bill | Menu | More */}
+      {!isMobileKeyboardOpen && !(activeSection === 'billing' && cartItemsCount > 0 && !isMobileMoreOpen) && (
+      <nav className="md:hidden fixed bottom-3 left-3 right-3 z-40 rounded-full bg-white/95 backdrop-blur-md text-[#6B7280] border border-slate-200/90 shadow-[0_8px_28px_rgba(15,23,42,0.12)] flex items-center justify-around px-2 py-1.5 safe-area-pb">
+        {isTableManagementEnabled && effectivePermissions['tables'] !== false && (
+          <button
+            type="button"
+            onClick={() => {
+              setIsMobileMoreOpen(false);
+              navigateToSection('tables');
+            }}
+            className={`min-h-[44px] flex flex-col items-center justify-center px-3 py-1 rounded-full text-[11px] font-medium transition-colors cursor-pointer ${
+              !isMobileMoreOpen && activeSection === 'tables'
+                ? 'bg-[#EBF3FF] text-[#0066FF] font-semibold'
+                : 'text-[#6B7280] hover:text-[#111827]'
+            }`}
+          >
+            <UtensilsCrossed className="w-5 h-5" strokeWidth={1.75} />
+            <span className="mt-0.5 leading-none">Tables</span>
+          </button>
+        )}
+
+        <button
+          type="button"
+          onClick={() => {
+            setIsMobileMoreOpen(false);
+            navigateToSection('sales');
+          }}
+          className={`min-h-[44px] flex flex-col items-center justify-center px-3 py-1 rounded-full text-[11px] font-medium transition-colors cursor-pointer ${
+            !isMobileMoreOpen && activeSection === 'sales'
+              ? 'bg-[#EBF3FF] text-[#0066FF] font-semibold'
+              : 'text-[#6B7280] hover:text-[#111827]'
+          }`}
+        >
+          <Receipt className="w-5 h-5" strokeWidth={1.75} />
+          <span className="mt-0.5 leading-none">Sales</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            setIsMobileMoreOpen(false);
+            navigateToSection('billing');
+          }}
+          className="relative -my-2 flex flex-col items-center justify-center cursor-pointer active:scale-95 transition-transform"
+        >
+          <span className="w-14 h-14 rounded-full bg-[#0066FF] text-white shadow-[0_6px_16px_rgba(0,102,255,0.35)] flex flex-col items-center justify-center">
+            <Plus className="w-5 h-5" strokeWidth={2.25} />
+            <span className="text-[9px] font-semibold leading-none mt-0.5">New bill</span>
+          </span>
+          {cartItemsCount > 0 && (
+            <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#DC2626] text-white text-[10px] font-mono font-bold flex items-center justify-center border-2 border-white">
+              {cartItemsCount}
+            </span>
+          )}
+        </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            setIsMobileMoreOpen(false);
+            navigateToSection('products');
+          }}
+          className={`min-h-[44px] flex flex-col items-center justify-center px-3 py-1 rounded-full text-[11px] font-medium transition-colors cursor-pointer ${
+            !isMobileMoreOpen && activeSection === 'products'
+              ? 'bg-[#EBF3FF] text-[#0066FF] font-semibold'
+              : 'text-[#6B7280] hover:text-[#111827]'
+          }`}
+        >
+          <Package className="w-5 h-5" strokeWidth={1.75} />
+          <span className="mt-0.5 leading-none">Menu</span>
+        </button>
 
         <button
           type="button"
           onClick={() => setIsMobileMoreOpen((prev) => !prev)}
-          className={`relative min-h-[44px] flex flex-col items-center justify-center py-1 px-1 rounded-xl text-[12px] font-medium transition-colors cursor-pointer flex-1 active:scale-95 ${
-            isMobileMoreOpen || ['promotions', 'settings'].includes(activeSection)
-              ? 'bg-[var(--wr-primary)] text-white shadow-xs'
-              : 'text-[var(--wr-background)]/75 hover:text-white'
+          className={`min-h-[44px] flex flex-col items-center justify-center px-3 py-1 rounded-full text-[11px] font-medium transition-colors cursor-pointer ${
+            isMobileMoreOpen || ['kitchen', 'customers', 'promotions', 'inventory', 'settings'].includes(activeSection)
+              ? 'bg-[#EBF3FF] text-[#0066FF] font-semibold'
+              : 'text-[#6B7280] hover:text-[#111827]'
           }`}
         >
-          <LayoutGrid className="w-5 h-5" />
+          <LayoutGrid className="w-5 h-5" strokeWidth={1.75} />
           <span className="mt-0.5 leading-none">More</span>
         </button>
       </nav>
-      )}
-
-      {/* Mobile "More" Menu Bottom Sheet (Tables, Menu, Offers, Settings, Sync, Register, Logout) */}
-      {isMobileMoreOpen && (
-        <div
-          onClick={() => setIsMobileMoreOpen(false)}
-          className="md:hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-2xs flex items-end animate-in fade-in duration-150"
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="w-full bg-white rounded-t-2xl p-4 pb-8 space-y-3 shadow-2xl"
-          >
-            <div className="flex items-center justify-between pb-2 border-b border-slate-100">
-              <div>
-                <h3 className="text-sm font-black text-[#10213F]">All Menu & Tools</h3>
-                <p className="text-[11px] text-slate-500">
-                  Logged in as <strong className="text-[#10213F]">{user?.name || user?.email || 'Admin'}</strong>
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setIsMobileMoreOpen(false)}
-                className="p-1.5 rounded-lg bg-slate-100 text-slate-600"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <div className="grid grid-cols-3 gap-2.5 text-center">
-              {isTableManagementEnabled && effectivePermissions['tables'] !== false && (
-                <button
-                  type="button"
-                  onClick={() => { setIsMobileMoreOpen(false); navigateToSection('tables'); }}
-                  className="p-3 rounded-xl bg-amber-50/70 border border-amber-200/70 flex flex-col items-center gap-1.5 text-xs font-bold text-[#10213F]"
-                >
-                  <UtensilsCrossed className="w-5 h-5 text-[#B45309]" />
-                  <span>Tables</span>
-                </button>
-              )}
-              <button
-                type="button"
-                onClick={() => { setIsMobileMoreOpen(false); navigateToSection('products'); }}
-                className="p-3 rounded-xl bg-blue-50 border border-blue-100 flex flex-col items-center gap-1.5 text-xs font-bold text-[#10213F]"
-              >
-                <Package className="w-5 h-5 text-[#2161E8]" />
-                <span>Menu</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => { setIsMobileMoreOpen(false); navigateToSection('promotions'); }}
-                className="p-3 rounded-xl bg-amber-50 border border-amber-100 flex flex-col items-center gap-1.5 text-xs font-bold text-[#10213F]"
-              >
-                <Tag className="w-5 h-5 text-amber-600" />
-                <span>Offers</span>
-              </button>
-              {canAccessSettings && (
-                <button
-                  type="button"
-                  onClick={() => { setIsMobileMoreOpen(false); navigateToSection('settings'); }}
-                  className="p-3 rounded-xl bg-slate-100 border border-slate-200 flex flex-col items-center gap-1.5 text-xs font-bold text-[#10213F]"
-                >
-                  <Settings className="w-5 h-5 text-slate-700" />
-                  <span>Settings</span>
-                </button>
-              )}
-              <button
-                type="button"
-                onClick={() => { setIsMobileMoreOpen(false); setIsSyncModalOpen(true); }}
-                className="p-3 rounded-xl bg-emerald-50 border border-emerald-100 flex flex-col items-center gap-1.5 text-xs font-bold text-[#10213F]"
-              >
-                <Sparkles className="w-5 h-5 text-emerald-600" />
-                <span>Live Sync</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => { setIsMobileMoreOpen(false); setIsCashRegisterOpen(true); }}
-                className="p-3 rounded-xl bg-indigo-50 border border-indigo-100 flex flex-col items-center gap-1.5 text-xs font-bold text-[#10213F]"
-              >
-                <Calculator className="w-5 h-5 text-indigo-600" />
-                <span>Register</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => { setIsMobileMoreOpen(false); useAuthStore.getState().logout(); }}
-                className="p-3 rounded-xl bg-rose-50 border border-rose-100 flex flex-col items-center gap-1.5 text-xs font-bold text-rose-700"
-              >
-                <LogOut className="w-5 h-5 text-rose-600" />
-                <span>Logout</span>
-              </button>
-            </div>
-          </div>
-        </div>
       )}
 
       {/* Modals rendered on-demand inside Suspense */}

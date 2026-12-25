@@ -27,9 +27,10 @@ import { CreditNoteModal } from './CreditNoteModal';
 interface SalesSectionProps {
   onToast: (type: 'success' | 'error' | 'info', title: string, desc?: string) => void;
   onNavigateToBilling?: () => void;
+  onOpenCashRegister?: () => void;
 }
 
-export const SalesSection: React.FC<SalesSectionProps> = ({ onToast, onNavigateToBilling }) => {
+export const SalesSection: React.FC<SalesSectionProps> = ({ onToast, onNavigateToBilling, onOpenCashRegister }) => {
   const { loadInvoiceIntoActiveBill } = useBillingStore();
   const currentUser = useAuthStore((s) => s.user);
   const canViewProfit =
@@ -346,9 +347,102 @@ export const SalesSection: React.FC<SalesSectionProps> = ({ onToast, onNavigateT
   ];
 
   return (
-    <div className="flex flex-col h-auto md:h-[calc(100vh-4.5rem)] gap-3 font-sans bg-[#F7F4EE] p-3 rounded-2xl text-[#1F1B16] pb-24 md:pb-3">
-      {/* Top Reporting Dashboard Stats */}
-      <div className={`flex sm:grid sm:grid-cols-3 ${canViewProfit ? 'lg:grid-cols-6' : 'lg:grid-cols-5'} gap-3 shrink-0 overflow-x-auto touch-scroll pb-1 no-scrollbar`}>
+    <div className="flex flex-col h-auto md:h-[calc(100vh-4.5rem)] gap-3 font-sans bg-[#F2F2F7] md:bg-[#F7F4EE] p-0 md:p-3 rounded-2xl text-[#111827] md:text-[#1F1B16] pb-6 md:pb-3">
+      {/* Mobile Page 5 Sales View (< md) */}
+      <div className="md:hidden space-y-3.5">
+        <div>
+          <h2 className="text-[28px] font-bold tracking-tight text-[#111827] leading-tight">Sales</h2>
+          <p className="text-[14px] text-[#6B7280] mt-0.5">
+            Today, {new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'long' })}
+          </p>
+        </div>
+
+        {/* Hero Collected Card */}
+        <div className="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-2xs">
+          <div className="text-[13px] text-[#6B7280]">
+            {dateRange === 'today' ? 'Collected today' : dateRange === 'week' ? 'Collected this week' : dateRange === 'month' ? 'Collected this month' : 'Total collected'}
+          </div>
+          <div className="text-[34px] font-bold tracking-tight text-[#111827] tabular-nums leading-tight mt-0.5">
+            {formatCurrency(todayCompletedSalesAmt, false)}
+          </div>
+          <div className="text-[13px] text-[#6B7280] mt-1 tabular-nums">
+            {todayCompletedCount} bills · UPI ₹{todayUpiAmt.toFixed(0)} · Cash ₹{todayCashAmt.toFixed(0)}
+          </div>
+        </div>
+
+        {/* Segmented Period Pill */}
+        <div className="grid grid-cols-3 bg-[#E5E5EA] p-1 rounded-full gap-1">
+          {([
+            { id: 'today' as const, label: 'Today' },
+            { id: 'week' as const, label: 'Week' },
+            { id: 'month' as const, label: 'Month' },
+          ]).map((dp) => (
+            <button
+              key={dp.id}
+              type="button"
+              onClick={() => setDateRange(dp.id)}
+              className={`min-h-[38px] rounded-full text-[13px] font-medium transition-all cursor-pointer ${
+                dateRange === dp.id
+                  ? 'bg-white text-[#111827] font-semibold shadow-2xs'
+                  : 'text-[#6B7280]'
+              }`}
+            >
+              {dp.label}
+            </button>
+          ))}
+        </div>
+
+        {/* Grouped Bill List */}
+        <div className="bg-white rounded-2xl border border-slate-200/80 divide-y divide-slate-100 overflow-hidden shadow-2xs">
+          {filteredInvoices.length === 0 ? (
+            <div className="p-8 text-center text-[13px] text-[#6B7280]">No bills for this period.</div>
+          ) : (
+            filteredInvoices.slice(0, 20).map((inv) => {
+              const isCancelled = inv.status === 'cancelled';
+              const payLabel = inv.paymentMode === 'upi' ? 'UPI' : inv.paymentMode === 'cash' ? 'Cash' : inv.paymentMode === 'card' ? 'Card' : inv.paymentMode === 'split' ? 'Split' : 'Khata';
+              const timeStr = new Date(inv.createdAt).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' });
+              const titleText = inv.customerName && inv.customerName !== 'Cash Customer'
+                ? `#${inv.invoiceNumber}, ${inv.customerName}`
+                : `#${inv.invoiceNumber}, ${inv.tableName ? `Table ${inv.tableName}` : inv.orderType === 'delivery' ? 'Delivery' : 'Takeaway'}`;
+
+              return (
+                <button
+                  key={inv.id}
+                  type="button"
+                  onClick={() => {
+                    setSelectedInvoice(inv);
+                    setIsDetailModalOpen(true);
+                  }}
+                  className="w-full min-h-[58px] px-4 py-2.5 flex items-center justify-between gap-2 text-left hover:bg-slate-50 active:bg-slate-100 transition-colors cursor-pointer"
+                >
+                  <div className="min-w-0">
+                    <div className="text-[15px] font-semibold text-[#111827] truncate">{titleText}</div>
+                    <div className="text-[12px] text-[#6B7280] mt-0.5 tabular-nums">
+                      {isCancelled ? timeStr : `${payLabel} · ${timeStr}`}
+                    </div>
+                  </div>
+                  <div className={`text-[15px] font-semibold tabular-nums shrink-0 ${isCancelled ? 'text-[#DC2626]' : 'text-[#111827]'}`}>
+                    {isCancelled ? 'Cancelled' : formatCurrency(inv.netPayable, false)}
+                  </div>
+                </button>
+              );
+            })
+          )}
+        </div>
+
+        {onOpenCashRegister && (
+          <button
+            type="button"
+            onClick={onOpenCashRegister}
+            className="w-full min-h-[50px] rounded-full bg-white border border-slate-200/90 text-[#0066FF] text-[15px] font-semibold flex items-center justify-center shadow-2xs cursor-pointer"
+          >
+            Close cash register
+          </button>
+        )}
+      </div>
+
+      {/* Top Reporting Dashboard Stats (Desktop >= md) */}
+      <div className={`hidden md:grid sm:grid-cols-3 ${canViewProfit ? 'lg:grid-cols-6' : 'lg:grid-cols-5'} gap-3 shrink-0`}>
         <div className="min-w-[150px] flex-1 p-3.5 bg-[#FDFBF7] border border-[#1F1B16]/10 rounded-xl shrink-0 flex flex-col justify-between shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
           <div className="text-[12px] text-[#7B7266]">
             {dateRange === 'today' ? "Today's sales" : dateRange === 'all' ? 'Total sales' : 'Period sales'}
@@ -409,8 +503,8 @@ export const SalesSection: React.FC<SalesSectionProps> = ({ onToast, onNavigateT
         </div>
       </div>
 
-      {/* Main Container */}
-      <div className="flex-1 bg-[#FDFBF7] border border-[#1F1B16]/10 rounded-xl p-4 flex flex-col min-h-0 shadow-[0_1px_2px_rgba(0,0,0,0.03)] space-y-3">
+      {/* Main Container (Desktop >= md) */}
+      <div className="hidden md:flex flex-1 bg-[#FDFBF7] border border-[#1F1B16]/10 rounded-xl p-4 flex-col min-h-0 shadow-[0_1px_2px_rgba(0,0,0,0.03)] space-y-3">
         {/* Filters Bar & Quick Date Chips */}
         <div className="space-y-2.5 pb-3 border-b border-[#1F1B16]/8">
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2">

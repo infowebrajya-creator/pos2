@@ -91,9 +91,27 @@ export const TablesSection: React.FC<TablesSectionProps> = ({ onOpenOrderScreen 
   };
 
   return (
-    <div className="w-full p-2 sm:p-4 bg-[var(--wr-background)] text-[var(--wr-text)] space-y-4 overflow-x-hidden">
-      {/* Top Bar: Dining Floor Header + Quick Order Actions */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 bg-[var(--wr-surface)] px-3.5 py-3 sm:px-4 sm:py-3.5 rounded-xl border border-[var(--wr-border)] shadow-[0_1px_2px_rgba(31,27,22,0.04)]">
+    <div className="w-full p-0 md:p-4 bg-[#F2F2F7] md:bg-[var(--wr-background)] text-[#111827] md:text-[var(--wr-text)] space-y-3.5 md:space-y-4 overflow-x-hidden">
+      {/* Mobile Header (Page 1 style) */}
+      <div className="flex md:hidden items-start justify-between gap-2">
+        <div>
+          <h2 className="text-[28px] font-bold tracking-tight text-[#111827] leading-tight">Tables</h2>
+          <p className="text-[14px] text-[#6B7280] mt-0.5 tabular-nums">
+            {stats.occupied} running, {stats.billed} waiting to pay
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => setIsAddOpen((v) => !v)}
+          className="min-w-[44px] min-h-[44px] rounded-full bg-white border border-slate-200/80 text-[#0066FF] flex items-center justify-center shadow-2xs cursor-pointer"
+          aria-label="Add table"
+        >
+          <Plus className="w-5 h-5" strokeWidth={2} />
+        </button>
+      </div>
+
+      {/* Desktop Top Bar: Dining Floor Header + Quick Order Actions */}
+      <div className="hidden md:flex md:flex-row md:items-center justify-between gap-3 bg-[var(--wr-surface)] px-4 py-3.5 rounded-xl border border-[var(--wr-border)] shadow-[0_1px_2px_rgba(31,27,22,0.04)]">
         <div>
           <h2 className="text-[16px] font-semibold text-[var(--wr-text)] flex items-center gap-2">
             <UtensilsCrossed className="w-4 h-4 text-[var(--wr-text-secondary)]" strokeWidth={1.5} />
@@ -205,8 +223,25 @@ export const TablesSection: React.FC<TablesSectionProps> = ({ onOpenOrderScreen 
         </form>
       )}
 
-      {/* Area Filter Tabs */}
-      <div className="flex items-center gap-2 overflow-x-auto touch-scroll pb-1 no-scrollbar">
+      {/* Area Filter Tabs: Segmented Pill on Mobile, Chip Tabs on Desktop */}
+      <div className="flex md:hidden items-center bg-[#E5E5EA] p-1 rounded-full overflow-x-auto touch-scroll no-scrollbar gap-1">
+        {areas.map((area) => (
+          <button
+            key={area}
+            type="button"
+            onClick={() => setSelectedArea(area)}
+            className={`flex-1 min-h-[38px] px-3.5 py-1.5 rounded-full text-[13px] font-medium transition-all cursor-pointer shrink-0 whitespace-nowrap ${
+              selectedArea === area
+                ? 'bg-white text-[#111827] font-semibold shadow-xs'
+                : 'text-[#6B7280] hover:text-[#111827]'
+            }`}
+          >
+            {area}
+          </button>
+        ))}
+      </div>
+
+      <div className="hidden md:flex items-center gap-2 overflow-x-auto touch-scroll pb-1 no-scrollbar">
         {areas.map((area) => (
           <button
             key={area}
@@ -247,13 +282,19 @@ export const TablesSection: React.FC<TablesSectionProps> = ({ onOpenOrderScreen 
             (k) => k.tableId === table.id && k.status !== 'served' && k.status !== 'cancelled'
           );
 
+          const mobileCardStyle = isBilled
+            ? 'bg-[#E6F7ED] border-2 border-[#16A34A]'
+            : isOccupied || hasActiveKot
+            ? 'bg-[#E8F1FC] border-2 border-[#0066FF]'
+            : 'bg-white border border-slate-200/80';
+
           const cardStyle = isBilled
-            ? 'bg-[var(--wr-surface-muted)]/75 border-[var(--wr-espresso)]/35 hover:border-[var(--wr-espresso)]/60'
+            ? 'md:bg-[var(--wr-surface-muted)]/75 md:border-[var(--wr-espresso)]/35 md:hover:border-[var(--wr-espresso)]/60'
             : hasActiveKot
-            ? 'bg-[#FEF3C7]/65 border-[var(--wr-gold)] hover:border-[var(--wr-primary)]'
+            ? 'md:bg-[#FEF3C7]/65 md:border-[var(--wr-gold)] md:hover:border-[var(--wr-primary)]'
             : isOccupied
-            ? 'bg-[#FFFBEB] border-[var(--wr-primary)]/45 hover:border-[var(--wr-primary)]'
-            : 'bg-[var(--wr-surface)] border-[var(--wr-success)]/25 hover:border-[var(--wr-success)]/60';
+            ? 'md:bg-[#FFFBEB] md:border-[var(--wr-primary)]/45 md:hover:border-[var(--wr-primary)]'
+            : 'md:bg-[var(--wr-surface)] md:border-[var(--wr-success)]/25 md:hover:border-[var(--wr-success)]/60';
 
           const dotStyle = isBilled
             ? 'bg-[var(--wr-espresso)]'
@@ -281,11 +322,29 @@ export const TablesSection: React.FC<TablesSectionProps> = ({ onOpenOrderScreen 
             <div
               key={table.id}
               onClick={() => void handleSelectTable(table)}
-              className={`relative rounded-xl border p-3.5 sm:p-4 transition-colors cursor-pointer shadow-[0_1px_2px_rgba(31,27,22,0.03)] flex flex-col justify-between min-h-[152px] active:scale-[0.99] ${cardStyle} ${
-                transferSourceId === table.id ? 'ring-2 ring-[var(--wr-primary)]' : ''
+              className={`relative rounded-2xl md:rounded-xl p-4 transition-colors cursor-pointer shadow-[0_1px_2px_rgba(31,27,22,0.03)] flex flex-col justify-between min-h-[104px] md:min-h-[152px] active:scale-[0.98] ${mobileCardStyle} ${cardStyle} ${
+                transferSourceId === table.id ? 'ring-2 ring-[#0066FF] md:ring-[var(--wr-primary)]' : ''
               }`}
             >
-              <div className="flex items-start justify-between gap-2">
+              {/* Mobile Page 1 Card Content */}
+              <div className="md:hidden space-y-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[19px] font-bold text-[#111827] leading-tight">{table.name}</span>
+                  {hasActiveKot && !isBilled && (
+                    <span className="text-[11px] font-semibold text-[#0066FF]">KOT</span>
+                  )}
+                </div>
+                <div className="text-[14px] text-[#374151] font-medium tabular-nums">
+                  {isBilled
+                    ? 'Bill printed'
+                    : isOccupied
+                    ? `₹${(table.runningTotal || 0).toFixed(0)} · ${getElapsedMinutes(table.occupiedAt)} min`
+                    : <span className="text-[#6B7280] font-normal">Free</span>}
+                </div>
+              </div>
+
+              {/* Desktop Card Content */}
+              <div className="hidden md:flex items-start justify-between gap-2">
                 <div className="min-w-0">
                   <span className="text-[16px] font-semibold text-[var(--wr-text)]">{table.name}</span>
                   <div className="text-[12px] text-[var(--wr-text-muted)] truncate">{table.area}</div>
@@ -296,7 +355,7 @@ export const TablesSection: React.FC<TablesSectionProps> = ({ onOpenOrderScreen 
                 </span>
               </div>
 
-              <div className="my-2 space-y-1">
+              <div className="hidden md:block my-2 space-y-1">
                 {isOccupied || isBilled ? (
                   <>
                     <div className="text-[20px] font-semibold font-mono text-[var(--wr-text)] tabular-nums">
@@ -317,7 +376,7 @@ export const TablesSection: React.FC<TablesSectionProps> = ({ onOpenOrderScreen 
                 )}
               </div>
 
-              <div className="flex items-center justify-between pt-2 border-t border-[var(--wr-border)] text-[12px] text-[var(--wr-text-muted)]">
+              <div className="hidden md:flex items-center justify-between pt-2 border-t border-[var(--wr-border)] text-[12px] text-[var(--wr-text-muted)]">
                 <span className="inline-flex items-center gap-1.5 tabular-nums">
                   <Users className="w-3.5 h-3.5" strokeWidth={1.5} />
                   <span>{table.capacity} seats</span>

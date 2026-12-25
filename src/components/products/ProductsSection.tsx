@@ -473,10 +473,111 @@ export const ProductsSection: React.FC<ProductsSectionProps> = ({
     return filteredProducts.slice(start, start + pageSize);
   }, [filteredProducts, currentPage, pageSize]);
 
+  const [mobileMenuTab, setMobileMenuTab] = useState<'all' | 'low' | 'hidden'>('all');
+  const lowStockCount = useMemo(() => products.filter((p) => p.isActive !== false && p.stockQty <= p.minStockLevel).length, [products]);
+  const mobileMenuItems = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return products.filter((p) => {
+      if (mobileMenuTab === 'low' && (p.isActive === false || p.stockQty > p.minStockLevel)) return false;
+      if (mobileMenuTab === 'hidden' && p.isActive !== false) return false;
+      if (q && !p.name.toLowerCase().includes(q) && !(p.category || '').toLowerCase().includes(q)) return false;
+      return true;
+    });
+  }, [products, mobileMenuTab, searchQuery]);
+
   return (
-    <div className="flex flex-col h-auto md:h-[calc(100vh-4.5rem)] gap-3 font-sans bg-[#F7F4EE] p-3 rounded-2xl text-[#1F1B16] pb-16 md:pb-3">
-      {/* Top Header & Actions */}
-      <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between bg-[#FDFBF7] border border-[#1F1B16]/10 rounded-xl p-4 shadow-[0_1px_2px_rgba(0,0,0,0.03)] shrink-0 gap-3">
+    <div className="flex flex-col h-auto md:h-[calc(100vh-4.5rem)] gap-3 font-sans bg-[#F2F2F7] md:bg-[#F7F4EE] p-0 md:p-3 rounded-2xl text-[#111827] md:text-[#1F1B16] pb-6 md:pb-3">
+      {/* Mobile Page 6: Menu and stock (< md) */}
+      <div className="md:hidden space-y-3.5">
+        <div>
+          <h2 className="text-[28px] font-bold tracking-tight text-[#111827] leading-tight">Menu and stock</h2>
+          <p className="text-[14px] text-[#6B7280] mt-0.5 tabular-nums">
+            {products.length} items, {lowStockCount} running low
+          </p>
+        </div>
+
+        {/* Pill Search */}
+        <div className="relative">
+          <Search className="w-4 h-4 text-[#6B7280] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Search items"
+            className="w-full min-h-[44px] pl-10 pr-4 bg-[#E5E5EA]/85 rounded-full text-[14px] text-[#111827] placeholder:text-[#6B7280] focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#0066FF]"
+          />
+        </div>
+
+        {/* Segmented Filter Pill */}
+        <div className="grid grid-cols-3 bg-[#E5E5EA] p-1 rounded-full gap-1">
+          {([
+            { id: 'all' as const, label: 'All' },
+            { id: 'low' as const, label: 'Low stock' },
+            { id: 'hidden' as const, label: 'Hidden' },
+          ]).map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setMobileMenuTab(tab.id)}
+              className={`min-h-[38px] rounded-full text-[13px] font-medium transition-all cursor-pointer ${
+                mobileMenuTab === tab.id ? 'bg-white text-[#111827] font-semibold shadow-2xs' : 'text-[#6B7280]'
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+
+        {/* Grouped Item List Card */}
+        <div className="bg-white rounded-2xl border border-slate-200/80 divide-y divide-slate-100 overflow-hidden shadow-2xs">
+          {mobileMenuItems.length === 0 ? (
+            <div className="p-8 text-center text-[13px] text-[#6B7280]">No items found.</div>
+          ) : (
+            mobileMenuItems.slice(0, 30).map((prod) => {
+              const isLow = prod.stockQty <= prod.minStockLevel;
+              return (
+                <button
+                  key={prod.id}
+                  type="button"
+                  onClick={() => handleOpenEditModal(prod)}
+                  className="w-full min-h-[58px] px-4 py-2.5 flex items-center justify-between gap-2 text-left hover:bg-slate-50 active:bg-slate-100 transition-colors cursor-pointer"
+                >
+                  <div className="min-w-0">
+                    <div className="text-[15px] font-semibold text-[#111827] truncate">{prod.name}</div>
+                    <div className="text-[12px] text-[#6B7280] mt-0.5 tabular-nums">
+                      {prod.category || 'Menu'} · {isLow ? `${prod.stockQty} left` : 'in stock'}
+                    </div>
+                  </div>
+                  <div className={`text-[15px] font-semibold tabular-nums shrink-0 ${isLow ? 'text-[#DC2626]' : 'text-[#6B7280]'}`}>
+                    ₹{prod.saleRate.toFixed(0)}
+                  </div>
+                </button>
+              );
+            })
+          )}
+        </div>
+
+        {/* Bottom Dual Pill CTAs */}
+        <div className="grid grid-cols-2 gap-2.5 pt-1">
+          <button
+            type="button"
+            onClick={() => setIsBulkImportOpen(true)}
+            className="min-h-[48px] px-3 rounded-full bg-white border border-slate-200/90 text-[#0066FF] text-[14px] font-semibold cursor-pointer shadow-2xs"
+          >
+            Scan purchase bill
+          </button>
+          <button
+            type="button"
+            onClick={handleOpenAddModal}
+            className="min-h-[48px] px-3 rounded-full bg-[#0066FF] text-white text-[14px] font-semibold cursor-pointer shadow-sm"
+          >
+            Add item
+          </button>
+        </div>
+      </div>
+
+      {/* Top Header & Actions (Desktop >= md) */}
+      <div className="hidden md:flex flex-col lg:flex-row items-start lg:items-center justify-between bg-[#FDFBF7] border border-[#1F1B16]/10 rounded-xl p-4 shadow-[0_1px_2px_rgba(0,0,0,0.03)] shrink-0 gap-3">
         <div>
           <h2 className="text-[16px] font-semibold text-[#1F1B16] flex items-center gap-2">
             <Package className="w-4 h-4 text-[#5E554A]" strokeWidth={1.5} />
@@ -537,8 +638,8 @@ export const ProductsSection: React.FC<ProductsSectionProps> = ({
         </div>
       )}
 
-      {/* Filter & Search Bar */}
-      <div className="bg-[#FDFBF7] border border-[#1F1B16]/12 rounded-xl p-3 shrink-0 shadow-sm space-y-2.5">
+      {/* Filter & Search Bar (Desktop >= md) */}
+      <div className="hidden md:block bg-[#FDFBF7] border border-[#1F1B16]/12 rounded-xl p-3 shrink-0 shadow-sm space-y-2.5">
         <div className="grid grid-cols-12 gap-2">
           <div className="col-span-12 md:col-span-6 relative">
             <Search className="w-4 h-4 absolute left-3 top-2.5 text-[#7B7266]" strokeWidth={1.5} />
@@ -599,8 +700,8 @@ export const ProductsSection: React.FC<ProductsSectionProps> = ({
         </div>
       </div>
 
-      {/* Main Content Area: Responsive Mobile Cards + Desktop Dense Table */}
-      <div className="flex-1 min-h-0 flex flex-col">
+      {/* Main Content Area: Desktop Dense Table (>= md) */}
+      <div className="hidden md:flex flex-1 min-h-0 flex-col">
         {/* 1. MOBILE PRODUCT CARDS VIEW (Visible on mobile screens < 768px) */}
         <div className="md:hidden flex-1 overflow-y-auto space-y-2.5 pb-20">
           {filteredProducts.length === 0 ? (

@@ -339,8 +339,136 @@ export const CustomersSection: React.FC<CustomersSectionProps> = ({ onToast }) =
     onToast('success', 'Export Complete', `${realCustomers.length} customer records exported to CSV.`);
   };
 
+  const [mobileCustTab, setMobileCustTab] = useState<'all' | 'due' | 'regulars'>('all');
+  const visitCountByCustomer = useMemo(() => {
+    const map = new Map<string, number>();
+    invoices.forEach((inv) => {
+      if (inv.status === 'completed' && inv.customerName) {
+        const key = inv.customerName.trim().toLowerCase();
+        map.set(key, (map.get(key) || 0) + 1);
+      }
+    });
+    return map;
+  }, [invoices]);
+  const mobileCustomersList = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return realCustomers.filter((c) => {
+      const visits = visitCountByCustomer.get(c.name.trim().toLowerCase()) || 0;
+      if (mobileCustTab === 'due' && (c.creditBalance || 0) <= 0) return false;
+      if (mobileCustTab === 'regulars' && visits < 2) return false;
+      if (q && !c.name.toLowerCase().includes(q) && !(c.mobile || '').includes(q)) return false;
+      return true;
+    });
+  }, [realCustomers, mobileCustTab, searchQuery, visitCountByCustomer]);
+
   return (
-    <div className="flex flex-col min-h-[calc(100vh-4rem)] gap-3 font-sans text-[#172B4D] pb-16 md:pb-2">
+    <div className="flex flex-col min-h-[calc(100vh-4rem)] gap-3 font-sans text-[#111827] md:text-[#172B4D] pb-6 md:pb-2">
+      {/* Mobile Page 7: Customers (< md) */}
+      <div className="md:hidden space-y-3.5">
+        <div>
+          <h2 className="text-[28px] font-bold tracking-tight text-[#111827] leading-tight">Customers</h2>
+          <p className="text-[14px] text-[#6B7280] mt-0.5 tabular-nums">{mobileCustomersList.length} shown</p>
+        </div>
+
+        {/* Pill Search */}
+        <div className="relative">
+          <Search className="w-4 h-4 text-[#6B7280] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Search name or mobile"
+            className="w-full min-h-[44px] pl-10 pr-4 bg-[#E5E5EA]/85 rounded-full text-[14px] text-[#111827] placeholder:text-[#6B7280] focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#0066FF]"
+          />
+        </div>
+
+        {/* Segmented Filter Pill */}
+        <div className="grid grid-cols-3 bg-[#E5E5EA] p-1 rounded-full gap-1">
+          {([
+            { id: 'all' as const, label: 'All' },
+            { id: 'due' as const, label: 'Has dues' },
+            { id: 'regulars' as const, label: 'Regulars' },
+          ]).map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setMobileCustTab(tab.id)}
+              className={`min-h-[38px] rounded-full text-[13px] font-medium transition-all cursor-pointer ${
+                mobileCustTab === tab.id ? 'bg-white text-[#111827] font-semibold shadow-2xs' : 'text-[#6B7280]'
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+
+        {/* Grouped Customer List */}
+        <div className="bg-white rounded-2xl border border-slate-200/80 divide-y divide-slate-100 overflow-hidden shadow-2xs">
+          {mobileCustomersList.length === 0 ? (
+            <div className="p-8 text-center text-[13px] text-[#6B7280]">No customers found.</div>
+          ) : (
+            mobileCustomersList.slice(0, 30).map((cust) => {
+              const due = cust.creditBalance || 0;
+              const wallet = cust.walletBalance || 0;
+              return (
+                <button
+                  key={cust.id}
+                  type="button"
+                  onClick={() => handleOpenEditCustomer(cust)}
+                  className="w-full min-h-[58px] px-4 py-2.5 flex items-center justify-between gap-2 text-left hover:bg-slate-50 active:bg-slate-100 transition-colors cursor-pointer"
+                >
+                  <div className="min-w-0">
+                    <div className="text-[15px] font-semibold text-[#111827] truncate">{cust.name}</div>
+                    <div className="text-[12px] text-[#6B7280] mt-0.5 tabular-nums">
+                      {visitCountByCustomer.get(cust.name.trim().toLowerCase()) || 0} visits{cust.mobile ? ` · ${cust.mobile}` : ''}
+                    </div>
+                  </div>
+                  <div className={`text-[14px] font-semibold tabular-nums shrink-0 ${
+                    due > 0 ? 'text-[#DC2626]' : wallet > 0 ? 'text-[#15803D]' : 'text-[#6B7280]'
+                  }`}>
+                    {due > 0
+                      ? `₹${due.toFixed(0)} due`
+                      : wallet > 0
+                      ? `₹${wallet.toFixed(0)} wallet`
+                      : '₹0'}
+                  </div>
+                </button>
+              );
+            })
+          )}
+        </div>
+
+        {/* Full-Width Pill CTAs */}
+        <div className="space-y-2.5 pt-1">
+          <button
+            type="button"
+            onClick={() => {
+              const firstDue = realCustomers.find((c) => (c.creditBalance || 0) > 0 && c.mobile);
+              if (!firstDue) {
+                onToast('info', 'No Pending Dues', 'No customers with mobile numbers have pending dues.');
+                return;
+              }
+              const msg = encodeURIComponent(
+                `Hello ${firstDue.name}, friendly reminder for your pending balance of ₹${(firstDue.creditBalance || 0).toFixed(0)} at ${shopProfile.shopName || 'our restaurant'}. Thank you!`
+              );
+              window.open(`https://wa.me/91${firstDue.mobile?.replace(/\D/g, '').slice(-10)}?text=${msg}`, '_blank');
+            }}
+            className="w-full min-h-[48px] rounded-full bg-[#0066FF] text-white text-[14px] font-semibold cursor-pointer shadow-sm"
+          >
+            Send due reminders on WhatsApp
+          </button>
+          <button
+            type="button"
+            onClick={() => setIsNewCustModalOpen(true)}
+            className="w-full min-h-[48px] rounded-full bg-[#0066FF] text-white text-[14px] font-semibold cursor-pointer shadow-sm"
+          >
+            Add customer
+          </button>
+        </div>
+      </div>
+
+      {/* Desktop View (>= md) */}
+      <div className="hidden md:flex flex-col gap-3">
       {/* Ledger Switcher: Customer Khata | Supplier Payables */}
       <div className="flex items-center justify-between flex-wrap gap-2">
         <div className="inline-flex bg-white border border-[#D8E1EC] rounded-xl p-1 gap-1 shadow-2xs">
@@ -1444,6 +1572,7 @@ export const CustomersSection: React.FC<CustomersSectionProps> = ({ onToast }) =
       )}
       </>
       )}
+      </div>
     </div>
   );
 };

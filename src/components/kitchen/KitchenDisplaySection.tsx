@@ -74,8 +74,102 @@ export const KitchenDisplaySection: React.FC = () => {
   };
 
   return (
-    <div className="max-w-7xl mx-auto p-4 lg:p-6 space-y-5">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
+    <div className="max-w-7xl mx-auto p-0 md:p-4 lg:p-6 space-y-4 md:space-y-5">
+      {/* Mobile Page 4 Header */}
+      <div className="flex md:hidden items-start justify-between gap-2">
+        <div>
+          <h2 className="text-[28px] font-bold tracking-tight text-[#111827] leading-tight">Kitchen</h2>
+          <p className="text-[14px] text-[#6B7280] mt-0.5 tabular-nums">
+            {filteredKots.length} open order{filteredKots.length === 1 ? '' : 's'}
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => void loadKots()}
+          className="min-w-[44px] min-h-[44px] rounded-full bg-white border border-slate-200/80 text-[#0066FF] flex items-center justify-center shadow-2xs cursor-pointer"
+          aria-label="Refresh kitchen tickets"
+        >
+          <RefreshCw className="w-4 h-4" />
+        </button>
+      </div>
+
+      {/* Mobile Page 4 Ticket Cards */}
+      <div className="md:hidden space-y-3">
+        {filteredKots.length === 0 ? (
+          <div className="bg-white rounded-2xl border border-slate-200/80 p-10 text-center space-y-2">
+            <Flame className="w-10 h-10 text-slate-300 mx-auto" />
+            <h3 className="text-[15px] font-semibold text-[#111827]">No Open Orders</h3>
+            <p className="text-[13px] text-[#6B7280]">Send an order to the kitchen from POS to see it here.</p>
+          </div>
+        ) : (
+          filteredKots.map((kot) => {
+            const mins = getElapsedMinutes(kot.createdAt);
+            const isLate = mins >= 15 && kot.status !== 'ready' && kot.status !== 'served';
+            const isMid = mins >= 5 && !isLate;
+            const topBorder = isLate
+              ? 'border-t-4 border-t-[#DC2626]'
+              : isMid
+              ? 'border-t-4 border-t-[#0066FF]'
+              : 'border-t-4 border-t-[#15803D]';
+            const timeColor = isLate ? 'text-[#DC2626]' : isMid ? 'text-[#0066FF]' : 'text-[#15803D]';
+            const title = kot.orderType === 'dine_in'
+              ? `Table ${kot.tableName || ''}`
+              : `${kot.orderType === 'delivery' ? 'Delivery' : 'Takeaway'} ${kot.kotNumber.replace(/\D/g, '') || ''}`.trim();
+
+            return (
+              <div
+                key={kot.id}
+                className={`bg-white rounded-2xl border border-slate-200/80 p-4 shadow-2xs space-y-3 ${topBorder}`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[18px] font-bold text-[#111827]">{title}</span>
+                  <span className={`text-[13px] font-semibold tabular-nums ${timeColor}`}>
+                    {isLate ? `${mins} min late` : `${mins} min`}
+                  </span>
+                </div>
+
+                <div className="space-y-1 text-[15px] text-[#111827]">
+                  {kot.items.map((item) => (
+                    <div key={item.id}>
+                      <div>
+                        <span className="font-medium tabular-nums">{item.qty} ×</span> {item.productName}
+                        {item.variantName ? ` (${item.variantName})` : ''}
+                      </div>
+                      {item.cookingNote && (
+                        <div className="text-[13px] text-[#6B7280] mt-0.5">Note: {item.cookingNote}</div>
+                      )}
+                    </div>
+                  ))}
+                  {kot.notes && (
+                    <div className="text-[13px] text-[#6B7280] pt-0.5">Note: {kot.notes}</div>
+                  )}
+                </div>
+
+                {(kot.status === 'sent' || kot.status === 'preparing') ? (
+                  <button
+                    type="button"
+                    onClick={() => void updateKotStatus(kot.id, 'ready')}
+                    className="w-full min-h-[46px] rounded-full bg-[#0066FF] hover:bg-[#0052CC] text-white text-[15px] font-semibold cursor-pointer transition-colors"
+                  >
+                    Mark ready
+                  </button>
+                ) : kot.status === 'ready' ? (
+                  <button
+                    type="button"
+                    onClick={() => void updateKotStatus(kot.id, 'served')}
+                    className="w-full min-h-[46px] rounded-full bg-[#15803D] text-white text-[15px] font-semibold cursor-pointer transition-colors"
+                  >
+                    Mark served
+                  </button>
+                ) : null}
+              </div>
+            );
+          })
+        )}
+      </div>
+
+      {/* Desktop Header */}
+      <div className="hidden md:flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
         <div>
           <h2 className="text-lg font-extrabold text-[#10213F] flex items-center gap-2">
             <ChefHat className="w-5 h-5 text-[#2161E8]" />
@@ -107,8 +201,8 @@ export const KitchenDisplaySection: React.FC = () => {
         </div>
       </div>
 
-      {/* Station Filter Pills */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-1">
+      {/* Station Filter Pills (Desktop) */}
+      <div className="hidden md:flex items-center gap-2 overflow-x-auto pb-1">
         {STATIONS.map((st) => (
           <button
             key={st}
@@ -125,6 +219,7 @@ export const KitchenDisplaySection: React.FC = () => {
         ))}
       </div>
 
+      <div className="hidden md:block">
       {filteredKots.length === 0 ? (
         <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center space-y-2">
           <Flame className="w-10 h-10 text-slate-300 mx-auto" />
@@ -259,6 +354,7 @@ export const KitchenDisplaySection: React.FC = () => {
           })}
         </div>
       )}
+      </div>
     </div>
   );
 };
