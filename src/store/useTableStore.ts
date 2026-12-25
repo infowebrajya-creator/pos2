@@ -1,8 +1,51 @@
 import { create } from 'zustand';
 import { db } from '../lib/db';
+import { getSupabaseClient } from '../lib/supabase';
 import type { DiningTable, TableStatus } from '../types';
 
 const DEFAULT_TABLES: DiningTable[] = [];
+
+export function mapRemoteTableToLocal(row: any): DiningTable {
+  return {
+    id: String(row.id),
+    name: String(row.name || ''),
+    area: String(row.area || 'Main Hall'),
+    capacity: Number(row.capacity || 4),
+    status: (row.status || 'available') as TableStatus,
+    currentOrderId: row.current_order_id ? String(row.current_order_id) : undefined,
+    waiterName: row.waiter_name ? String(row.waiter_name) : undefined,
+    guestCount: row.guest_count != null ? Number(row.guest_count) : undefined,
+    runningTotal: Number(row.running_total || 0),
+    occupiedAt: row.occupied_at || undefined,
+    updatedAt: row.updated_at || new Date().toISOString()
+  };
+}
+
+export function toSupabaseTablePayload(t: DiningTable) {
+  return {
+    id: t.id,
+    name: t.name,
+    area: t.area || 'Main Hall',
+    capacity: Number(t.capacity || 4),
+    status: t.status,
+    current_order_id: t.currentOrderId || null,
+    waiter_name: t.waiterName || null,
+    guest_count: t.guestCount ?? null,
+    running_total: Number(t.runningTotal || 0),
+    occupied_at: t.occupiedAt || null,
+    updated_at: t.updatedAt || new Date().toISOString()
+  };
+}
+
+async function syncTableToCloud(table: DiningTable) {
+  const client = getSupabaseClient();
+  if (!client) return;
+  try {
+    await client.from('dining_tables').upsert(toSupabaseTablePayload(table), { onConflict: 'id' });
+  } catch (err) {
+    console.warn('[syncTableToCloud] error:', err);
+  }
+}
 
 interface TableState {
   tables: DiningTable[];
@@ -10,6 +53,8 @@ interface TableState {
   isLoading: boolean;
   loadTables: () => Promise<void>;
   seedDemoTables: () => Promise<number>;
+  upsertTableFromCloud: (table: DiningTable) => Promise<void>;
+  removeTableFromCloud: (id: string) => Promise<void>;
   addTable: (input: { name: string; area: string; capacity: number }) => Promise<DiningTable>;
   deleteTable: (id: string) => Promise<void>;
   setActiveTable: (tableId: string | null) => void;
@@ -31,12 +76,64 @@ export const useTableStore = create<TableState>((set, get) => ({
   loadTables: async () => {
     set({ isLoading: true });
     try {
-      const existing = await db.diningTables.toArray();
-      existing.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
-      set({ tables: existing, isLoading: false });
+      const localExisting = await db.diningTables.toArray();
+      const client = getSupabaseClient();
+      if (client) {
+        try {
+          const { data, error } = await client.from('dining_tables').select('*');
+          if (!error && Array.isArray(data) && data.length > 0) {
+            const localMap = new Map(localExisting.map((t) => [t.id, t]));
+            const merged: DiningTable[] = data.map((row) => {
+              const remote = mapRemoteTableToLocal(row);
+              const local = localMap.get(remote.id);
+              if (local && local.updatedAt > remote.updatedAt) {
+                return local;
+              }
+              return remote;
+            });
+            for (const local of localExisting) {
+              if (!merged.some((m) => m.id === local.id)) {
+                merged.push(local);
+              }
+            }
+            await db.diningTables.bulkPut(merged);
+            merged.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+            set({ tables: merged, isLoading: false });
+            return;
+          }
+        } catch (err) {
+          console.warn('[loadTables] cloud fetch fallback to local:', err);
+        }
+      }
+      localExisting.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+      set({ tables: localExisting, isLoading: false });
     } catch {
       set({ tables: DEFAULT_TABLES, isLoading: false });
     }
+  },
+
+  upsertTableFromCloud: async (table) => {
+    try {
+      await db.diningTables.put(table);
+    } catch {}
+    set((s) => {
+      const exists = s.tables.some((t) => t.id === table.id);
+      const next = exists
+        ? s.tables.map((t) => (t.id === table.id ? table : t))
+        : [...s.tables, table];
+      next.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+      return { tables: next };
+    });
+  },
+
+  removeTableFromCloud: async (id) => {
+    try {
+      await db.diningTables.delete(id);
+    } catch {}
+    set((s) => ({
+      tables: s.tables.filter((t) => t.id !== id),
+      activeTableId: s.activeTableId === id ? null : s.activeTableId
+    }));
   },
 
   seedDemoTables: async () => {
@@ -53,6 +150,10 @@ export const useTableStore = create<TableState>((set, get) => ({
     ];
     try {
       await db.diningTables.bulkPut(demoTables);
+      const client = getSupabaseClient();
+      if (client) {
+        await client.from('dining_tables').upsert(demoTables.map(toSupabaseTablePayload), { onConflict: 'id' });
+      }
     } catch {}
     await get().loadTables();
     return demoTables.length;
@@ -71,12 +172,17 @@ export const useTableStore = create<TableState>((set, get) => ({
       await db.diningTables.put(newTable);
     } catch {}
     set((s) => ({ tables: [...s.tables, newTable] }));
+    void syncTableToCloud(newTable);
     return newTable;
   },
 
   deleteTable: async (id) => {
     try {
       await db.diningTables.delete(id);
+      const client = getSupabaseClient();
+      if (client) {
+        void client.from('dining_tables').delete().eq('id', id);
+      }
     } catch {}
     set((s) => ({
       tables: s.tables.filter((t) => t.id !== id),
@@ -107,6 +213,7 @@ export const useTableStore = create<TableState>((set, get) => ({
       try {
         await db.diningTables.put(target);
       } catch {}
+      void syncTableToCloud(target);
     }
     set({ tables: updated });
   },
@@ -121,6 +228,7 @@ export const useTableStore = create<TableState>((set, get) => ({
       try {
         await db.diningTables.put(target);
       } catch {}
+      void syncTableToCloud(target);
     }
     set({ tables: updated });
   },
@@ -135,6 +243,7 @@ export const useTableStore = create<TableState>((set, get) => ({
       try {
         await db.diningTables.put(target);
       } catch {}
+      void syncTableToCloud(target);
     }
     set({ tables: updated });
   },
@@ -160,6 +269,7 @@ export const useTableStore = create<TableState>((set, get) => ({
       try {
         await db.diningTables.put(target);
       } catch {}
+      void syncTableToCloud(target);
     }
     set((s) => ({
       tables: updated,
@@ -205,6 +315,10 @@ export const useTableStore = create<TableState>((set, get) => ({
     try {
       const toSave = updated.filter((t) => t.id === fromTableId || t.id === toTableId);
       await db.diningTables.bulkPut(toSave);
+      const client = getSupabaseClient();
+      if (client && toSave.length > 0) {
+        void client.from('dining_tables').upsert(toSave.map(toSupabaseTablePayload), { onConflict: 'id' });
+      }
     } catch {}
     set({ tables: updated, activeTableId: toTableId });
   }

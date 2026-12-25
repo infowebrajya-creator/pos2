@@ -13,7 +13,7 @@ import { Badge } from '../common/Badge';
 import { PinUnlockModal } from '../common/PinUnlockModal';
 import { Invoice, PaymentMode, InvoiceType, InvoiceStatus } from '../../types';
 import { formatCurrency, formatDate } from '../../utils/formatters';
-import { triggerA5Print } from '../../lib/print';
+import { triggerA5Print, buildDaySummaryFromInvoices, triggerDaySummaryPrint } from '../../lib/print';
 import { dispatchWhatsAppReceipt } from '../../lib/whatsappDispatcher';
 import { db } from '../../lib/db';
 import { 
@@ -422,12 +422,26 @@ export const SalesSection: React.FC<SalesSectionProps> = ({ onToast, onNavigateT
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search invoices"
-                className="w-full h-9 pl-9 pr-3 bg-[#F7F4EE] border border-[#1F1B16]/10 rounded-lg text-[13px] text-[#1F1B16] placeholder-[#7B7266] focus:outline-none focus:border-[#1F1B16]/30 focus:bg-white transition-colors"
+                className="w-full h-9 pl-9 pr-3 bg-[#F7F4EE] border border-[#1F1B16]/10 rounded-lg text-[13px] text-[#1F1B16] placeholder-[#7B7266] focus:outline-none focus:border-[#1F1B16]/30 focus:bg-[#FDFBF7] transition-colors"
               />
             </div>
 
             {/* Quick Actions */}
             <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => {
+                  const summary = buildDaySummaryFromInvoices(invoices, currentUser?.name || currentUser?.email);
+                  void triggerDaySummaryPrint(summary, shopProfile, printSettings);
+                  onToast('success', 'Day Summary Sent', `${summary.totalBills} bills • Net ₹${summary.netSales.toFixed(0)}`);
+                }}
+                className="h-9 px-3 bg-[#B45309] hover:bg-[#92400E] text-white rounded-lg text-[13px] font-medium flex items-center gap-1.5 cursor-pointer transition-colors"
+                title="Print End-of-Day thermal summary (Cash, UPI, Card, Khata, GST, Packing, Tokens)"
+              >
+                <Printer className="w-4 h-4" strokeWidth={1.5} />
+                <span>Print Day Summary</span>
+              </button>
+
               <button
                 onClick={() => setIsExportModalOpen(true)}
                 className="h-9 px-3 bg-[#F7F4EE] hover:bg-[#EFE9DF] border border-[#1F1B16]/10 text-[#1F1B16] rounded-lg text-[13px] font-medium flex items-center gap-1.5 cursor-pointer transition-colors"
@@ -517,22 +531,22 @@ export const SalesSection: React.FC<SalesSectionProps> = ({ onToast, onNavigateT
         {/* 1. MOBILE INVOICE CARDS VIEW (Visible on mobile < 768px) */}
         <div className="md:hidden flex-1 overflow-y-auto space-y-2.5 pb-20">
           {filteredInvoices.length === 0 ? (
-            <div className="py-12 text-center text-[#64748B]">
-              <Receipt className="w-10 h-10 mx-auto mb-2 text-[#94A3B8]" />
-              <div className="font-bold text-[#172B4D]">No invoices found</div>
-              <div className="text-xs text-[#94A3B8] mt-0.5">Try changing the date filter or search query</div>
+            <div className="py-12 text-center text-[#7B7266]">
+              <Receipt className="w-10 h-10 mx-auto mb-2 text-[#7B7266]" />
+              <div className="font-bold text-[#1F1B16]">No invoices found</div>
+              <div className="text-xs text-[#7B7266] mt-0.5">Try changing the date filter or search query</div>
             </div>
           ) : (
             paginatedInvoices.map((inv) => (
               <div
                 key={inv.id}
-                className="bg-white border border-[#D8E1EC] rounded-xl p-3 shadow-xs space-y-2.5 transition-all"
+                className="bg-[#FDFBF7] border border-[#1F1B16]/12 rounded-xl p-3 shadow-xs space-y-2.5 transition-colors"
               >
                 {/* Header: Invoice # + Status */}
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="font-mono font-black text-sm text-[#2563EB]">
+                      <span className="font-mono font-semibold text-sm text-[#B45309]">
                         #{inv.invoiceNumber}
                         {typeof inv.tokenNumber === 'number' && (
                           <span className="ml-1.5 px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 font-mono text-[10px] font-bold">
@@ -556,10 +570,10 @@ export const SalesSection: React.FC<SalesSectionProps> = ({ onToast, onNavigateT
                         {inv.invoiceType === 'gst' ? 'GST' : inv.invoiceType === 'credit_note' ? 'Credit Note' : inv.invoiceType === 'bill_of_supply' ? 'B.O.S' : inv.invoiceType === 'delivery_challan' ? 'Challan' : inv.invoiceType === 'quotation' ? 'Quotation' : 'Simple'}
                       </span>
                     </div>
-                    <div className="text-[11px] text-[#64748B] font-mono mt-0.5">
+                    <div className="text-[11px] text-[#7B7266] font-mono mt-0.5">
                       {formatDate(inv.date)} • {inv.time || ''}
                       {inv.createdBy && (
-                        <span className="ml-1.5 text-[#172B4D] font-sans font-semibold">
+                        <span className="ml-1.5 text-[#1F1B16] font-sans font-semibold">
                           • By {inv.createdBy}
                         </span>
                       )}
@@ -572,19 +586,19 @@ export const SalesSection: React.FC<SalesSectionProps> = ({ onToast, onNavigateT
                 </div>
 
                 {/* Customer & Remark Info */}
-                <div className="flex items-center justify-between text-xs bg-[#F8FAFC] p-2 rounded-lg border border-[#E2E8F0]">
+                <div className="flex items-center justify-between text-xs bg-[#F7F4EE] p-2 rounded-lg border border-[#1F1B16]/10">
                   <div className="min-w-0 pr-2">
-                    <div className="font-bold text-[#172B4D] truncate">
+                    <div className="font-bold text-[#1F1B16] truncate">
                       {inv.customerName || 'Cash Customer'}
                     </div>
                     {inv.customerMobile && (
-                      <div className="text-[10px] text-[#64748B] font-mono">
+                      <div className="text-[10px] text-[#7B7266] font-mono">
                         📱 {inv.customerMobile}
                       </div>
                     )}
                   </div>
                   <div className="text-right shrink-0">
-                    <span className="uppercase text-[10px] font-bold px-1.5 py-0.5 rounded bg-white border border-[#CBD5E1] text-[#172B4D]">
+                    <span className="uppercase text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#FDFBF7] border border-[#1F1B16]/15 text-[#1F1B16]">
                       {inv.paymentMode}
                     </span>
                   </div>
@@ -599,10 +613,10 @@ export const SalesSection: React.FC<SalesSectionProps> = ({ onToast, onNavigateT
                 {/* Amount & Touch Actions Row */}
                 <div className="flex items-center justify-between pt-1 border-t border-gray-100">
                   <div>
-                    <div className="text-[10px] text-[#64748B] font-mono">
+                    <div className="text-[10px] text-[#7B7266] font-mono">
                       {inv.items.length} item(s)
                     </div>
-                    <div className="text-base font-black text-[#15803D] font-mono leading-tight">
+                    <div className="text-base font-semibold text-[#15803D] font-mono leading-tight">
                       {formatCurrency(inv.netPayable, inv.netPayable % 1 !== 0)}
                     </div>
                   </div>
@@ -646,7 +660,7 @@ export const SalesSection: React.FC<SalesSectionProps> = ({ onToast, onNavigateT
                     <button
                       type="button"
                       onClick={() => { setSelectedInvoice(inv); setIsDetailModalOpen(true); }}
-                      className="p-2 bg-[#F1F5F9] hover:bg-[#E2E8F0] text-[#172B4D] rounded-lg transition-colors active:scale-95 shadow-2xs cursor-pointer"
+                      className="p-2 bg-[#F7F4EE] hover:bg-[#E2E8F0] text-[#1F1B16] rounded-lg transition-colors active:scale-95 shadow-2xs cursor-pointer"
                       title="View Bill Details"
                     >
                       <Eye className="w-4 h-4" />
@@ -691,15 +705,15 @@ export const SalesSection: React.FC<SalesSectionProps> = ({ onToast, onNavigateT
             <tbody className="divide-y divide-[#F1F5F9]">
               {filteredInvoices.length === 0 ? (
                 <tr>
-                  <td colSpan={11} className="py-16 text-center text-[#64748B]">
-                    <Receipt className="w-10 h-10 mx-auto mb-2 text-[#94A3B8]" />
-                    <div className="font-bold text-[#172B4D]">No invoices found matching current criteria</div>
+                  <td colSpan={11} className="py-16 text-center text-[#7B7266]">
+                    <Receipt className="w-10 h-10 mx-auto mb-2 text-[#7B7266]" />
+                    <div className="font-bold text-[#1F1B16]">No invoices found matching current criteria</div>
                   </td>
                 </tr>
               ) : (
                 paginatedInvoices.map((inv) => (
-                  <tr key={inv.id} className="odd:bg-white even:bg-[#F8FAFC] hover:bg-[#EFF6FF] transition-colors">
-                    <td className="p-3 font-mono font-bold text-[#2563EB]">
+                  <tr key={inv.id} className="odd:bg-[#FDFBF7] even:bg-[#F7F4EE] hover:bg-[#F7F4EE] transition-colors">
+                    <td className="p-3 font-mono font-bold text-[#B45309]">
                       <span>{inv.invoiceNumber}</span>
                       {typeof inv.tokenNumber === 'number' && (
                         <span className="ml-1.5 px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 text-[10px] font-bold">
@@ -719,28 +733,28 @@ export const SalesSection: React.FC<SalesSectionProps> = ({ onToast, onNavigateT
                           ? 'bg-orange-100 text-orange-800 border border-orange-200'
                           : inv.invoiceType === 'quotation'
                           ? 'bg-[#FEF3C7] text-[#92400E] border border-[#FDE68A]'
-                          : 'bg-[#F1F5F9] text-[#64748B] border border-[#D8E1EC]'
+                          : 'bg-[#F7F4EE] text-[#7B7266] border border-[#1F1B16]/12'
                       }`}>
                         {inv.invoiceType === 'gst' ? 'GST' : inv.invoiceType === 'credit_note' ? 'CREDIT NOTE' : inv.invoiceType === 'bill_of_supply' ? 'B.O.S' : inv.invoiceType === 'delivery_challan' ? 'CHALLAN' : inv.invoiceType === 'quotation' ? 'QUOTATION' : 'SIMPLE'}
                       </span>
                     </td>
-                    <td className="p-3 font-mono text-[#64748B]">{formatDate(inv.date)} {inv.time}</td>
-                    <td className="p-3 font-semibold text-[#172B4D]">
+                    <td className="p-3 font-mono text-[#7B7266]">{formatDate(inv.date)} {inv.time}</td>
+                    <td className="p-3 font-semibold text-[#1F1B16]">
                       <div>{inv.customerName || 'Cash Customer'}</div>
-                      {inv.customerMobile && <div className="text-[11px] text-[#64748B] font-mono font-normal">{inv.customerMobile}</div>}
+                      {inv.customerMobile && <div className="text-[11px] text-[#7B7266] font-mono font-normal">{inv.customerMobile}</div>}
                     </td>
                     <td className="p-3">
                       {inv.createdBy ? (
                         <div>
-                          <div className="font-bold text-[#172B4D]">{inv.createdBy}</div>
+                          <div className="font-bold text-[#1F1B16]">{inv.createdBy}</div>
                           {inv.createdByRole && (
-                            <span className="inline-block mt-0.5 text-[10px] px-1.5 py-0.2 rounded font-bold uppercase bg-slate-100 text-[#475569] border border-[#CBD5E1]">
+                            <span className="inline-block mt-0.5 text-[10px] px-1.5 py-0.2 rounded font-bold uppercase bg-slate-100 text-[#5E554A] border border-[#1F1B16]/15">
                               {inv.createdByRole}
                             </span>
                           )}
                         </div>
                       ) : (
-                        <span className="text-[#94A3B8] font-mono text-xs">—</span>
+                        <span className="text-[#7B7266] font-mono text-xs">—</span>
                       )}
                     </td>
                     <td className="p-3">
@@ -749,7 +763,7 @@ export const SalesSection: React.FC<SalesSectionProps> = ({ onToast, onNavigateT
                           {inv.notes}
                         </span>
                       ) : (
-                        <span className="text-[#94A3B8] font-mono text-xs">—</span>
+                        <span className="text-[#7B7266] font-mono text-xs">—</span>
                       )}
                     </td>
                     <td className="p-3 text-center uppercase font-mono text-xs">
@@ -761,10 +775,10 @@ export const SalesSection: React.FC<SalesSectionProps> = ({ onToast, onNavigateT
                           ₹{Number(inv.cashAmount || 0).toFixed(0)} Cash + ₹{Number(inv.upiAmount || 0).toFixed(0)} Online
                         </div>
                       )}
-                      {inv.transactionRef && <div className="text-[10px] text-[#64748B] mt-0.5 truncate max-w-[100px]" title={inv.transactionRef}>Ref: {inv.transactionRef}</div>}
+                      {inv.transactionRef && <div className="text-[10px] text-[#7B7266] mt-0.5 truncate max-w-[100px]" title={inv.transactionRef}>Ref: {inv.transactionRef}</div>}
                     </td>
-                    <td className="p-3 text-right font-mono text-[#172B4D]">{inv.items.length} items</td>
-                    <td className="p-3 text-right font-mono font-extrabold text-[#15803D]">₹{inv.netPayable.toLocaleString('en-IN')}</td>
+                    <td className="p-3 text-right font-mono text-[#1F1B16]">{inv.items.length} items</td>
+                    <td className="p-3 text-right font-mono font-semibold text-[#15803D]">₹{inv.netPayable.toLocaleString('en-IN')}</td>
                     <td className="p-3 text-center font-mono">
                       {inv.status === 'completed' ? (
                         <Badge variant="emerald">COMPLETED</Badge>
@@ -787,7 +801,7 @@ export const SalesSection: React.FC<SalesSectionProps> = ({ onToast, onNavigateT
 
                         <button
                           onClick={() => handleShareWhatsApp(inv)}
-                          className="p-1.5 text-[#64748B] hover:text-[#15803D] rounded hover:bg-[#DCFCE7] transition-colors cursor-pointer"
+                          className="p-1.5 text-[#7B7266] hover:text-[#15803D] rounded hover:bg-[#DCFCE7] transition-colors cursor-pointer"
                           title="Share WhatsApp Receipt"
                         >
                           <Share2 className="w-4 h-4" />
@@ -795,7 +809,7 @@ export const SalesSection: React.FC<SalesSectionProps> = ({ onToast, onNavigateT
 
                         <button
                           onClick={() => { setSelectedInvoice(inv); setIsDetailModalOpen(true); }}
-                          className="p-1.5 text-[#64748B] hover:text-[#2563EB] rounded hover:bg-[#DBEAFE] transition-colors cursor-pointer"
+                          className="p-1.5 text-[#7B7266] hover:text-[#B45309] rounded hover:bg-[#EFE9DF] transition-colors cursor-pointer"
                           title="View Saved Invoice Details"
                         >
                           <Eye className="w-4 h-4" />
@@ -803,7 +817,7 @@ export const SalesSection: React.FC<SalesSectionProps> = ({ onToast, onNavigateT
 
                         <button
                           onClick={() => handleReprintA5(inv)}
-                          className="p-1.5 text-[#64748B] hover:text-[#15803D] rounded hover:bg-[#DCFCE7] transition-colors cursor-pointer"
+                          className="p-1.5 text-[#7B7266] hover:text-[#15803D] rounded hover:bg-[#DCFCE7] transition-colors cursor-pointer"
                           title="Reprint A5 Invoice"
                         >
                           <Printer className="w-4 h-4" />
@@ -812,7 +826,7 @@ export const SalesSection: React.FC<SalesSectionProps> = ({ onToast, onNavigateT
                         {inv.status === 'completed' && (
                           <button
                             onClick={() => handleOpenReversal(inv)}
-                            className="p-1.5 text-[#64748B] hover:text-[#B91C1C] rounded hover:bg-[#FEE2E2] transition-colors cursor-pointer"
+                            className="p-1.5 text-[#7B7266] hover:text-[#B91C1C] rounded hover:bg-[#FEE2E2] transition-colors cursor-pointer"
                             title="Reverse / Cancel Sale"
                           >
                             <XCircle className="w-4 h-4" />
@@ -829,20 +843,20 @@ export const SalesSection: React.FC<SalesSectionProps> = ({ onToast, onNavigateT
 
         {/* Scalable Mobile & Desktop Pagination Footer */}
         {filteredInvoices.length > 0 && (
-          <div className="px-3 py-2 border-t border-[#D8E1EC] bg-[#F8FAFC] flex flex-wrap items-center justify-between text-xs text-[#64748B] gap-2 shrink-0">
+          <div className="px-3 py-2 border-t border-[#1F1B16]/12 bg-[#F7F4EE] flex flex-wrap items-center justify-between text-xs text-[#7B7266] gap-2 shrink-0">
             <div className="flex items-center gap-2">
               <span>
-                Showing <span className="font-bold text-[#172B4D]">{(currentPage - 1) * pageSize + 1}</span> to{' '}
-                <span className="font-bold text-[#172B4D]">{Math.min(currentPage * pageSize, filteredInvoices.length)}</span> of{' '}
-                <span className="font-bold text-[#172B4D]">{filteredInvoices.length}</span> bills
+                Showing <span className="font-bold text-[#1F1B16]">{(currentPage - 1) * pageSize + 1}</span> to{' '}
+                <span className="font-bold text-[#1F1B16]">{Math.min(currentPage * pageSize, filteredInvoices.length)}</span> of{' '}
+                <span className="font-bold text-[#1F1B16]">{filteredInvoices.length}</span> bills
               </span>
               <div className="hidden sm:flex items-center gap-1 text-[11px]">
-                <span className="text-[#94A3B8]">| Per page:</span>
+                <span className="text-[#7B7266]">| Per page:</span>
                 {[25, 50, 100].map((sz) => (
                   <button
                     key={sz}
                     onClick={() => { setPageSize(sz); setCurrentPage(1); }}
-                    className={`px-1.5 py-0.5 rounded cursor-pointer ${pageSize === sz ? 'bg-[#2563EB] text-white font-bold' : 'hover:bg-slate-200 text-slate-700'}`}
+                    className={`px-1.5 py-0.5 rounded cursor-pointer ${pageSize === sz ? 'bg-[#B45309] text-white font-bold' : 'hover:bg-slate-200 text-slate-700'}`}
                   >
                     {sz}
                   </button>
@@ -855,19 +869,19 @@ export const SalesSection: React.FC<SalesSectionProps> = ({ onToast, onNavigateT
                 type="button"
                 disabled={currentPage === 1}
                 onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                className="px-2.5 py-1 rounded border border-[#D8E1EC] font-semibold bg-white disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[#F5F9FF] text-[#172B4D] transition-colors cursor-pointer flex items-center gap-1"
+                className="px-2.5 py-1 rounded border border-[#1F1B16]/12 font-semibold bg-[#FDFBF7] disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[#F7F4EE] text-[#1F1B16] transition-colors cursor-pointer flex items-center gap-1"
               >
                 <ChevronLeft className="w-3.5 h-3.5" />
                 <span>Prev</span>
               </button>
-              <span className="px-2 font-mono font-bold text-[#172B4D]">
+              <span className="px-2 font-mono font-bold text-[#1F1B16]">
                 {currentPage} / {totalPages}
               </span>
               <button
                 type="button"
                 disabled={currentPage >= totalPages}
                 onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                className="px-2.5 py-1 rounded border border-[#D8E1EC] font-semibold bg-white disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[#F5F9FF] text-[#172B4D] transition-colors cursor-pointer flex items-center gap-1"
+                className="px-2.5 py-1 rounded border border-[#1F1B16]/12 font-semibold bg-[#FDFBF7] disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[#F7F4EE] text-[#1F1B16] transition-colors cursor-pointer flex items-center gap-1"
               >
                 <span>Next</span>
                 <ChevronRight className="w-3.5 h-3.5" />
@@ -886,20 +900,20 @@ export const SalesSection: React.FC<SalesSectionProps> = ({ onToast, onNavigateT
         maxWidth="3xl"
       >
         {selectedInvoice && (
-          <div className="space-y-4 font-sans text-xs text-[#172B4D]">
-            <div className="grid grid-cols-2 gap-3 p-3 bg-[#F5F9FF] border border-[#D8E1EC] rounded-lg font-mono">
+          <div className="space-y-4 font-sans text-xs text-[#1F1B16]">
+            <div className="grid grid-cols-2 gap-3 p-3 bg-[#F7F4EE] border border-[#1F1B16]/12 rounded-lg font-mono">
               <div>
-                <div>Customer Name: <strong className="text-[#172B4D]">{selectedInvoice.customerName}</strong></div>
-                <div>Mobile: <span className="text-[#64748B]">{selectedInvoice.customerMobile || 'N/A'}</span></div>
-                {selectedInvoice.customerGstin && <div>GSTIN: <span className="text-[#172B4D]">{selectedInvoice.customerGstin}</span></div>}
+                <div>Customer Name: <strong className="text-[#1F1B16]">{selectedInvoice.customerName}</strong></div>
+                <div>Mobile: <span className="text-[#7B7266]">{selectedInvoice.customerMobile || 'N/A'}</span></div>
+                {selectedInvoice.customerGstin && <div>GSTIN: <span className="text-[#1F1B16]">{selectedInvoice.customerGstin}</span></div>}
               </div>
               <div>
-                <div>Date & Time: <span className="text-[#172B4D]">{selectedInvoice.date} {selectedInvoice.time}</span></div>
+                <div>Date & Time: <span className="text-[#1F1B16]">{selectedInvoice.date} {selectedInvoice.time}</span></div>
                 <div>Document Type: <strong className={`uppercase ${
                   selectedInvoice.invoiceType === 'credit_note' ? 'text-emerald-700' :
                   selectedInvoice.invoiceType === 'bill_of_supply' ? 'text-purple-700' :
                   selectedInvoice.invoiceType === 'delivery_challan' ? 'text-orange-700' :
-                  selectedInvoice.invoiceType === 'quotation' ? 'text-amber-600' : 'text-[#2563EB]'
+                  selectedInvoice.invoiceType === 'quotation' ? 'text-amber-600' : 'text-[#B45309]'
                 }`}>
                   {selectedInvoice.invoiceType === 'gst' ? 'GST Tax Invoice' :
                    selectedInvoice.invoiceType === 'credit_note' ? 'GST Credit Note' :
@@ -908,7 +922,7 @@ export const SalesSection: React.FC<SalesSectionProps> = ({ onToast, onNavigateT
                    selectedInvoice.invoiceType === 'quotation' ? 'Quotation / Estimate' : 'Simple Bill'}
                 </strong></div>
                 <div>Payment Mode: <strong className="text-[#15803D] uppercase">{selectedInvoice.paymentMode}</strong></div>
-                <div>Billed By: <strong className="text-[#172B4D]">{selectedInvoice.createdBy || '—'}</strong>{selectedInvoice.createdByRole ? ` (${selectedInvoice.createdByRole.toUpperCase()})` : ''}</div>
+                <div>Billed By: <strong className="text-[#1F1B16]">{selectedInvoice.createdBy || '—'}</strong>{selectedInvoice.createdByRole ? ` (${selectedInvoice.createdByRole.toUpperCase()})` : ''}</div>
                 {selectedInvoice.transactionRef && <div>Transaction Ref / UTR: <span className="text-[#B45309]">{selectedInvoice.transactionRef}</span></div>}
               </div>
 
@@ -931,9 +945,9 @@ export const SalesSection: React.FC<SalesSectionProps> = ({ onToast, onNavigateT
             </div>
 
             {/* Item Table */}
-            <div className="overflow-x-auto border border-[#D8E1EC] rounded-lg bg-white">
+            <div className="overflow-x-auto border border-[#1F1B16]/12 rounded-lg bg-[#FDFBF7]">
               <table className="w-full border-collapse text-left text-[11px]">
-                <thead className="bg-[#F1F5F9] text-[#172B4D] uppercase font-bold border-b border-[#D8E1EC]">
+                <thead className="bg-[#F7F4EE] text-[#1F1B16] uppercase font-bold border-b border-[#1F1B16]/12">
                   <tr>
                     <th className="p-2">Product</th>
                     <th className="p-2 text-center">Remark (Pack/HSN)</th>
@@ -945,15 +959,15 @@ export const SalesSection: React.FC<SalesSectionProps> = ({ onToast, onNavigateT
                     <th className="p-2 text-right">Line Total</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#E2E8F0]">
+                <tbody className="divide-y divide-[#1F1B16]/10">
                   {selectedInvoice.items.map((item, idx) => (
                     <tr key={item.id || idx}>
-                      <td className="p-2 text-[#172B4D] font-semibold">{item.productName}</td>
-                      <td className="p-2 text-center text-[#64748B] text-[10px] font-mono">{item.pack} {item.hsnCode ? `| HSN:${item.hsnCode}` : ''}</td>
+                      <td className="p-2 text-[#1F1B16] font-semibold">{item.productName}</td>
+                      <td className="p-2 text-center text-[#7B7266] text-[10px] font-mono">{item.pack} {item.hsnCode ? `| HSN:${item.hsnCode}` : ''}</td>
                       <td className="p-2 text-center text-[#15803D] font-bold font-mono">{item.qty} {item.unit}</td>
                       <td className="p-2 text-center text-[#B45309] font-mono">{item.freeQty > 0 ? item.freeQty : '-'}</td>
                       <td className="p-2 text-right font-mono">₹{item.unitRate.toFixed(2)}</td>
-                      <td className="p-2 text-right text-[#64748B] font-mono">₹{item.mrp.toFixed(2)}</td>
+                      <td className="p-2 text-right text-[#7B7266] font-mono">₹{item.mrp.toFixed(2)}</td>
                       <td className="p-2 text-center font-mono">{item.discountPct}%</td>
                       <td className="p-2 text-right font-bold text-[#123B70] font-mono">₹{item.totalAmount.toFixed(2)}</td>
                     </tr>
@@ -963,27 +977,27 @@ export const SalesSection: React.FC<SalesSectionProps> = ({ onToast, onNavigateT
             </div>
 
             {/* Authoritative Totals */}
-            <div className="p-3 bg-[#F5F9FF] border border-[#D8E1EC] rounded-lg space-y-1 text-right text-xs font-mono">
-              <div className="flex justify-between text-[#64748B]"><span>Taxable Subtotal:</span><span>₹{selectedInvoice.subtotal.toFixed(2)}</span></div>
+            <div className="p-3 bg-[#F7F4EE] border border-[#1F1B16]/12 rounded-lg space-y-1 text-right text-xs font-mono">
+              <div className="flex justify-between text-[#7B7266]"><span>Taxable Subtotal:</span><span>₹{selectedInvoice.subtotal.toFixed(2)}</span></div>
               {selectedInvoice.totalDiscount > 0 && <div className="flex justify-between text-[#15803D]"><span>Total Discount:</span><span>- ₹{selectedInvoice.totalDiscount.toFixed(2)}</span></div>}
               {selectedInvoice.isInterstate ? (
-                <div className="flex justify-between text-[#64748B]"><span>IGST Total:</span><span>₹{selectedInvoice.igstTotal.toFixed(2)}</span></div>
+                <div className="flex justify-between text-[#7B7266]"><span>IGST Total:</span><span>₹{selectedInvoice.igstTotal.toFixed(2)}</span></div>
               ) : (
                 <>
-                  <div className="flex justify-between text-[#64748B]"><span>CGST Total:</span><span>₹{selectedInvoice.cgstTotal.toFixed(2)}</span></div>
-                  <div className="flex justify-between text-[#64748B]"><span>SGST Total:</span><span>₹{selectedInvoice.sgstTotal.toFixed(2)}</span></div>
+                  <div className="flex justify-between text-[#7B7266]"><span>CGST Total:</span><span>₹{selectedInvoice.cgstTotal.toFixed(2)}</span></div>
+                  <div className="flex justify-between text-[#7B7266]"><span>SGST Total:</span><span>₹{selectedInvoice.sgstTotal.toFixed(2)}</span></div>
                 </>
               )}
-              {selectedInvoice.freightAmount > 0 && <div className="flex justify-between text-[#64748B]"><span>Freight Overhead:</span><span>₹{selectedInvoice.freightAmount.toFixed(2)}</span></div>}
-              <div className="flex justify-between text-[#64748B]"><span>Round Off:</span><span>{selectedInvoice.roundOff >= 0 ? '+' : ''}₹{selectedInvoice.roundOff.toFixed(2)}</span></div>
-              <div className="flex justify-between text-base font-extrabold text-[#123B70] pt-1 border-t border-[#D8E1EC] mt-1">
+              {selectedInvoice.freightAmount > 0 && <div className="flex justify-between text-[#7B7266]"><span>Freight Overhead:</span><span>₹{selectedInvoice.freightAmount.toFixed(2)}</span></div>}
+              <div className="flex justify-between text-[#7B7266]"><span>Round Off:</span><span>{selectedInvoice.roundOff >= 0 ? '+' : ''}₹{selectedInvoice.roundOff.toFixed(2)}</span></div>
+              <div className="flex justify-between text-base font-semibold text-[#123B70] pt-1 border-t border-[#1F1B16]/12 mt-1">
                 <span>NET PAYABLE (SAVED):</span>
                 <span>{formatCurrency(selectedInvoice.netPayable)}</span>
               </div>
             </div>
 
             {/* Modal Actions */}
-            <div className="flex flex-wrap items-center justify-between pt-3 border-t border-[#D8E1EC] gap-2">
+            <div className="flex flex-wrap items-center justify-between pt-3 border-t border-[#1F1B16]/12 gap-2">
               <div className="flex items-center gap-2">
                 {selectedInvoice.status === 'completed' && selectedInvoice.invoiceType !== 'credit_note' && selectedInvoice.invoiceType !== 'quotation' && (
                   <button
@@ -1017,7 +1031,7 @@ export const SalesSection: React.FC<SalesSectionProps> = ({ onToast, onNavigateT
                       handleConvertToBill(selectedInvoice);
                       setIsDetailModalOpen(false);
                     }}
-                    className="px-3.5 py-2 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white rounded-lg text-xs font-black flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer"
+                    className="px-3.5 py-2 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer"
                     title="Load quotation to invoice customer"
                   >
                     <FileCheck className="w-4 h-4" /> Convert to Active Bill
@@ -1027,7 +1041,7 @@ export const SalesSection: React.FC<SalesSectionProps> = ({ onToast, onNavigateT
                 <button
                   type="button"
                   onClick={() => handleReprintA5(selectedInvoice)}
-                  className="px-4 py-2 bg-[#2563EB] hover:bg-[#1D4ED8] text-white rounded-lg text-xs font-bold flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer"
+                  className="px-4 py-2 bg-[#B45309] hover:bg-[#92400E] text-white rounded-lg text-xs font-bold flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer"
                 >
                   <Printer className="w-4 h-4" /> Print / Share Invoice
                 </button>
@@ -1051,11 +1065,11 @@ export const SalesSection: React.FC<SalesSectionProps> = ({ onToast, onNavigateT
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-[#172B4D] mb-1">Standardized Void Reason *</label>
+            <label className="block text-xs font-bold text-[#1F1B16] mb-1">Standardized Void Reason *</label>
             <select
               value={reversalReasonCode}
               onChange={(e) => setReversalReasonCode(e.target.value as any)}
-              className="w-full h-9 px-3 bg-white border border-[#D8E1EC] rounded-lg text-xs text-[#172B4D] focus:outline-none focus:border-[#B91C1C]"
+              className="w-full h-9 px-3 bg-[#FDFBF7] border border-[#1F1B16]/12 rounded-lg text-xs text-[#1F1B16] focus:outline-none focus:border-[#B91C1C]"
             >
               <option value="customer_cancelled">Customer Cancelled</option>
               <option value="wrong_entry">Wrong Entry / Item Mistake</option>
@@ -1066,13 +1080,13 @@ export const SalesSection: React.FC<SalesSectionProps> = ({ onToast, onNavigateT
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-[#172B4D] mb-1">Mandatory Explanation Note *</label>
+            <label className="block text-xs font-bold text-[#1F1B16] mb-1">Mandatory Explanation Note *</label>
             <textarea
               rows={3}
               value={reversalReason}
               onChange={(e) => setReversalReason(e.target.value)}
               placeholder="e.g. Guest cancelled order before kitchen dispatch / Wrong dish billed..."
-              className="w-full px-3 py-2 bg-white border border-[#D8E1EC] rounded-lg text-xs text-[#172B4D] focus:outline-none focus:border-[#B91C1C]"
+              className="w-full px-3 py-2 bg-[#FDFBF7] border border-[#1F1B16]/12 rounded-lg text-xs text-[#1F1B16] focus:outline-none focus:border-[#B91C1C]"
             />
           </div>
 
@@ -1081,7 +1095,7 @@ export const SalesSection: React.FC<SalesSectionProps> = ({ onToast, onNavigateT
               type="button"
               disabled={isSubmittingReversal}
               onClick={() => setIsReversalModalOpen(false)}
-              className="px-4 py-2 bg-white hover:bg-[#F5F9FF] text-[#172B4D] border border-[#D8E1EC] rounded-lg text-xs font-semibold cursor-pointer"
+              className="px-4 py-2 bg-[#FDFBF7] hover:bg-[#F7F4EE] text-[#1F1B16] border border-[#1F1B16]/12 rounded-lg text-xs font-semibold cursor-pointer"
             >
               Back
             </button>
@@ -1107,23 +1121,23 @@ export const SalesSection: React.FC<SalesSectionProps> = ({ onToast, onNavigateT
         maxWidth="lg"
       >
         <div className="space-y-3 font-sans text-xs">
-          <div className="p-3 bg-[#F5F9FF] border border-[#D8E1EC] rounded-lg text-xs text-[#64748B]">
+          <div className="p-3 bg-[#F7F4EE] border border-[#1F1B16]/12 rounded-lg text-xs text-[#7B7266]">
             Select a report to download in standard CSV format suitable for Microsoft Excel or accounting audit.
           </div>
 
           <div className="grid grid-cols-1 gap-2">
             <button
               onClick={() => { setIsExportModalOpen(false); setIsShareReportsModalOpen(true); }}
-              className="p-3 bg-gradient-to-r from-[#EFF6FF] to-[#DBEAFE]/40 border-2 border-[#3B82F6] rounded-xl text-left flex items-center justify-between text-xs transition-all cursor-pointer shadow-xs hover:border-[#1D4ED8]"
+              className="p-3 bg-gradient-to-r from-[#EFF6FF] to-[#DBEAFE]/40 border-2 border-[#3B82F6] rounded-xl text-left flex items-center justify-between text-xs transition-colors cursor-pointer shadow-xs hover:border-[#1D4ED8]"
             >
               <div>
-                <div className="font-black text-[#1E3A8A] flex items-center gap-1.5">
+                <div className="font-semibold text-[#1E3A8A] flex items-center gap-1.5">
                   <span>★ Share Reports Pack with CA (Excel & PDF)</span>
-                  <span className="text-[9px] font-bold bg-[#2563EB] text-white px-1.5 py-0.2 rounded">Recommended</span>
+                  <span className="text-[9px] font-bold bg-[#B45309] text-white px-1.5 py-0.2 rounded">Recommended</span>
                 </div>
-                <div className="text-[11px] text-[#475569] mt-0.5">Generate multi-sheet workbook, rate-wise GST matrix, customer/supplier ledgers, and share on WhatsApp.</div>
+                <div className="text-[11px] text-[#5E554A] mt-0.5">Generate multi-sheet workbook, rate-wise GST matrix, customer/supplier ledgers, and share on WhatsApp.</div>
               </div>
-              <Share2 className="w-4 h-4 text-[#2563EB] shrink-0 ml-2" />
+              <Share2 className="w-4 h-4 text-[#B45309] shrink-0 ml-2" />
             </button>
 
             <button
@@ -1159,66 +1173,66 @@ export const SalesSection: React.FC<SalesSectionProps> = ({ onToast, onNavigateT
                 URL.revokeObjectURL(url);
                 onToast('success', 'Gross Profit Exported', `Exported ${todayCompleted.length} bills.`);
               }}
-              className="p-3 bg-white hover:bg-[#ECFDF5] border border-[#BBF7D0] rounded-xl text-left flex items-center justify-between text-xs transition-colors cursor-pointer shadow-xs"
+              className="p-3 bg-[#FDFBF7] hover:bg-[#ECFDF5] border border-[#BBF7D0] rounded-xl text-left flex items-center justify-between text-xs transition-colors cursor-pointer shadow-xs"
             >
               <div>
                 <div className="font-bold text-[#0F766E]">Gross Profit & Margin Report CSV</div>
-                <div className="text-[11px] text-[#64748B] mt-0.5">Bill-wise Sales Revenue, Purchase Cost, Gross Profit, and Margin %.</div>
+                <div className="text-[11px] text-[#7B7266] mt-0.5">Bill-wise Sales Revenue, Purchase Cost, Gross Profit, and Margin %.</div>
               </div>
               <Download className="w-4 h-4 text-[#0F766E] shrink-0 ml-2" />
             </button>
 
             <button
               onClick={() => { exportInvoiceHeadersCSV(filteredInvoices); onToast('success', 'CSV Exported', `Exported ${filteredInvoices.length} invoice headers.`); }}
-              className="p-3 bg-white hover:bg-[#F0F6FF] border border-[#D8E1EC] rounded-xl text-left flex items-center justify-between text-xs transition-colors cursor-pointer shadow-xs"
+              className="p-3 bg-[#FDFBF7] hover:bg-[#F0F6FF] border border-[#1F1B16]/12 rounded-xl text-left flex items-center justify-between text-xs transition-colors cursor-pointer shadow-xs"
             >
               <div>
                 <div className="font-bold text-[#15803D]">1. Invoice Summary Headers CSV</div>
-                <div className="text-[11px] text-[#64748B] mt-0.5">Includes invoice numbers, totals, discounts, taxes, customer details, payment modes.</div>
+                <div className="text-[11px] text-[#7B7266] mt-0.5">Includes invoice numbers, totals, discounts, taxes, customer details, payment modes.</div>
               </div>
               <Download className="w-4 h-4 text-[#15803D] shrink-0 ml-2" />
             </button>
 
             <button
               onClick={() => { exportInvoiceItemsCSV(filteredInvoices); onToast('success', 'CSV Exported', 'Exported invoice line items.'); }}
-              className="p-3 bg-white hover:bg-[#F0F6FF] border border-[#D8E1EC] rounded-xl text-left flex items-center justify-between text-xs transition-colors cursor-pointer shadow-xs"
+              className="p-3 bg-[#FDFBF7] hover:bg-[#F0F6FF] border border-[#1F1B16]/12 rounded-xl text-left flex items-center justify-between text-xs transition-colors cursor-pointer shadow-xs"
             >
               <div>
-                <div className="font-bold text-[#2563EB]">2. Invoice Line Items Detailed CSV</div>
-                <div className="text-[11px] text-[#64748B] mt-0.5">Includes item-level snapshots, quantities, free quantities, rates, MRPs, item discounts, GST breakdown.</div>
+                <div className="font-bold text-[#B45309]">2. Invoice Line Items Detailed CSV</div>
+                <div className="text-[11px] text-[#7B7266] mt-0.5">Includes item-level snapshots, quantities, free quantities, rates, MRPs, item discounts, GST breakdown.</div>
               </div>
-              <Download className="w-4 h-4 text-[#2563EB] shrink-0 ml-2" />
+              <Download className="w-4 h-4 text-[#B45309] shrink-0 ml-2" />
             </button>
 
             <button
               onClick={() => { exportPaymentsCSV(filteredInvoices); onToast('success', 'CSV Exported', 'Exported payment log report.'); }}
-              className="p-3 bg-white hover:bg-[#F0F6FF] border border-[#D8E1EC] rounded-xl text-left flex items-center justify-between text-xs transition-colors cursor-pointer shadow-xs"
+              className="p-3 bg-[#FDFBF7] hover:bg-[#F0F6FF] border border-[#1F1B16]/12 rounded-xl text-left flex items-center justify-between text-xs transition-colors cursor-pointer shadow-xs"
             >
               <div>
                 <div className="font-bold text-[#B45309]">3. Payments Log CSV</div>
-                <div className="text-[11px] text-[#64748B] mt-0.5">Includes payment methods (Cash, UPI), paid amounts, and UTR transaction references.</div>
+                <div className="text-[11px] text-[#7B7266] mt-0.5">Includes payment methods (Cash, UPI), paid amounts, and UTR transaction references.</div>
               </div>
               <Download className="w-4 h-4 text-[#B45309] shrink-0 ml-2" />
             </button>
 
             <button
               onClick={() => { exportProductsCSV(products); onToast('success', 'CSV Exported', `Exported ${products.length} product records.`); }}
-              className="p-3 bg-white hover:bg-[#F0F6FF] border border-[#D8E1EC] rounded-xl text-left flex items-center justify-between text-xs transition-colors cursor-pointer shadow-xs"
+              className="p-3 bg-[#FDFBF7] hover:bg-[#F0F6FF] border border-[#1F1B16]/12 rounded-xl text-left flex items-center justify-between text-xs transition-colors cursor-pointer shadow-xs"
             >
               <div>
                 <div className="font-bold text-[#0369A1]">4. Products Catalogue CSV</div>
-                <div className="text-[11px] text-[#64748B] mt-0.5">Includes SKUs, barcodes, names, MRPs, selling rates, GST rates, HSN codes, stock quantities.</div>
+                <div className="text-[11px] text-[#7B7266] mt-0.5">Includes SKUs, barcodes, names, MRPs, selling rates, GST rates, HSN codes, stock quantities.</div>
               </div>
               <Download className="w-4 h-4 text-[#0369A1] shrink-0 ml-2" />
             </button>
 
             <button
               onClick={handleExportStockMovements}
-              className="p-3 bg-white hover:bg-[#F0F6FF] border border-[#D8E1EC] rounded-xl text-left flex items-center justify-between text-xs transition-colors cursor-pointer shadow-xs"
+              className="p-3 bg-[#FDFBF7] hover:bg-[#F0F6FF] border border-[#1F1B16]/12 rounded-xl text-left flex items-center justify-between text-xs transition-colors cursor-pointer shadow-xs"
             >
               <div>
                 <div className="font-bold text-[#B91C1C]">5. Stock Movements Audit Ledger CSV</div>
-                <div className="text-[11px] text-[#64748B] mt-0.5">Includes full stock audit history (sales, returns, adjustments, previous & new stock).</div>
+                <div className="text-[11px] text-[#7B7266] mt-0.5">Includes full stock audit history (sales, returns, adjustments, previous & new stock).</div>
               </div>
               <Download className="w-4 h-4 text-[#B91C1C] shrink-0 ml-2" />
             </button>

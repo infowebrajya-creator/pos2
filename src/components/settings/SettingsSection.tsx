@@ -550,16 +550,16 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
     isInsideElectron ? (
       <div className="p-4 rounded-2xl bg-gradient-to-r from-[#0F172A] to-[#1E3A8A] text-white flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-sm border border-blue-900/40">
         <div className="flex items-center gap-3.5">
-          <div className="w-11 h-11 rounded-xl bg-white p-1 shrink-0 overflow-hidden shadow-xs">
+          <div className="w-11 h-11 rounded-xl bg-[#FDFBF7] p-1 shrink-0 overflow-hidden shadow-xs">
             <img src="/logo.png" alt="WebRajya Logo" className="w-full h-full object-contain" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-[10px] font-black uppercase tracking-wider bg-emerald-600 px-2 py-0.5 rounded text-white flex items-center gap-1">
-                <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>
+              <span className="text-[10px] font-semibold uppercase tracking-wider bg-emerald-600 px-2 py-0.5 rounded text-white flex items-center gap-1">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#FDFBF7] animate-pulse"></span>
                 Windows Desktop App Active
               </span>
-              <span className="text-xs font-black text-white">WebRajya Native Edition</span>
+              <span className="text-xs font-semibold text-white">WebRajya Native Edition</span>
             </div>
             <p className="text-[11px] text-blue-100/80 mt-0.5">
               Running with native Windows print spooler access & 0-click silent printing.
@@ -571,13 +571,13 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
             href="/brochure.html"
             target="_blank"
             rel="noopener noreferrer"
-            className="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold text-white border border-white/20 flex items-center gap-1.5 transition-colors cursor-pointer"
+            className="px-3 py-1.5 rounded-lg bg-[#FDFBF7]/10 hover:bg-[#FDFBF7]/20 text-xs font-bold text-white border border-white/20 flex items-center gap-1.5 transition-colors cursor-pointer"
             title="Open Printable A4 Product Brochure"
           >
             <FileText className="w-3.5 h-3.5 text-blue-200" />
             <span>Sales Brochure</span>
           </a>
-          <span className="px-3 py-1.5 rounded-lg bg-white/10 text-xs font-bold text-blue-200 border border-white/15">
+          <span className="px-3 py-1.5 rounded-lg bg-[#FDFBF7]/10 text-xs font-bold text-blue-200 border border-white/15">
             Desktop Client v1.0.0
           </span>
         </div>
@@ -585,15 +585,15 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
     ) : (
       <div className="p-4 rounded-2xl bg-gradient-to-r from-[#123B70] to-[#1E3A8A] text-white flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-sm border border-blue-900/40">
         <div className="flex items-center gap-3.5">
-          <div className="w-11 h-11 rounded-xl bg-white p-1 shrink-0 overflow-hidden shadow-xs">
+          <div className="w-11 h-11 rounded-xl bg-[#FDFBF7] p-1 shrink-0 overflow-hidden shadow-xs">
             <img src="/logo.png" alt="WebRajya Logo" className="w-full h-full object-contain" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-[10px] font-black uppercase tracking-wider bg-[#2563EB] px-2 py-0.5 rounded text-white">
+              <span className="text-[10px] font-semibold uppercase tracking-wider bg-[#B45309] px-2 py-0.5 rounded text-white">
                 Official Apps
               </span>
-              <span className="text-xs font-black text-white">Get WebRajya for Windows & Mobile</span>
+              <span className="text-xs font-semibold text-white">Get WebRajya for Windows & Mobile</span>
             </div>
             <p className="text-[11px] text-blue-100/80 mt-0.5">
               Download Windows .exe for 0-click silent printing, or install Chrome PWA on mobile/tablet.
@@ -606,7 +606,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
             href="/brochure.html"
             target="_blank"
             rel="noopener noreferrer"
-            className="px-3.5 py-2 bg-white/10 hover:bg-white/20 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 border border-white/20 transition-all cursor-pointer"
+            className="px-3.5 py-2 bg-[#FDFBF7]/10 hover:bg-[#FDFBF7]/20 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 border border-white/20 transition-colors cursor-pointer"
             title="Open Printable A4 Product Brochure"
           >
             <FileText className="w-4 h-4 text-blue-200" />
@@ -619,7 +619,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
               setInstallModalTab(typeof navigator !== 'undefined' && /win/i.test(navigator.userAgent) ? 'windows' : 'pwa');
               setIsInstallModalOpen(true);
             }}
-            className="w-full sm:w-auto px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-black flex items-center justify-center gap-2 shadow-xs transition-colors shrink-0 cursor-pointer active:scale-95"
+            className="w-full sm:w-auto px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-semibold flex items-center justify-center gap-2 shadow-xs transition-colors shrink-0 cursor-pointer active:scale-95"
           >
             <Download className="w-4 h-4 text-emerald-200" />
             <span>{isInstalled || isStandalone ? 'App Ready • Open Info' : 'Download / Install App'}</span>
@@ -762,7 +762,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
   ];
 
   return (
-    <div className="max-w-4xl md:max-w-6xl lg:max-w-7xl mx-auto space-y-4 font-sans text-[#172B4D] pb-24 md:pb-6">
+    <div className="max-w-4xl md:max-w-6xl lg:max-w-7xl mx-auto space-y-4 font-sans text-[#1F1B16] pb-24 md:pb-6">
       {/* CASE 1: Main Settings Hub Menu (activeTab === null) */}
       {activeTab === null && (
         <div className="space-y-4 animate-in fade-in duration-150">
@@ -817,7 +817,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
                   }
                   setActiveTab(cat.id);
                 }}
-                className="p-4 bg-white hover:bg-[#F8FAFC] border border-[#D8E1EC] hover:border-[#2563EB]/40 rounded-2xl cursor-pointer transition-all shadow-2xs hover:shadow-xs active:scale-[0.99] flex items-center justify-between gap-3 group"
+                className="p-4 bg-[#FDFBF7] hover:bg-[#F7F4EE] border border-[#1F1B16]/12 hover:border-[#B45309]/40 rounded-2xl cursor-pointer transition-colors shadow-2xs hover:shadow-xs active:scale-[0.99] flex items-center justify-between gap-3 group"
               >
                 <div className="flex items-center gap-3.5 min-w-0">
                   <div className={`w-11 h-11 rounded-xl border flex items-center justify-center shrink-0 shadow-2xs ${cat.iconBg} group-hover:scale-105 transition-transform`}>
@@ -825,21 +825,21 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
                   </div>
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
-                      <h3 className="text-sm font-extrabold text-[#172B4D] group-hover:text-[#2563EB] transition-colors truncate">
+                      <h3 className="text-sm font-semibold text-[#1F1B16] group-hover:text-[#B45309] transition-colors truncate">
                         {cat.title}
                       </h3>
                       {cat.meta && (
-                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#F1F5F9] text-[#475569] border border-[#CBD5E1] shrink-0 hidden sm:inline-block">
+                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#F7F4EE] text-[#5E554A] border border-[#1F1B16]/15 shrink-0 hidden sm:inline-block">
                           {cat.meta}
                         </span>
                       )}
                     </div>
-                    <p className="text-xs text-[#64748B] mt-0.5 leading-relaxed line-clamp-1">
+                    <p className="text-xs text-[#7B7266] mt-0.5 leading-relaxed line-clamp-1">
                       {cat.subtitle}
                     </p>
                   </div>
                 </div>
-                <div className="w-8 h-8 rounded-lg flex items-center justify-center text-[#94A3B8] group-hover:text-[#2563EB] group-hover:translate-x-1 transition-all shrink-0">
+                <div className="w-8 h-8 rounded-lg flex items-center justify-center text-[#7B7266] group-hover:text-[#B45309] group-hover:translate-x-1 transition-colors shrink-0">
                   <ChevronRight className="w-5 h-5" />
                 </div>
               </div>
@@ -853,7 +853,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
               <div
                 key={cat.id}
                 onClick={() => setActiveTab(cat.id)}
-                className="p-5 min-h-[168px] bg-[#FDFBF7] hover:bg-white border border-[#1F1B16]/10 hover:border-[#1F1B16]/25 rounded-2xl cursor-pointer transition-colors shadow-[0_1px_2px_rgba(0,0,0,0.03)] flex flex-col justify-between gap-4"
+                className="p-5 min-h-[168px] bg-[#FDFBF7] hover:bg-[#FDFBF7] border border-[#1F1B16]/10 hover:border-[#1F1B16]/25 rounded-2xl cursor-pointer transition-colors shadow-[0_1px_2px_rgba(0,0,0,0.03)] flex flex-col justify-between gap-4"
               >
                 <div className="space-y-3">
                   <div className="flex items-center justify-between gap-2">
@@ -900,7 +900,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
       {activeTab !== null && (
         <div className="space-y-4 animate-in fade-in duration-150">
           {/* Top Sticky Navigation Bar with Back Button */}
-          <div className="flex items-center justify-between bg-white border border-[#D8E1EC] rounded-2xl px-4 py-3 shadow-xs sticky top-0 z-20">
+          <div className="flex items-center justify-between bg-[#FDFBF7] border border-[#1F1B16]/12 rounded-2xl px-4 py-3 shadow-xs sticky top-0 z-20">
             <button
               type="button"
               onClick={() => {
@@ -909,14 +909,14 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
                 }
                 setActiveTab(null);
               }}
-              className="flex items-center gap-2 px-3.5 py-1.5 bg-[#EFF6FF] hover:bg-[#DBEAFE] text-[#2563EB] rounded-xl text-xs font-black transition-all cursor-pointer shadow-2xs active:scale-95"
+              className="flex items-center gap-2 px-3.5 py-1.5 bg-[#F7F4EE] hover:bg-[#EFE9DF] text-[#B45309] rounded-xl text-xs font-semibold transition-colors cursor-pointer shadow-2xs active:scale-95"
             >
               <ArrowLeft className="w-4 h-4" />
               <span>Back to Settings</span>
             </button>
 
             {/* Desktop-only Quick Category Switcher (hidden on mobile) */}
-            <div className="hidden md:flex items-center gap-1 bg-[#F8FAFC] p-1 rounded-xl border border-[#E2E8F0]">
+            <div className="hidden md:flex items-center gap-1 bg-[#F7F4EE] p-1 rounded-xl border border-[#1F1B16]/10">
               {settingCategories.map((cat) => {
                 const isActive = activeTab === cat.id;
                 return (
@@ -924,10 +924,10 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
                     key={cat.id}
                     type="button"
                     onClick={() => setActiveTab(cat.id)}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
+                    className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer ${
                       isActive
-                        ? 'bg-white text-[#2563EB] shadow-xs border border-[#CBD5E1]'
-                        : 'text-[#64748B] hover:text-[#172B4D] hover:bg-white/60'
+                        ? 'bg-[#FDFBF7] text-[#B45309] shadow-xs border border-[#1F1B16]/15'
+                        : 'text-[#7B7266] hover:text-[#1F1B16] hover:bg-[#FDFBF7]/60'
                     }`}
                   >
                     <span className="scale-90">{cat.icon}</span>
@@ -938,35 +938,35 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
             </div>
 
             <div className="flex items-center gap-2">
-              <span className="text-xs font-extrabold text-[#172B4D] uppercase tracking-wider flex items-center gap-1.5">
-                {activeTab === 'general' && <><Settings className="w-4 h-4 text-[#2563EB]" /> General Settings</>}
+              <span className="text-xs font-semibold text-[#1F1B16] uppercase tracking-wider flex items-center gap-1.5">
+                {activeTab === 'general' && <><Settings className="w-4 h-4 text-[#B45309]" /> General Settings</>}
                 {activeTab === 'staff' && <><ShieldCheck className="w-4 h-4 text-[#7C3AED]" /> Staff & Roles (Admin Panel)</>}
-                {activeTab === 'shop' && <><Store className="w-4 h-4 text-[#2563EB]" /> Shop Profile</>}
+                {activeTab === 'shop' && <><Store className="w-4 h-4 text-[#B45309]" /> Shop Profile</>}
                 {activeTab === 'billing' && <><Receipt className="w-4 h-4 text-[#16A34A]" /> Invoice & Tax Modes</>}
                 {activeTab === 'print' && <><Printer className="w-4 h-4 text-[#D97706]" /> Print & Paper</>}
                 {activeTab === 'backup' && <><Download className="w-4 h-4 text-[#7C3AED]" /> Backup & Restore</>}
                 {activeTab === 'sound' && <><Volume2 className="w-4 h-4 text-[#4F46E5]" /> Sound & Audio</>}
-                {activeTab === 'shortcuts' && <><Keyboard className="w-4 h-4 text-[#2563EB]" /> POS Shortcuts & Hotkeys</>}
+                {activeTab === 'shortcuts' && <><Keyboard className="w-4 h-4 text-[#B45309]" /> POS Shortcuts & Hotkeys</>}
                 {activeTab === 'docs' && <><BookOpen className="w-4 h-4 text-[#5E554A]" /> User Manual &amp; Installer</>}
               </span>
             </div>
           </div>
 
           {/* Form Container */}
-          <div className="bg-white border border-[#D8E1EC] rounded-2xl p-4 sm:p-6 text-xs shadow-xs">
+          <div className="bg-[#FDFBF7] border border-[#1F1B16]/12 rounded-2xl p-4 sm:p-6 text-xs shadow-xs">
         {/* 0. GENERAL SETTINGS (ALL TOGGLES IN LIST FORM) */}
         {activeTab === 'general' && (
           <div className="max-w-4xl space-y-4">
-            <div className="border-b border-[#D8E1EC] pb-2">
-              <h3 className="text-sm font-extrabold text-[#172B4D] uppercase tracking-wider">
+            <div className="border-b border-[#1F1B16]/12 pb-2">
+              <h3 className="text-sm font-semibold text-[#1F1B16] uppercase tracking-wider">
                 General Settings — All Controls & ON/OFF Toggles
               </h3>
-              <p className="text-xs text-[#64748B] mt-0.5">
+              <p className="text-xs text-[#7B7266] mt-0.5">
                 All billing rules, stock restrictions, SP sync, and POS toggles in one list. Changes sync automatically to Supabase.
               </p>
             </div>
 
-            <div className="bg-white border border-[#D8E1EC] rounded-xl divide-y divide-[#E2E8F0] shadow-2xs overflow-hidden">
+            <div className="bg-[#FDFBF7] border border-[#1F1B16]/12 rounded-xl divide-y divide-[#1F1B16]/10 shadow-2xs overflow-hidden">
               {/* Online / Offline Cloud Sync Mode Row */}
               <div className={`px-4 py-3.5 flex flex-wrap items-center justify-between gap-4 ${
                 syncMode === 'online' ? 'bg-emerald-50/40' : 'bg-amber-50/60'
@@ -978,7 +978,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
                     ) : (
                       <WifiOff className="w-4 h-4 text-amber-600 shrink-0" />
                     )}
-                    <span className="text-sm font-extrabold text-[#172B4D]">
+                    <span className="text-sm font-semibold text-[#1F1B16]">
                       Online / Offline Mode (Supabase Sync)
                     </span>
                     <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold uppercase ${
@@ -993,7 +993,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
                         : `Offline · Local Only${pendingOfflineCount > 0 ? ` (${pendingOfflineCount} pending)` : ''}`}
                     </span>
                   </div>
-                  <p className="text-xs text-[#64748B] mt-0.5">
+                  <p className="text-xs text-[#7B7266] mt-0.5">
                     Online mode syncs live with Supabase. Offline mode keeps all bills, orders, and stock strictly in local storage; switching back Online syncs all pending data.
                   </p>
                 </div>
@@ -1015,17 +1015,17 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
                       }}
                       className="sr-only peer"
                     />
-                    <div className="w-11 h-6 bg-amber-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-600 peer-disabled:opacity-60"></div>
+                    <div className="w-11 h-6 bg-amber-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-[#FDFBF7] after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-colors peer-checked:bg-emerald-600 peer-disabled:opacity-60"></div>
                   </label>
                 </div>
               </div>
 
               {/* PIN Lock Protection Row */}
-              <div className="px-4 py-3.5 flex flex-wrap items-center justify-between gap-4 bg-[#F5F9FF]/70">
+              <div className="px-4 py-3.5 flex flex-wrap items-center justify-between gap-4 bg-[#F7F4EE]/70">
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
-                    <Lock className="w-4 h-4 text-[#2563EB] shrink-0" />
-                    <span className="text-sm font-extrabold text-[#172B4D]">
+                    <Lock className="w-4 h-4 text-[#B45309] shrink-0" />
+                    <span className="text-sm font-semibold text-[#1F1B16]">
                       PIN Lock (Products, Stock & Settings)
                     </span>
                     <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold uppercase ${
@@ -1036,7 +1036,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
                       {billingForm.pinLockEnabled && billingForm.adminPinHash ? 'ON (Locked)' : 'OFF'}
                     </span>
                   </div>
-                  <p className="text-xs text-[#64748B] mt-0.5">
+                  <p className="text-xs text-[#7B7266] mt-0.5">
                     Require your admin PIN every time someone opens Products, Stock, or Settings.
                   </p>
                 </div>
@@ -1050,7 +1050,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
                       setPinFormError('');
                       setIsSetPinModalOpen(true);
                     }}
-                    className="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-white border border-[#CBD5E1] text-[#172B4D] hover:bg-slate-50 cursor-pointer"
+                    className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#FDFBF7] border border-[#1F1B16]/15 text-[#1F1B16] hover:bg-slate-50 cursor-pointer"
                   >
                     {billingForm.adminPinHash ? 'Change PIN' : 'Set PIN'}
                   </button>
@@ -1080,7 +1080,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
                       }}
                       className="sr-only peer"
                     />
-                    <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#2563EB]"></div>
+                    <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-[#FDFBF7] after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-colors peer-checked:bg-[#B45309]"></div>
                   </label>
                 </div>
               </div>
@@ -1090,14 +1090,14 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
                     <ShieldCheck className="w-4 h-4 text-[#7C3AED] shrink-0" />
-                    <span className="text-sm font-extrabold text-[#172B4D]">
+                    <span className="text-sm font-semibold text-[#1F1B16]">
                       Admin Login Password
                     </span>
                     <span className="text-[10px] px-2 py-0.5 rounded-full font-bold uppercase bg-purple-50 text-purple-700 border border-purple-200">
                       {billingForm.adminPasswordHash ? 'Custom Set' : 'Default'}
                     </span>
                   </div>
-                  <p className="text-xs text-[#64748B] mt-0.5">
+                  <p className="text-xs text-[#7B7266] mt-0.5">
                     Change the password used by Admin to sign in to WebRajya Invoice. Syncs across all devices.
                   </p>
                 </div>
@@ -1111,7 +1111,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
                       setAdminPwdError('');
                       setIsAdminPwdModalOpen(true);
                     }}
-                    className="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-white border border-[#CBD5E1] text-[#172B4D] hover:bg-slate-50 cursor-pointer"
+                    className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#FDFBF7] border border-[#1F1B16]/15 text-[#1F1B16] hover:bg-slate-50 cursor-pointer"
                   >
                     Change Admin Password
                   </button>
@@ -1136,10 +1136,10 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
                   offLabel: 'OFF'
                 }
               ].map((item) => (
-                <div key={item.key} className="px-4 py-3.5 flex items-center justify-between gap-4 hover:bg-[#F8FAFC] transition-colors">
+                <div key={item.key} className="px-4 py-3.5 flex items-center justify-between gap-4 hover:bg-[#F7F4EE] transition-colors">
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
-                      <span className="text-sm font-extrabold text-[#172B4D]">{item.title}</span>
+                      <span className="text-sm font-semibold text-[#1F1B16]">{item.title}</span>
                       <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold uppercase ${
                         item.checked
                           ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
@@ -1148,7 +1148,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
                         {item.checked ? item.onLabel : item.offLabel}
                       </span>
                     </div>
-                    <p className="text-xs text-[#64748B] mt-0.5">{item.desc}</p>
+                    <p className="text-xs text-[#7B7266] mt-0.5">{item.desc}</p>
                   </div>
                   <label className="relative inline-flex items-center cursor-pointer shrink-0">
                     <input
@@ -1157,26 +1157,26 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
                       onChange={(e) => handleToggleBillingSetting(item.key, e.target.checked)}
                       className="sr-only peer"
                     />
-                    <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#2563EB]"></div>
+                    <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-[#FDFBF7] after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-colors peer-checked:bg-[#B45309]"></div>
                   </label>
                 </div>
               ))}
 
               {/* Delivery Packing Charge (₹) Row */}
-              <div className="px-4 py-3.5 flex flex-wrap items-center justify-between gap-4 hover:bg-[#F8FAFC] transition-colors">
+              <div className="px-4 py-3.5 flex flex-wrap items-center justify-between gap-4 hover:bg-[#F7F4EE] transition-colors">
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
-                    <span className="text-sm font-extrabold text-[#172B4D]">Delivery Packing Charge (₹)</span>
+                    <span className="text-sm font-semibold text-[#1F1B16]">Delivery Packing Charge (₹)</span>
                     <span className="text-[10px] px-2 py-0.5 rounded-full font-bold uppercase bg-amber-50 text-amber-800 border border-amber-200">
                       ₹{Math.max(0, Number(billingForm.deliveryPackingCharge ?? 10))}
                     </span>
                   </div>
-                  <p className="text-xs text-[#64748B] mt-0.5">
+                  <p className="text-xs text-[#7B7266] mt-0.5">
                     Automatically added to every Delivery order. Set to 0 to disable packing charges.
                   </p>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
-                  <span className="text-xs font-bold text-[#475569]">₹</span>
+                  <span className="text-xs font-bold text-[#5E554A]">₹</span>
                   <input
                     type="number"
                     min={0}
@@ -1186,25 +1186,25 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
                       const val = Math.max(0, Number(e.target.value) || 0);
                       handleToggleBillingSetting('deliveryPackingCharge', val);
                     }}
-                    className="w-24 px-3 py-1.5 rounded-lg border border-[#CBD5E1] text-sm font-mono font-bold text-[#172B4D] text-right focus:outline-none focus:border-[#2563EB]"
+                    className="w-24 px-3 py-1.5 rounded-lg border border-[#1F1B16]/15 text-sm font-mono font-bold text-[#1F1B16] text-right focus:outline-none focus:border-[#B45309]"
                   />
                 </div>
               </div>
 
               {/* Default Invoice Type Row */}
-              <div className="px-4 py-3.5 flex items-center justify-between gap-4 hover:bg-[#F8FAFC] transition-colors">
+              <div className="px-4 py-3.5 flex items-center justify-between gap-4 hover:bg-[#F7F4EE] transition-colors">
                 <div>
-                  <div className="text-sm font-extrabold text-[#172B4D]">Default Invoice Mode</div>
-                  <p className="text-xs text-[#64748B] mt-0.5">Choose whether new bills start in GST Tax Invoice or Simple Cash Bill mode.</p>
+                  <div className="text-sm font-semibold text-[#1F1B16]">Default Invoice Mode</div>
+                  <p className="text-xs text-[#7B7266] mt-0.5">Choose whether new bills start in GST Tax Invoice or Simple Cash Bill mode.</p>
                 </div>
                 <div className="flex items-center gap-1.5 shrink-0">
                   <button
                     type="button"
                     onClick={() => handleToggleBillingSetting('defaultInvoiceType', 'gst')}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-extrabold cursor-pointer transition-colors ${
+                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${
                       billingForm.defaultInvoiceType === 'gst'
-                        ? 'bg-[#2563EB] text-white'
-                        : 'bg-slate-100 text-[#475569] hover:bg-slate-200'
+                        ? 'bg-[#B45309] text-white'
+                        : 'bg-slate-100 text-[#5E554A] hover:bg-slate-200'
                     }`}
                   >
                     GST
@@ -1212,10 +1212,10 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
                   <button
                     type="button"
                     onClick={() => handleToggleBillingSetting('defaultInvoiceType', 'simple')}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-extrabold cursor-pointer transition-colors ${
+                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${
                       billingForm.defaultInvoiceType === 'simple'
-                        ? 'bg-[#2563EB] text-white'
-                        : 'bg-slate-100 text-[#475569] hover:bg-slate-200'
+                        ? 'bg-[#B45309] text-white'
+                        : 'bg-slate-100 text-[#5E554A] hover:bg-slate-200'
                     }`}
                   >
                     Simple
@@ -1224,10 +1224,10 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
               </div>
 
               {/* WhatsApp Format Row */}
-              <div className="px-4 py-3.5 flex items-center justify-between gap-4 hover:bg-[#F8FAFC] transition-colors">
+              <div className="px-4 py-3.5 flex items-center justify-between gap-4 hover:bg-[#F7F4EE] transition-colors">
                 <div>
-                  <div className="text-sm font-extrabold text-[#172B4D]">WhatsApp Receipt Format</div>
-                  <p className="text-xs text-[#64748B] mt-0.5">Format sent when sharing bills on WhatsApp.</p>
+                  <div className="text-sm font-semibold text-[#1F1B16]">WhatsApp Receipt Format</div>
+                  <p className="text-xs text-[#7B7266] mt-0.5">Format sent when sharing bills on WhatsApp.</p>
                 </div>
                 <div className="flex items-center gap-1.5 shrink-0">
                   {(['text', 'pdf', 'image'] as const).map((fmt) => (
@@ -1235,10 +1235,10 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
                       key={fmt}
                       type="button"
                       onClick={() => handleToggleBillingSetting('whatsappFormat', fmt)}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-extrabold uppercase cursor-pointer transition-colors ${
+                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold uppercase cursor-pointer transition-colors ${
                         billingForm.whatsappFormat === fmt
-                          ? 'bg-[#2563EB] text-white'
-                          : 'bg-slate-100 text-[#475569] hover:bg-slate-200'
+                          ? 'bg-[#B45309] text-white'
+                          : 'bg-slate-100 text-[#5E554A] hover:bg-slate-200'
                       }`}
                     >
                       {fmt}
@@ -1248,10 +1248,10 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
               </div>
 
               {/* Sound Effects Row */}
-              <div className="px-4 py-3.5 flex items-center justify-between gap-4 hover:bg-[#F8FAFC] transition-colors">
+              <div className="px-4 py-3.5 flex items-center justify-between gap-4 hover:bg-[#F7F4EE] transition-colors">
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="text-sm font-extrabold text-[#172B4D]">POS Sound & Beep Effects</span>
+                    <span className="text-sm font-semibold text-[#1F1B16]">POS Sound & Beep Effects</span>
                     <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold uppercase ${
                       soundOn
                         ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
@@ -1260,7 +1260,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
                       {soundOn ? 'ON' : 'OFF'}
                     </span>
                   </div>
-                  <p className="text-xs text-[#64748B] mt-0.5">Audio feedback for barcode scans, item adds, and checkout chimes.</p>
+                  <p className="text-xs text-[#7B7266] mt-0.5">Audio feedback for barcode scans, item adds, and checkout chimes.</p>
                 </div>
                 <label className="relative inline-flex items-center cursor-pointer shrink-0">
                   <input
@@ -1276,7 +1276,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
                     }}
                     className="sr-only peer"
                   />
-                  <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#2563EB]"></div>
+                  <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-[#FDFBF7] after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-colors peer-checked:bg-[#B45309]"></div>
                 </label>
               </div>
             </div>
@@ -1289,24 +1289,24 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
 
         {activeTab === 'shop' && (
           <form onSubmit={handleSaveShopProfile} className="max-w-3xl space-y-4">
-            <div className="flex items-center justify-between border-b border-[#D8E1EC] pb-2">
+            <div className="flex items-center justify-between border-b border-[#1F1B16]/12 pb-2">
               <div>
-                <h3 className="text-sm font-extrabold text-[#172B4D] uppercase tracking-wider">
+                <h3 className="text-sm font-semibold text-[#1F1B16] uppercase tracking-wider">
                   Retail Shop Details & Invoice Header
                 </h3>
-                <p className="text-[11px] text-[#64748B] mt-0.5">
-                  Fields marked with <strong className="text-red-600 font-extrabold">* (Compulsory)</strong> in red must be filled. All others are optional.
+                <p className="text-[11px] text-[#7B7266] mt-0.5">
+                  Fields marked with <strong className="text-red-600 font-semibold">* (Compulsory)</strong> in red must be filled. All others are optional.
                 </p>
               </div>
               <div className="flex items-center gap-1.5 shrink-0">
                 {saveStatus === 'saving' && (
-                  <span className="flex items-center gap-1 text-[11px] font-bold text-[#2563EB] bg-[#EFF6FF] border border-[#BFDBFE] px-2.5 py-0.5 rounded-full animate-pulse">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#2563EB]"></span>
+                  <span className="flex items-center gap-1 text-[11px] font-bold text-[#B45309] bg-[#F7F4EE] border border-[#BFDBFE] px-2.5 py-0.5 rounded-full animate-pulse">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#B45309]"></span>
                     Saving...
                   </span>
                 )}
                 {saveStatus === 'saved' && (
-                  <span className="flex items-center gap-1 text-[11px] font-bold text-[#15803D] bg-[#F0FDF4] border border-[#BBF7D0] px-2.5 py-0.5 rounded-full transition-all">
+                  <span className="flex items-center gap-1 text-[11px] font-bold text-[#15803D] bg-[#F0FDF4] border border-[#BBF7D0] px-2.5 py-0.5 rounded-full transition-colors">
                     <CheckCircle2 className="w-3.5 h-3.5 text-[#16A34A]" />
                     Auto-saved
                   </span>
@@ -1316,8 +1316,8 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
               <div className="col-span-1 sm:col-span-2">
-                <label className="block text-xs font-bold text-[#172B4D] mb-1">
-                  Shop Name <span className="text-red-600 font-black text-sm">*</span> <span className="text-red-600 text-[10px] font-extrabold uppercase tracking-wider">(Compulsory)</span>
+                <label className="block text-xs font-bold text-[#1F1B16] mb-1">
+                  Shop Name <span className="text-red-600 font-semibold text-sm">*</span> <span className="text-red-600 text-[10px] font-semibold uppercase tracking-wider">(Compulsory)</span>
                 </label>
                 <input
                   type="text"
@@ -1326,18 +1326,18 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
                   onChange={(e) => handleProfileChange('shopName', e.target.value)}
                   onBlur={handleProfileBlur}
                   placeholder="e.g. WebRajya Retail Store"
-                  className={`w-full px-3 py-2 bg-white rounded-lg text-[#172B4D] focus:outline-none font-bold text-sm border transition-colors ${
+                  className={`w-full px-3 py-2 bg-[#FDFBF7] rounded-lg text-[#1F1B16] focus:outline-none font-bold text-sm border transition-colors ${
                     !profileForm.shopName.trim()
                       ? 'border-red-400 focus:border-red-600 focus:ring-1 focus:ring-red-400 bg-red-50/15'
-                      : 'border-[#D8E1EC] focus:border-[#2563EB]'
+                      : 'border-[#1F1B16]/12 focus:border-[#B45309]'
                   }`}
                 />
                 {profileErrors.shopName && <p className="text-[#B91C1C] text-[11px] font-mono mt-0.5 font-bold">{profileErrors.shopName}</p>}
               </div>
 
               <div className="col-span-1 sm:col-span-2">
-                <label className="block text-xs font-bold text-[#172B4D] mb-1">
-                  Tagline / Subheading <span className="text-[#64748B] text-[11px] font-normal">(Optional)</span>
+                <label className="block text-xs font-bold text-[#1F1B16] mb-1">
+                  Tagline / Subheading <span className="text-[#7B7266] text-[11px] font-normal">(Optional)</span>
                 </label>
                 <input
                   type="text"
@@ -1345,13 +1345,13 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
                   onChange={(e) => handleProfileChange('tagline', e.target.value)}
                   onBlur={handleProfileBlur}
                   placeholder="e.g. Mens Clothing & Retail Store"
-                  className="w-full px-3 py-2 bg-white border border-[#D8E1EC] rounded-lg text-[#172B4D] focus:outline-none focus:border-[#2563EB]"
+                  className="w-full px-3 py-2 bg-[#FDFBF7] border border-[#1F1B16]/12 rounded-lg text-[#1F1B16] focus:outline-none focus:border-[#B45309]"
                 />
               </div>
 
               <div className="col-span-1 sm:col-span-2">
-                <label className="block text-xs font-bold text-[#172B4D] mb-1">
-                  Address <span className="text-red-600 font-black text-sm">*</span> <span className="text-red-600 text-[10px] font-extrabold uppercase tracking-wider">(Compulsory)</span>
+                <label className="block text-xs font-bold text-[#1F1B16] mb-1">
+                  Address <span className="text-red-600 font-semibold text-sm">*</span> <span className="text-red-600 text-[10px] font-semibold uppercase tracking-wider">(Compulsory)</span>
                 </label>
                 <textarea
                   rows={2}
@@ -1360,18 +1360,18 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
                   onChange={(e) => handleProfileChange('address', e.target.value)}
                   onBlur={handleProfileBlur}
                   placeholder="Shop No., Market / Street, City, State - PIN"
-                  className={`w-full px-3 py-2 bg-white rounded-lg text-[#172B4D] focus:outline-none border transition-colors ${
+                  className={`w-full px-3 py-2 bg-[#FDFBF7] rounded-lg text-[#1F1B16] focus:outline-none border transition-colors ${
                     !profileForm.address.trim()
                       ? 'border-red-400 focus:border-red-600 focus:ring-1 focus:ring-red-400 bg-red-50/15'
-                      : 'border-[#D8E1EC] focus:border-[#2563EB]'
+                      : 'border-[#1F1B16]/12 focus:border-[#B45309]'
                   }`}
                 />
                 {profileErrors.address && <p className="text-[#B91C1C] text-[11px] font-mono mt-0.5 font-bold">{profileErrors.address}</p>}
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#172B4D] mb-1">
-                  Phone Number <span className="text-red-600 font-black text-sm">*</span> <span className="text-red-600 text-[10px] font-extrabold uppercase tracking-wider">(Compulsory)</span>
+                <label className="block text-xs font-bold text-[#1F1B16] mb-1">
+                  Phone Number <span className="text-red-600 font-semibold text-sm">*</span> <span className="text-red-600 text-[10px] font-semibold uppercase tracking-wider">(Compulsory)</span>
                 </label>
                 <input
                   type="text"
@@ -1380,18 +1380,18 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
                   onChange={(e) => handleProfileChange('phone', e.target.value)}
                   onBlur={handleProfileBlur}
                   placeholder="e.g. 9425174721 or +91 94251 74721"
-                  className={`w-full px-3 py-2 bg-white rounded-lg text-[#172B4D] focus:outline-none font-mono border transition-colors ${
+                  className={`w-full px-3 py-2 bg-[#FDFBF7] rounded-lg text-[#1F1B16] focus:outline-none font-mono border transition-colors ${
                     !profileForm.phone.trim()
                       ? 'border-red-400 focus:border-red-600 focus:ring-1 focus:ring-red-400 bg-red-50/15'
-                      : 'border-[#D8E1EC] focus:border-[#2563EB]'
+                      : 'border-[#1F1B16]/12 focus:border-[#B45309]'
                   }`}
                 />
                 {profileErrors.phone && <p className="text-[#B91C1C] text-[11px] font-mono mt-0.5 font-bold">{profileErrors.phone}</p>}
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#172B4D] mb-1">
-                  GSTIN (15 Digits) <span className="text-[#64748B] text-[11px] font-normal">(Optional for Non-GST)</span>
+                <label className="block text-xs font-bold text-[#1F1B16] mb-1">
+                  GSTIN (15 Digits) <span className="text-[#7B7266] text-[11px] font-normal">(Optional for Non-GST)</span>
                 </label>
                 <input
                   type="text"
@@ -1399,14 +1399,14 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
                   onChange={(e) => handleProfileChange('gstin', e.target.value.toUpperCase())}
                   onBlur={handleProfileBlur}
                   placeholder="e.g. 23AAAAA0000A1Z5 (Leave blank if non-GST)"
-                  className="w-full px-3 py-2 bg-white border border-[#D8E1EC] rounded-lg text-[#172B4D] focus:outline-none focus:border-[#2563EB] uppercase font-bold text-[#B45309] font-mono"
+                  className="w-full px-3 py-2 bg-[#FDFBF7] border border-[#1F1B16]/12 rounded-lg text-[#1F1B16] focus:outline-none focus:border-[#B45309] uppercase font-bold text-[#B45309] font-mono"
                 />
                 {profileErrors.gstin && <p className="text-[#B91C1C] text-[11px] font-mono mt-0.5 font-bold">{profileErrors.gstin}</p>}
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#172B4D] mb-1">
-                  State / Union Territory <span className="text-[#64748B] text-[11px] font-normal">(Optional)</span>
+                <label className="block text-xs font-bold text-[#1F1B16] mb-1">
+                  State / Union Territory <span className="text-[#7B7266] text-[11px] font-normal">(Optional)</span>
                 </label>
                 <input
                   type="text"
@@ -1414,14 +1414,14 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
                   onChange={(e) => handleProfileChange('state', e.target.value)}
                   onBlur={handleProfileBlur}
                   placeholder="e.g. Madhya Pradesh (23)"
-                  className="w-full px-3 py-2 bg-white border border-[#D8E1EC] rounded-lg text-[#172B4D] focus:outline-none focus:border-[#2563EB]"
+                  className="w-full px-3 py-2 bg-[#FDFBF7] border border-[#1F1B16]/12 rounded-lg text-[#1F1B16] focus:outline-none focus:border-[#B45309]"
                 />
                 {profileErrors.state && <p className="text-[#B91C1C] text-[11px] font-mono mt-0.5 font-bold">{profileErrors.state}</p>}
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#172B4D] mb-1">
-                  Pincode <span className="text-[#64748B] text-[11px] font-normal">(Optional)</span>
+                <label className="block text-xs font-bold text-[#1F1B16] mb-1">
+                  Pincode <span className="text-[#7B7266] text-[11px] font-normal">(Optional)</span>
                 </label>
                 <input
                   type="text"
@@ -1429,14 +1429,14 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
                   onChange={(e) => handleProfileChange('pincode', e.target.value)}
                   onBlur={handleProfileBlur}
                   placeholder="e.g. 480661"
-                  className="w-full px-3 py-2 bg-white border border-[#D8E1EC] rounded-lg text-[#172B4D] focus:outline-none focus:border-[#2563EB] font-mono"
+                  className="w-full px-3 py-2 bg-[#FDFBF7] border border-[#1F1B16]/12 rounded-lg text-[#1F1B16] focus:outline-none focus:border-[#B45309] font-mono"
                 />
                 {profileErrors.pincode && <p className="text-[#B91C1C] text-[11px] font-mono mt-0.5 font-bold">{profileErrors.pincode}</p>}
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#172B4D] mb-1">
-                  Invoice Number Prefix <span className="text-red-600 font-black text-sm">*</span> <span className="text-red-600 text-[10px] font-extrabold uppercase tracking-wider">(Compulsory)</span>
+                <label className="block text-xs font-bold text-[#1F1B16] mb-1">
+                  Invoice Number Prefix <span className="text-red-600 font-semibold text-sm">*</span> <span className="text-red-600 text-[10px] font-semibold uppercase tracking-wider">(Compulsory)</span>
                 </label>
                 <input
                   type="text"
@@ -1445,32 +1445,32 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
                   onChange={(e) => handleProfileChange('invoicePrefix', e.target.value)}
                   onBlur={handleProfileBlur}
                   placeholder="e.g. CTC- or INV-"
-                  className={`w-full px-3 py-2 bg-white rounded-lg text-[#172B4D] focus:outline-none font-mono border transition-colors ${
+                  className={`w-full px-3 py-2 bg-[#FDFBF7] rounded-lg text-[#1F1B16] focus:outline-none font-mono border transition-colors ${
                     !profileForm.invoicePrefix.trim()
                       ? 'border-red-400 focus:border-red-600 focus:ring-1 focus:ring-red-400 bg-red-50/15'
-                      : 'border-[#D8E1EC] focus:border-[#2563EB]'
+                      : 'border-[#1F1B16]/12 focus:border-[#B45309]'
                   }`}
                 />
                 {profileErrors.invoicePrefix && <p className="text-[#B91C1C] text-[11px] font-mono mt-0.5 font-bold">{profileErrors.invoicePrefix}</p>}
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#172B4D] mb-1">
-                  UPI Payment ID (for Invoice QR) <span className="text-[#64748B] text-[11px] font-normal">(Optional)</span>
+                <label className="block text-xs font-bold text-[#1F1B16] mb-1">
+                  UPI Payment ID (for Invoice QR) <span className="text-[#7B7266] text-[11px] font-normal">(Optional)</span>
                 </label>
                 <input
                   type="text"
                   value={profileForm.upiId}
                   onChange={(e) => handleProfileChange('upiId', e.target.value)}
                   onBlur={handleProfileBlur}
-                  className="w-full px-3 py-2 bg-white border border-[#D8E1EC] rounded-lg text-[#172B4D] focus:outline-none focus:border-[#2563EB] font-mono"
+                  className="w-full px-3 py-2 bg-[#FDFBF7] border border-[#1F1B16]/12 rounded-lg text-[#1F1B16] focus:outline-none focus:border-[#B45309] font-mono"
                   placeholder="e.g. yourshop@upi or 9876543210@paytm"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#172B4D] mb-1">
-                  Bank Name <span className="text-[#64748B] text-[11px] font-normal">(Optional)</span>
+                <label className="block text-xs font-bold text-[#1F1B16] mb-1">
+                  Bank Name <span className="text-[#7B7266] text-[11px] font-normal">(Optional)</span>
                 </label>
                 <input
                   type="text"
@@ -1478,13 +1478,13 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
                   onChange={(e) => handleProfileChange('bankName', e.target.value)}
                   onBlur={handleProfileBlur}
                   placeholder="e.g. State Bank of India"
-                  className="w-full px-3 py-2 bg-white border border-[#D8E1EC] rounded-lg text-[#172B4D] focus:outline-none focus:border-[#2563EB]"
+                  className="w-full px-3 py-2 bg-[#FDFBF7] border border-[#1F1B16]/12 rounded-lg text-[#1F1B16] focus:outline-none focus:border-[#B45309]"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#172B4D] mb-1">
-                  Bank Account Number <span className="text-[#64748B] text-[11px] font-normal">(Optional)</span>
+                <label className="block text-xs font-bold text-[#1F1B16] mb-1">
+                  Bank Account Number <span className="text-[#7B7266] text-[11px] font-normal">(Optional)</span>
                 </label>
                 <input
                   type="text"
@@ -1492,33 +1492,33 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
                   onChange={(e) => handleProfileChange('accountNo', e.target.value)}
                   onBlur={handleProfileBlur}
                   placeholder="e.g. 34567890123"
-                  className="w-full px-3 py-2 bg-white border border-[#D8E1EC] rounded-lg text-[#172B4D] focus:outline-none focus:border-[#2563EB] font-mono"
+                  className="w-full px-3 py-2 bg-[#FDFBF7] border border-[#1F1B16]/12 rounded-lg text-[#1F1B16] focus:outline-none focus:border-[#B45309] font-mono"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#172B4D] mb-1">
-                  IFSC Code <span className="text-[#64748B] text-[11px] font-normal">(Optional)</span>
+                <label className="block text-xs font-bold text-[#1F1B16] mb-1">
+                  IFSC Code <span className="text-[#7B7266] text-[11px] font-normal">(Optional)</span>
                 </label>
                 <input
                   type="text"
                   value={profileForm.ifscCode || ''}
                   onChange={(e) => handleProfileChange('ifscCode', e.target.value.toUpperCase())}
                   onBlur={handleProfileBlur}
-                  className="w-full px-3 py-2 bg-white border border-[#D8E1EC] rounded-lg text-[#172B4D] focus:outline-none focus:border-[#2563EB] font-mono uppercase"
+                  className="w-full px-3 py-2 bg-[#FDFBF7] border border-[#1F1B16]/12 rounded-lg text-[#1F1B16] focus:outline-none focus:border-[#B45309] font-mono uppercase"
                   placeholder="e.g. SBIN0001234"
                 />
               </div>
             </div>
 
-            <div className="pt-4 border-t border-[#D8E1EC] flex items-center justify-between">
+            <div className="pt-4 border-t border-[#1F1B16]/12 flex items-center justify-between">
               <button
                 type="submit"
-                className="px-5 py-2.5 bg-[#2563EB] hover:bg-[#1D4ED8] text-white rounded-lg text-xs font-bold flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer"
+                className="px-5 py-2.5 bg-[#B45309] hover:bg-[#92400E] text-white rounded-lg text-xs font-bold flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer"
               >
                 <Save className="w-4 h-4" /> Save Shop Profile
               </button>
-              <span className="text-[11px] text-[#64748B]">
+              <span className="text-[11px] text-[#7B7266]">
                 Changes auto-save automatically as you type
               </span>
             </div>
@@ -1528,15 +1528,15 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
         {activeTab === 'billing' && (
           <div className="max-w-3xl space-y-6">
             <div>
-              <div className="flex items-center justify-between border-b border-[#D8E1EC] pb-2 mb-3">
-                <h3 className="text-sm font-extrabold text-[#172B4D] uppercase tracking-wider">
+              <div className="flex items-center justify-between border-b border-[#1F1B16]/12 pb-2 mb-3">
+                <h3 className="text-sm font-semibold text-[#1F1B16] uppercase tracking-wider">
                   Default Counter Document Mode
                 </h3>
                 <span className="flex items-center gap-1 text-[11px] font-bold text-[#15803D] bg-[#F0FDF4] border border-[#BBF7D0] px-2.5 py-0.5 rounded-full">
                   <CheckCircle2 className="w-3.5 h-3.5 text-[#16A34A]" /> Auto-saved
                 </span>
               </div>
-              <p className="text-xs text-[#64748B] mb-3">
+              <p className="text-xs text-[#7B7266] mb-3">
                 Choose the primary document mode pre-selected every time you open the billing counter.
               </p>
 
@@ -1544,23 +1544,23 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
                 {/* GST Tax Invoice Card */}
                 <div
                   onClick={() => handleToggleBillingSetting('defaultInvoiceType', 'gst')}
-                  className={`p-4 rounded-xl border-2 cursor-pointer transition-all flex flex-col justify-between ${
+                  className={`p-4 rounded-xl border-2 cursor-pointer transition-colors flex flex-col justify-between ${
                     billingForm.defaultInvoiceType === 'gst'
                       ? 'border-[#15803D] bg-[#F0FDF4] shadow-xs ring-2 ring-[#15803D]/20'
-                      : 'border-[#D8E1EC] bg-white hover:border-[#94A3B8] hover:bg-[#F8FAFC]'
+                      : 'border-[#1F1B16]/12 bg-[#FDFBF7] hover:border-[#94A3B8] hover:bg-[#F7F4EE]'
                   }`}
                 >
                   <div>
                     <div className="flex items-center justify-between mb-2">
                       <div className="flex items-center gap-2">
-                        <Receipt className={`w-5 h-5 ${billingForm.defaultInvoiceType === 'gst' ? 'text-[#15803D]' : 'text-[#64748B]'}`} />
-                        <span className="font-extrabold text-sm text-[#0F172A]">GST Tax Invoice (Rule 46)</span>
+                        <Receipt className={`w-5 h-5 ${billingForm.defaultInvoiceType === 'gst' ? 'text-[#15803D]' : 'text-[#7B7266]'}`} />
+                        <span className="font-semibold text-sm text-[#1F1B16]">GST Tax Invoice (Rule 46)</span>
                       </div>
                       {billingForm.defaultInvoiceType === 'gst' && (
                         <CheckCircle2 className="w-5 h-5 text-[#15803D]" />
                       )}
                     </div>
-                    <p className="text-xs text-[#475569] leading-relaxed">
+                    <p className="text-xs text-[#5E554A] leading-relaxed">
                       Official tax bill with CGST + SGST or IGST tax calculations, HSN summaries, and GSTR-1 compliance.
                     </p>
                   </div>
@@ -1569,23 +1569,23 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
                 {/* Simple Retail Cash Memo Card */}
                 <div
                   onClick={() => handleToggleBillingSetting('defaultInvoiceType', 'simple')}
-                  className={`p-4 rounded-xl border-2 cursor-pointer transition-all flex flex-col justify-between ${
+                  className={`p-4 rounded-xl border-2 cursor-pointer transition-colors flex flex-col justify-between ${
                     billingForm.defaultInvoiceType === 'simple'
-                      ? 'border-[#2563EB] bg-[#EFF6FF] shadow-xs ring-2 ring-[#2563EB]/20'
-                      : 'border-[#D8E1EC] bg-white hover:border-[#94A3B8] hover:bg-[#F8FAFC]'
+                      ? 'border-[#B45309] bg-[#F7F4EE] shadow-xs ring-2 ring-[#2563EB]/20'
+                      : 'border-[#1F1B16]/12 bg-[#FDFBF7] hover:border-[#94A3B8] hover:bg-[#F7F4EE]'
                   }`}
                 >
                   <div>
                     <div className="flex items-center justify-between mb-2">
                       <div className="flex items-center gap-2">
-                        <ShoppingBag className={`w-5 h-5 ${billingForm.defaultInvoiceType === 'simple' ? 'text-[#2563EB]' : 'text-[#64748B]'}`} />
-                        <span className="font-extrabold text-sm text-[#0F172A]">Simple Retail Cash Memo</span>
+                        <ShoppingBag className={`w-5 h-5 ${billingForm.defaultInvoiceType === 'simple' ? 'text-[#B45309]' : 'text-[#7B7266]'}`} />
+                        <span className="font-semibold text-sm text-[#1F1B16]">Simple Retail Cash Memo</span>
                       </div>
                       {billingForm.defaultInvoiceType === 'simple' && (
-                        <CheckCircle2 className="w-5 h-5 text-[#2563EB]" />
+                        <CheckCircle2 className="w-5 h-5 text-[#B45309]" />
                       )}
                     </div>
-                    <p className="text-xs text-[#475569] leading-relaxed">
+                    <p className="text-xs text-[#5E554A] leading-relaxed">
                       Clean and fast retail cash memo without GST percentages or HSN clutter. Ideal for fast counter walk-ins.
                     </p>
                   </div>
@@ -1595,13 +1595,13 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
 
             {/* WhatsApp & Digital Bill Dispatch Settings */}
             <div>
-              <div className="border-b border-[#D8E1EC] pb-2 mb-3">
-                <h3 className="text-sm font-extrabold text-[#172B4D] uppercase tracking-wider flex items-center gap-2">
+              <div className="border-b border-[#1F1B16]/12 pb-2 mb-3">
+                <h3 className="text-sm font-semibold text-[#1F1B16] uppercase tracking-wider flex items-center gap-2">
                   <MessageCircle className="w-4 h-4 text-[#16A34A]" />
                   WhatsApp & Digital Bill Dispatch
                 </h3>
               </div>
-              <p className="text-xs text-[#64748B] mb-3">
+              <p className="text-xs text-[#7B7266] mb-3">
                 Select what format is dispatched when clicking the WhatsApp button at the counter or in mobile checkout.
               </p>
 
@@ -1609,23 +1609,23 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
                 {/* 1. Text Message */}
                 <div
                   onClick={() => handleToggleBillingSetting('whatsappFormat', 'text')}
-                  className={`p-3.5 rounded-xl border-2 cursor-pointer transition-all flex flex-col justify-between ${
+                  className={`p-3.5 rounded-xl border-2 cursor-pointer transition-colors flex flex-col justify-between ${
                     (billingForm.whatsappFormat || 'text') === 'text'
                       ? 'border-[#16A34A] bg-[#F0FDF4] shadow-xs ring-2 ring-[#16A34A]/20'
-                      : 'border-[#D8E1EC] bg-white hover:border-[#94A3B8] hover:bg-[#F8FAFC]'
+                      : 'border-[#1F1B16]/12 bg-[#FDFBF7] hover:border-[#94A3B8] hover:bg-[#F7F4EE]'
                   }`}
                 >
                   <div>
                     <div className="flex items-center justify-between mb-1.5">
                       <div className="flex items-center gap-2">
-                        <MessageCircle className={`w-4 h-4 ${(billingForm.whatsappFormat || 'text') === 'text' ? 'text-[#16A34A]' : 'text-[#64748B]'}`} />
-                        <span className="font-extrabold text-xs text-[#0F172A]">Text Message</span>
+                        <MessageCircle className={`w-4 h-4 ${(billingForm.whatsappFormat || 'text') === 'text' ? 'text-[#16A34A]' : 'text-[#7B7266]'}`} />
+                        <span className="font-semibold text-xs text-[#1F1B16]">Text Message</span>
                       </div>
                       {(billingForm.whatsappFormat || 'text') === 'text' && (
                         <CheckCircle2 className="w-4 h-4 text-[#16A34A]" />
                       )}
                     </div>
-                    <p className="text-[11px] text-[#475569] leading-relaxed">
+                    <p className="text-[11px] text-[#5E554A] leading-relaxed">
                       Instant itemized bill text summary prefilled in customer chat. Zero data download required for customer.
                     </p>
                   </div>
@@ -1634,23 +1634,23 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
                 {/* 2. PDF Document */}
                 <div
                   onClick={() => handleToggleBillingSetting('whatsappFormat', 'pdf')}
-                  className={`p-3.5 rounded-xl border-2 cursor-pointer transition-all flex flex-col justify-between ${
+                  className={`p-3.5 rounded-xl border-2 cursor-pointer transition-colors flex flex-col justify-between ${
                     billingForm.whatsappFormat === 'pdf'
-                      ? 'border-[#2563EB] bg-[#EFF6FF] shadow-xs ring-2 ring-[#2563EB]/20'
-                      : 'border-[#D8E1EC] bg-white hover:border-[#94A3B8] hover:bg-[#F8FAFC]'
+                      ? 'border-[#B45309] bg-[#F7F4EE] shadow-xs ring-2 ring-[#2563EB]/20'
+                      : 'border-[#1F1B16]/12 bg-[#FDFBF7] hover:border-[#94A3B8] hover:bg-[#F7F4EE]'
                   }`}
                 >
                   <div>
                     <div className="flex items-center justify-between mb-1.5">
                       <div className="flex items-center gap-2">
-                        <FileText className={`w-4 h-4 ${billingForm.whatsappFormat === 'pdf' ? 'text-[#2563EB]' : 'text-[#64748B]'}`} />
-                        <span className="font-extrabold text-xs text-[#0F172A]">PDF Invoice</span>
+                        <FileText className={`w-4 h-4 ${billingForm.whatsappFormat === 'pdf' ? 'text-[#B45309]' : 'text-[#7B7266]'}`} />
+                        <span className="font-semibold text-xs text-[#1F1B16]">PDF Invoice</span>
                       </div>
                       {billingForm.whatsappFormat === 'pdf' && (
-                        <CheckCircle2 className="w-4 h-4 text-[#2563EB]" />
+                        <CheckCircle2 className="w-4 h-4 text-[#B45309]" />
                       )}
                     </div>
-                    <p className="text-[11px] text-[#475569] leading-relaxed">
+                    <p className="text-[11px] text-[#5E554A] leading-relaxed">
                       Generates a formal GST Tax Invoice or Thermal Receipt PDF attached directly via Web Share API or download.
                     </p>
                   </div>
@@ -1659,23 +1659,23 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
                 {/* 3. Receipt Image */}
                 <div
                   onClick={() => handleToggleBillingSetting('whatsappFormat', 'image')}
-                  className={`p-3.5 rounded-xl border-2 cursor-pointer transition-all flex flex-col justify-between ${
+                  className={`p-3.5 rounded-xl border-2 cursor-pointer transition-colors flex flex-col justify-between ${
                     billingForm.whatsappFormat === 'image'
                       ? 'border-[#7C3AED] bg-[#F5F3FF] shadow-xs ring-2 ring-[#7C3AED]/20'
-                      : 'border-[#D8E1EC] bg-white hover:border-[#94A3B8] hover:bg-[#F8FAFC]'
+                      : 'border-[#1F1B16]/12 bg-[#FDFBF7] hover:border-[#94A3B8] hover:bg-[#F7F4EE]'
                   }`}
                 >
                   <div>
                     <div className="flex items-center justify-between mb-1.5">
                       <div className="flex items-center gap-2">
-                        <ImageIcon className={`w-4 h-4 ${billingForm.whatsappFormat === 'image' ? 'text-[#7C3AED]' : 'text-[#64748B]'}`} />
-                        <span className="font-extrabold text-xs text-[#0F172A]">Receipt Image</span>
+                        <ImageIcon className={`w-4 h-4 ${billingForm.whatsappFormat === 'image' ? 'text-[#7C3AED]' : 'text-[#7B7266]'}`} />
+                        <span className="font-semibold text-xs text-[#1F1B16]">Receipt Image</span>
                       </div>
                       {billingForm.whatsappFormat === 'image' && (
                         <CheckCircle2 className="w-4 h-4 text-[#7C3AED]" />
                       )}
                     </div>
-                    <p className="text-[11px] text-[#475569] leading-relaxed">
+                    <p className="text-[11px] text-[#5E554A] leading-relaxed">
                       Crisp 2x retina PNG snapshot. Fast to share on mobile or paste (Ctrl+V) directly into WhatsApp Web.
                     </p>
                   </div>
@@ -1684,23 +1684,23 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
 
               {/* PDF / Image Style Selector (A5 vs 80mm) */}
               {(billingForm.whatsappFormat === 'pdf' || billingForm.whatsappFormat === 'image') && (
-                <div className="mt-3 p-3.5 bg-white border border-[#D8E1EC] rounded-xl flex items-center justify-between shadow-2xs">
+                <div className="mt-3 p-3.5 bg-[#FDFBF7] border border-[#1F1B16]/12 rounded-xl flex items-center justify-between shadow-2xs">
                   <div>
-                    <div className="text-xs font-bold text-[#172B4D]">
+                    <div className="text-xs font-bold text-[#1F1B16]">
                       {billingForm.whatsappFormat === 'pdf' ? 'PDF Document Layout Style' : 'Image Receipt Layout Style'}
                     </div>
-                    <div className="text-[11px] text-[#64748B]">
+                    <div className="text-[11px] text-[#7B7266]">
                       Choose whether {billingForm.whatsappFormat === 'pdf' ? 'PDFs' : 'Images'} use the formal full A5 layout or 80mm thermal roll format.
                     </div>
                   </div>
-                  <div className="flex items-center gap-1.5 bg-[#F1F5F9] p-1 rounded-lg">
+                  <div className="flex items-center gap-1.5 bg-[#F7F4EE] p-1 rounded-lg">
                     <button
                       type="button"
                       onClick={() => handleToggleBillingSetting('whatsappPdfStyle', 'a5')}
-                      className={`px-3 py-1 rounded text-xs font-bold transition-all cursor-pointer ${
+                      className={`px-3 py-1 rounded text-xs font-bold transition-colors cursor-pointer ${
                         (billingForm.whatsappPdfStyle || 'a5') === 'a5'
-                          ? 'bg-white text-[#2563EB] shadow-xs'
-                          : 'text-[#64748B] hover:text-[#172B4D]'
+                          ? 'bg-[#FDFBF7] text-[#B45309] shadow-xs'
+                          : 'text-[#7B7266] hover:text-[#1F1B16]'
                       }`}
                     >
                       A5 Official
@@ -1708,10 +1708,10 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
                     <button
                       type="button"
                       onClick={() => handleToggleBillingSetting('whatsappPdfStyle', 'thermal_80mm')}
-                      className={`px-3 py-1 rounded text-xs font-bold transition-all cursor-pointer ${
+                      className={`px-3 py-1 rounded text-xs font-bold transition-colors cursor-pointer ${
                         billingForm.whatsappPdfStyle === 'thermal_80mm'
-                          ? 'bg-white text-[#2563EB] shadow-xs'
-                          : 'text-[#64748B] hover:text-[#172B4D]'
+                          ? 'bg-[#FDFBF7] text-[#B45309] shadow-xs'
+                          : 'text-[#7B7266] hover:text-[#1F1B16]'
                       }`}
                     >
                       80mm Thermal
@@ -1726,10 +1726,10 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
         {activeTab === 'print' && (
           <form onSubmit={handleSavePrintSettings} className="max-w-3xl space-y-6">
             <div>
-              <h3 className="text-sm font-extrabold text-[#172B4D] uppercase tracking-wider border-b border-[#D8E1EC] pb-2 mb-3">
+              <h3 className="text-sm font-semibold text-[#1F1B16] uppercase tracking-wider border-b border-[#1F1B16]/12 pb-2 mb-3">
                 Default Invoice Paper Size & Format
               </h3>
-              <p className="text-xs text-[#64748B] mb-4">
+              <p className="text-xs text-[#7B7266] mb-4">
                 Select the default paper format used for all invoice prints, billing shortcuts [F9], and receipts.
               </p>
 
@@ -1737,30 +1737,30 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
                 {/* 80mm Receipt Roll */}
                 <div
                   onClick={() => handleSelectPaperSize('80mm')}
-                  className={`p-4 rounded-xl border-2 cursor-pointer transition-all flex flex-col justify-between ${
+                  className={`p-4 rounded-xl border-2 cursor-pointer transition-colors flex flex-col justify-between ${
                     printForm.paperSize === '80mm' || printForm.paperSize === 'Thermal'
-                      ? 'border-[#2563EB] bg-[#EFF6FF] shadow-xs ring-2 ring-[#2563EB]/20'
-                      : 'border-[#D8E1EC] bg-white hover:border-[#94A3B8] hover:bg-[#F8FAFC]'
+                      ? 'border-[#B45309] bg-[#F7F4EE] shadow-xs ring-2 ring-[#2563EB]/20'
+                      : 'border-[#1F1B16]/12 bg-[#FDFBF7] hover:border-[#94A3B8] hover:bg-[#F7F4EE]'
                   }`}
                 >
                   <div>
                     <div className="flex items-center justify-between mb-2">
                       <div className="flex items-center gap-2">
-                        <Receipt className={`w-5 h-5 ${printForm.paperSize === '80mm' || printForm.paperSize === 'Thermal' ? 'text-[#2563EB]' : 'text-[#64748B]'}`} />
-                        <span className="font-extrabold text-sm text-[#0F172A]">80mm Receipt Roll</span>
+                        <Receipt className={`w-5 h-5 ${printForm.paperSize === '80mm' || printForm.paperSize === 'Thermal' ? 'text-[#B45309]' : 'text-[#7B7266]'}`} />
+                        <span className="font-semibold text-sm text-[#1F1B16]">80mm Receipt Roll</span>
                       </div>
                       {(printForm.paperSize === '80mm' || printForm.paperSize === 'Thermal') && (
-                        <CheckCircle2 className="w-5 h-5 text-[#2563EB]" />
+                        <CheckCircle2 className="w-5 h-5 text-[#B45309]" />
                       )}
                     </div>
                     <span className="inline-block px-2 py-0.5 text-[10px] font-bold bg-[#DBEAFE] text-[#1E40AF] rounded mb-2">
                       Thermal / Plain Receipt
                     </span>
-                    <p className="text-xs text-[#475569] leading-relaxed">
+                    <p className="text-xs text-[#5E554A] leading-relaxed">
                       Compact 80mm (3-inch) roll paper format. Ideal for high-speed retail billing, thermal receipt printers, and plain counter slips.
                     </p>
                   </div>
-                  <div className="mt-4 pt-2 border-t border-[#D8E1EC]/60 text-[10px] font-mono font-bold text-[#64748B]">
+                  <div className="mt-4 pt-2 border-t border-[#1F1B16]/12/60 text-[10px] font-mono font-bold text-[#7B7266]">
                     Width: 80mm (Continuous)
                   </div>
                 </div>
@@ -1768,30 +1768,30 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
                 {/* A5 Landscape / Half-Letter */}
                 <div
                   onClick={() => handleSelectPaperSize('A5')}
-                  className={`p-4 rounded-xl border-2 cursor-pointer transition-all flex flex-col justify-between ${
+                  className={`p-4 rounded-xl border-2 cursor-pointer transition-colors flex flex-col justify-between ${
                     printForm.paperSize === 'A5'
-                      ? 'border-[#2563EB] bg-[#EFF6FF] shadow-xs ring-2 ring-[#2563EB]/20'
-                      : 'border-[#D8E1EC] bg-white hover:border-[#94A3B8] hover:bg-[#F8FAFC]'
+                      ? 'border-[#B45309] bg-[#F7F4EE] shadow-xs ring-2 ring-[#2563EB]/20'
+                      : 'border-[#1F1B16]/12 bg-[#FDFBF7] hover:border-[#94A3B8] hover:bg-[#F7F4EE]'
                   }`}
                 >
                   <div>
                     <div className="flex items-center justify-between mb-2">
                       <div className="flex items-center gap-2">
-                        <FileText className={`w-5 h-5 ${printForm.paperSize === 'A5' ? 'text-[#2563EB]' : 'text-[#64748B]'}`} />
-                        <span className="font-extrabold text-sm text-[#0F172A]">A5 Half-Sheet</span>
+                        <FileText className={`w-5 h-5 ${printForm.paperSize === 'A5' ? 'text-[#B45309]' : 'text-[#7B7266]'}`} />
+                        <span className="font-semibold text-sm text-[#1F1B16]">A5 Half-Sheet</span>
                       </div>
                       {printForm.paperSize === 'A5' && (
-                        <CheckCircle2 className="w-5 h-5 text-[#2563EB]" />
+                        <CheckCircle2 className="w-5 h-5 text-[#B45309]" />
                       )}
                     </div>
                     <span className="inline-block px-2 py-0.5 text-[10px] font-bold bg-[#E0E7FF] text-[#3730A3] rounded mb-2">
                       Standard Retail
                     </span>
-                    <p className="text-xs text-[#475569] leading-relaxed">
+                    <p className="text-xs text-[#5E554A] leading-relaxed">
                       Standard wholesale A5 retail format. Includes full item breakdown, HSN codes, Scheme discounts, and bank details.
                     </p>
                   </div>
-                  <div className="mt-4 pt-2 border-t border-[#D8E1EC]/60 text-[10px] font-mono font-bold text-[#64748B]">
+                  <div className="mt-4 pt-2 border-t border-[#1F1B16]/12/60 text-[10px] font-mono font-bold text-[#7B7266]">
                     Dimensions: 148 × 210 mm
                   </div>
                 </div>
@@ -1799,30 +1799,30 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
                 {/* A4 Full Sheet */}
                 <div
                   onClick={() => handleSelectPaperSize('A4')}
-                  className={`p-4 rounded-xl border-2 cursor-pointer transition-all flex flex-col justify-between ${
+                  className={`p-4 rounded-xl border-2 cursor-pointer transition-colors flex flex-col justify-between ${
                     printForm.paperSize === 'A4'
-                      ? 'border-[#2563EB] bg-[#EFF6FF] shadow-xs ring-2 ring-[#2563EB]/20'
-                      : 'border-[#D8E1EC] bg-white hover:border-[#94A3B8] hover:bg-[#F8FAFC]'
+                      ? 'border-[#B45309] bg-[#F7F4EE] shadow-xs ring-2 ring-[#2563EB]/20'
+                      : 'border-[#1F1B16]/12 bg-[#FDFBF7] hover:border-[#94A3B8] hover:bg-[#F7F4EE]'
                   }`}
                 >
                   <div>
                     <div className="flex items-center justify-between mb-2">
                       <div className="flex items-center gap-2">
-                        <Printer className={`w-5 h-5 ${printForm.paperSize === 'A4' ? 'text-[#2563EB]' : 'text-[#64748B]'}`} />
-                        <span className="font-extrabold text-sm text-[#0F172A]">A4 Full Sheet</span>
+                        <Printer className={`w-5 h-5 ${printForm.paperSize === 'A4' ? 'text-[#B45309]' : 'text-[#7B7266]'}`} />
+                        <span className="font-semibold text-sm text-[#1F1B16]">A4 Full Sheet</span>
                       </div>
                       {printForm.paperSize === 'A4' && (
-                        <CheckCircle2 className="w-4 h-4 text-[#2563EB]" />
+                        <CheckCircle2 className="w-4 h-4 text-[#B45309]" />
                       )}
                     </div>
-                    <span className="inline-block px-2 py-0.5 text-[10px] font-bold bg-[#F1F5F9] text-[#475569] rounded mb-2">
+                    <span className="inline-block px-2 py-0.5 text-[10px] font-bold bg-[#F7F4EE] text-[#5E554A] rounded mb-2">
                       Accounting / Filing
                     </span>
-                    <p className="text-xs text-[#475569] leading-relaxed">
+                    <p className="text-xs text-[#5E554A] leading-relaxed">
                       Full-page standard office sheet. Spacious layout for large invoices with 30+ items, GST summary slabs, and formal tax audit records.
                     </p>
                   </div>
-                  <div className="mt-4 pt-2 border-t border-[#D8E1EC]/60 text-[10px] font-mono font-bold text-[#64748B]">
+                  <div className="mt-4 pt-2 border-t border-[#1F1B16]/12/60 text-[10px] font-mono font-bold text-[#7B7266]">
                     Dimensions: 210 × 297 mm
                   </div>
                 </div>
@@ -1831,11 +1831,11 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
 
             {/* Silent Print Engine Selection */}
             <div>
-              <h3 className="text-sm font-extrabold text-[#172B4D] uppercase tracking-wider border-b border-[#D8E1EC] pb-2 mb-3 flex items-center gap-2">
-                <Zap className="w-4 h-4 text-[#2563EB]" />
+              <h3 className="text-sm font-semibold text-[#1F1B16] uppercase tracking-wider border-b border-[#1F1B16]/12 pb-2 mb-3 flex items-center gap-2">
+                <Zap className="w-4 h-4 text-[#B45309]" />
                 Silent Printing Engine & Hardware Mode
               </h3>
-              <p className="text-xs text-[#64748B] mb-3">
+              <p className="text-xs text-[#7B7266] mb-3">
                 Choose how WebRajya communicates with your receipt printer to bypass the Chrome print dialog.
               </p>
 
@@ -1843,26 +1843,26 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
                 {/* Auto Dual-Mode */}
                 <div
                   onClick={() => handleSelectPrintEngine('auto')}
-                  className={`p-3.5 rounded-xl border-2 cursor-pointer transition-all flex flex-col justify-between ${
+                  className={`p-3.5 rounded-xl border-2 cursor-pointer transition-colors flex flex-col justify-between ${
                     (printForm.printEngine || 'auto') === 'auto'
-                      ? 'border-[#2563EB] bg-[#EFF6FF] shadow-xs ring-2 ring-[#2563EB]/20'
-                      : 'border-[#D8E1EC] bg-white hover:border-[#94A3B8] hover:bg-[#F8FAFC]'
+                      ? 'border-[#B45309] bg-[#F7F4EE] shadow-xs ring-2 ring-[#2563EB]/20'
+                      : 'border-[#1F1B16]/12 bg-[#FDFBF7] hover:border-[#94A3B8] hover:bg-[#F7F4EE]'
                   }`}
                 >
                   <div>
                     <div className="flex items-center justify-between mb-1.5">
                       <div className="flex items-center gap-2">
-                        <Zap className={`w-4 h-4 ${(printForm.printEngine || 'auto') === 'auto' ? 'text-[#2563EB]' : 'text-[#64748B]'}`} />
-                        <span className="font-extrabold text-xs text-[#0F172A]">Auto Dual-Mode</span>
+                        <Zap className={`w-4 h-4 ${(printForm.printEngine || 'auto') === 'auto' ? 'text-[#B45309]' : 'text-[#7B7266]'}`} />
+                        <span className="font-semibold text-xs text-[#1F1B16]">Auto Dual-Mode</span>
                       </div>
                       {(printForm.printEngine || 'auto') === 'auto' && (
-                        <CheckCircle2 className="w-4 h-4 text-[#2563EB]" />
+                        <CheckCircle2 className="w-4 h-4 text-[#B45309]" />
                       )}
                     </div>
-                    <span className="inline-block px-1.5 py-0.5 text-[9px] font-black uppercase bg-[#DCFCE7] text-[#15803D] rounded mb-1.5">
+                    <span className="inline-block px-1.5 py-0.5 text-[9px] font-semibold uppercase bg-[#DCFCE7] text-[#15803D] rounded mb-1.5">
                       Recommended
                     </span>
-                    <p className="text-[11px] text-[#475569] leading-relaxed">
+                    <p className="text-[11px] text-[#5E554A] leading-relaxed">
                       Automatically prints 100% silently via USB or Bluetooth if connected; gracefully falls back to browser/kiosk print.
                     </p>
                   </div>
@@ -1871,26 +1871,26 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
                 {/* Direct USB WebUSB */}
                 <div
                   onClick={() => handleSelectPrintEngine('usb')}
-                  className={`p-3.5 rounded-xl border-2 cursor-pointer transition-all flex flex-col justify-between ${
+                  className={`p-3.5 rounded-xl border-2 cursor-pointer transition-colors flex flex-col justify-between ${
                     printForm.printEngine === 'usb'
-                      ? 'border-[#2563EB] bg-[#EFF6FF] shadow-xs ring-2 ring-[#2563EB]/20'
-                      : 'border-[#D8E1EC] bg-white hover:border-[#94A3B8] hover:bg-[#F8FAFC]'
+                      ? 'border-[#B45309] bg-[#F7F4EE] shadow-xs ring-2 ring-[#2563EB]/20'
+                      : 'border-[#1F1B16]/12 bg-[#FDFBF7] hover:border-[#94A3B8] hover:bg-[#F7F4EE]'
                   }`}
                 >
                   <div>
                     <div className="flex items-center justify-between mb-1.5">
                       <div className="flex items-center gap-2">
-                        <Usb className={`w-4 h-4 ${printForm.printEngine === 'usb' ? 'text-[#2563EB]' : 'text-[#64748B]'}`} />
-                        <span className="font-extrabold text-xs text-[#0F172A]">Direct USB Cable</span>
+                        <Usb className={`w-4 h-4 ${printForm.printEngine === 'usb' ? 'text-[#B45309]' : 'text-[#7B7266]'}`} />
+                        <span className="font-semibold text-xs text-[#1F1B16]">Direct USB Cable</span>
                       </div>
                       {printForm.printEngine === 'usb' && (
-                        <CheckCircle2 className="w-4 h-4 text-[#2563EB]" />
+                        <CheckCircle2 className="w-4 h-4 text-[#B45309]" />
                       )}
                     </div>
-                    <span className="inline-block px-1.5 py-0.5 text-[9px] font-black uppercase bg-[#DBEAFE] text-[#1E40AF] rounded mb-1.5">
+                    <span className="inline-block px-1.5 py-0.5 text-[9px] font-semibold uppercase bg-[#DBEAFE] text-[#1E40AF] rounded mb-1.5">
                       Zero Print Dialog
                     </span>
-                    <p className="text-[11px] text-[#475569] leading-relaxed">
+                    <p className="text-[11px] text-[#5E554A] leading-relaxed">
                       Sends raw ESC/POS binary bytes straight over the USB wire. Triggers instant printing, auto-cutter, and cash drawer kick.
                     </p>
                   </div>
@@ -1899,26 +1899,26 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
                 {/* Wireless Bluetooth */}
                 <div
                   onClick={() => handleSelectPrintEngine('bluetooth')}
-                  className={`p-3.5 rounded-xl border-2 cursor-pointer transition-all flex flex-col justify-between ${
+                  className={`p-3.5 rounded-xl border-2 cursor-pointer transition-colors flex flex-col justify-between ${
                     printForm.printEngine === 'bluetooth'
                       ? 'border-[#7C3AED] bg-[#FAF5FF] shadow-xs ring-2 ring-[#7C3AED]/20'
-                      : 'border-[#D8E1EC] bg-white hover:border-[#94A3B8] hover:bg-[#F8FAFC]'
+                      : 'border-[#1F1B16]/12 bg-[#FDFBF7] hover:border-[#94A3B8] hover:bg-[#F7F4EE]'
                   }`}
                 >
                   <div>
                     <div className="flex items-center justify-between mb-1.5">
                       <div className="flex items-center gap-2">
-                        <Bluetooth className={`w-4 h-4 ${printForm.printEngine === 'bluetooth' ? 'text-[#7C3AED]' : 'text-[#64748B]'}`} />
-                        <span className="font-extrabold text-xs text-[#0F172A]">Wireless Bluetooth</span>
+                        <Bluetooth className={`w-4 h-4 ${printForm.printEngine === 'bluetooth' ? 'text-[#7C3AED]' : 'text-[#7B7266]'}`} />
+                        <span className="font-semibold text-xs text-[#1F1B16]">Wireless Bluetooth</span>
                       </div>
                       {printForm.printEngine === 'bluetooth' && (
                         <CheckCircle2 className="w-4 h-4 text-[#7C3AED]" />
                       )}
                     </div>
-                    <span className="inline-block px-1.5 py-0.5 text-[9px] font-black uppercase bg-[#EDE9FE] text-[#6D28D9] rounded mb-1.5">
+                    <span className="inline-block px-1.5 py-0.5 text-[9px] font-semibold uppercase bg-[#EDE9FE] text-[#6D28D9] rounded mb-1.5">
                       Mobile & Tablet
                     </span>
-                    <p className="text-[11px] text-[#475569] leading-relaxed">
+                    <p className="text-[11px] text-[#5E554A] leading-relaxed">
                       Connects wirelessly over Web Bluetooth to portable 58mm or 80mm ESC/POS printers. Perfect for phone billing counters.
                     </p>
                   </div>
@@ -1927,27 +1927,27 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
                 {/* Browser Kiosk Mode */}
                 <div
                   onClick={() => handleSelectPrintEngine('browser')}
-                  className={`p-3.5 rounded-xl border-2 cursor-pointer transition-all flex flex-col justify-between ${
+                  className={`p-3.5 rounded-xl border-2 cursor-pointer transition-colors flex flex-col justify-between ${
                     printForm.printEngine === 'browser'
-                      ? 'border-[#2563EB] bg-[#EFF6FF] shadow-xs ring-2 ring-[#2563EB]/20'
-                      : 'border-[#D8E1EC] bg-white hover:border-[#94A3B8] hover:bg-[#F8FAFC]'
+                      ? 'border-[#B45309] bg-[#F7F4EE] shadow-xs ring-2 ring-[#2563EB]/20'
+                      : 'border-[#1F1B16]/12 bg-[#FDFBF7] hover:border-[#94A3B8] hover:bg-[#F7F4EE]'
                   }`}
                 >
                   <div>
                     <div className="flex items-center justify-between mb-1.5">
                       <div className="flex items-center gap-2">
-                        <Printer className={`w-4 h-4 ${printForm.printEngine === 'browser' ? 'text-[#2563EB]' : 'text-[#64748B]'}`} />
-                        <span className="font-extrabold text-xs text-[#0F172A]">Browser / Kiosk</span>
+                        <Printer className={`w-4 h-4 ${printForm.printEngine === 'browser' ? 'text-[#B45309]' : 'text-[#7B7266]'}`} />
+                        <span className="font-semibold text-xs text-[#1F1B16]">Browser / Kiosk</span>
                       </div>
                       {printForm.printEngine === 'browser' && (
-                        <CheckCircle2 className="w-4 h-4 text-[#2563EB]" />
+                        <CheckCircle2 className="w-4 h-4 text-[#B45309]" />
                       )}
                     </div>
-                    <span className="inline-block px-1.5 py-0.5 text-[9px] font-black uppercase bg-[#F1F5F9] text-[#475569] rounded mb-1.5">
+                    <span className="inline-block px-1.5 py-0.5 text-[9px] font-semibold uppercase bg-[#F7F4EE] text-[#5E554A] rounded mb-1.5">
                       Standard Spooler
                     </span>
-                    <p className="text-[11px] text-[#475569] leading-relaxed">
-                      Uses the operating system's standard print driver. Silent when Chrome is launched with the <code className="text-[#2563EB] font-bold">--kiosk-printing</code> flag.
+                    <p className="text-[11px] text-[#5E554A] leading-relaxed">
+                      Uses the operating system's standard print driver. Silent when Chrome is launched with the <code className="text-[#B45309] font-bold">--kiosk-printing</code> flag.
                     </p>
                   </div>
                 </div>
@@ -1963,15 +1963,15 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
                       </div>
                       <div>
                         <div className="flex items-center gap-2">
-                          <span className="font-extrabold text-xs text-[#0F172A]">
+                          <span className="font-semibold text-xs text-[#1F1B16]">
                             Windows Native Silent Printer
                           </span>
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-100 text-[#15803D]">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 text-[#15803D]">
                             <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
                             0-Click Spooler Active
                           </span>
                         </div>
-                        <p className="text-[11px] text-[#64748B] mt-0.5">
+                        <p className="text-[11px] text-[#7B7266] mt-0.5">
                           Direct hardware spooler integration. Bypasses all browser dialogs completely.
                         </p>
                       </div>
@@ -1989,11 +1989,11 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
                   </div>
 
                   <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 pt-1">
-                    <label className="text-xs font-bold text-[#172B4D] shrink-0">Target Windows Printer:</label>
+                    <label className="text-xs font-bold text-[#1F1B16] shrink-0">Target Windows Printer:</label>
                     <select
                       value={selectedNativePrinter}
                       onChange={(e) => handleSelectNativePrinter(e.target.value)}
-                      className="w-full sm:w-80 px-3 py-1.5 bg-white border border-[#CBD5E1] rounded-lg text-xs font-bold text-[#172B4D] focus:outline-none focus:border-[#2563EB]"
+                      className="w-full sm:w-80 px-3 py-1.5 bg-[#FDFBF7] border border-[#1F1B16]/15 rounded-lg text-xs font-bold text-[#1F1B16] focus:outline-none focus:border-[#B45309]"
                     >
                       <option value="">System Default Printer (Automatic)</option>
                       {nativePrinters.map((p) => (
@@ -2002,7 +2002,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
                         </option>
                       ))}
                     </select>
-                    <span className="text-[11px] text-[#64748B]">
+                    <span className="text-[11px] text-[#7B7266]">
                       {nativePrinters.length > 0 ? `${nativePrinters.length} printer(s) detected` : 'Detecting printers...'}
                     </span>
                   </div>
@@ -2010,19 +2010,19 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
               )}
 
               {/* USB Thermal Printer Hardware Pairing Box */}
-              <div className="p-4 bg-[#F8FAFC] border border-[#CBD5E1] rounded-2xl space-y-3.5">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#E2E8F0]">
+              <div className="p-4 bg-[#F7F4EE] border border-[#1F1B16]/15 rounded-2xl space-y-3.5">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#1F1B16]/10">
                   <div className="flex items-center gap-2.5">
                     <div className={`p-2 rounded-xl ${usbStatus.isConnected ? 'bg-emerald-100 text-[#15803D]' : 'bg-slate-200 text-slate-600'}`}>
                       <Usb className="w-5 h-5" />
                     </div>
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="font-extrabold text-xs text-[#0F172A]">
+                        <span className="font-semibold text-xs text-[#1F1B16]">
                           USB Thermal Receipt Printer
                         </span>
                         {usbStatus.isConnected ? (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-100 text-[#15803D]">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 text-[#15803D]">
                             <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
                             Connected
                           </span>
@@ -2032,7 +2032,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
                           </span>
                         )}
                       </div>
-                      <p className="text-[11px] text-[#64748B] mt-0.5">
+                      <p className="text-[11px] text-[#7B7266] mt-0.5">
                         {usbStatus.deviceName ? `Active Device: ${usbStatus.deviceName}` : 'Connect your 80mm thermal printer via USB cable to enable 1-click silent printing.'}
                       </p>
                     </div>
@@ -2042,7 +2042,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
                     type="button"
                     onClick={handlePairUsb}
                     disabled={isPairingUsb}
-                    className="px-4 py-2 bg-[#2563EB] hover:bg-[#1D4ED8] disabled:opacity-50 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs transition-colors shrink-0 cursor-pointer active:scale-95"
+                    className="px-4 py-2 bg-[#B45309] hover:bg-[#92400E] disabled:opacity-50 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs transition-colors shrink-0 cursor-pointer active:scale-95"
                   >
                     <Usb className="w-3.5 h-3.5" />
                     <span>{isPairingUsb ? 'Pairing...' : usbStatus.isConnected ? 'Re-pair USB Printer' : 'Pair USB Printer'}</span>
@@ -2051,21 +2051,21 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
 
                 {/* Diagnostics and Hardware Control Action Buttons */}
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-[11px] font-bold text-[#64748B] mr-1">Hardware Tests:</span>
+                  <span className="text-[11px] font-bold text-[#7B7266] mr-1">Hardware Tests:</span>
                   <button
                     type="button"
                     onClick={handleTestUsbPrint}
                     disabled={isTestingUsb}
-                    className="px-3 py-1.5 bg-white hover:bg-[#F1F5F9] text-[#172B4D] border border-[#CBD5E1] rounded-lg text-[11px] font-bold flex items-center gap-1.5 transition-colors cursor-pointer active:scale-95"
+                    className="px-3 py-1.5 bg-[#FDFBF7] hover:bg-[#F7F4EE] text-[#1F1B16] border border-[#1F1B16]/15 rounded-lg text-[11px] font-bold flex items-center gap-1.5 transition-colors cursor-pointer active:scale-95"
                   >
-                    <Printer className="w-3.5 h-3.5 text-[#2563EB]" />
+                    <Printer className="w-3.5 h-3.5 text-[#B45309]" />
                     <span>{isTestingUsb ? 'Printing...' : 'Test Print Receipt'}</span>
                   </button>
 
                   <button
                     type="button"
                     onClick={handleTestCut}
-                    className="px-3 py-1.5 bg-white hover:bg-[#F1F5F9] text-[#172B4D] border border-[#CBD5E1] rounded-lg text-[11px] font-bold flex items-center gap-1.5 transition-colors cursor-pointer active:scale-95"
+                    className="px-3 py-1.5 bg-[#FDFBF7] hover:bg-[#F7F4EE] text-[#1F1B16] border border-[#1F1B16]/15 rounded-lg text-[11px] font-bold flex items-center gap-1.5 transition-colors cursor-pointer active:scale-95"
                   >
                     <Scissors className="w-3.5 h-3.5 text-[#D97706]" />
                     <span>Test Auto-Cut</span>
@@ -2074,7 +2074,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
                   <button
                     type="button"
                     onClick={handleTestCashDrawer}
-                    className="px-3 py-1.5 bg-white hover:bg-[#F1F5F9] text-[#172B4D] border border-[#CBD5E1] rounded-lg text-[11px] font-bold flex items-center gap-1.5 transition-colors cursor-pointer active:scale-95"
+                    className="px-3 py-1.5 bg-[#FDFBF7] hover:bg-[#F7F4EE] text-[#1F1B16] border border-[#1F1B16]/15 rounded-lg text-[11px] font-bold flex items-center gap-1.5 transition-colors cursor-pointer active:scale-95"
                   >
                     <DollarSign className="w-3.5 h-3.5 text-[#15803D]" />
                     <span>Kick Cash Drawer</span>
@@ -2082,30 +2082,30 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
                 </div>
 
                 {/* Hardware Feature Checkboxes */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2 border-t border-[#E2E8F0]">
-                  <label className="flex items-center gap-2.5 p-2 bg-white rounded-lg border border-[#E2E8F0] cursor-pointer">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2 border-t border-[#1F1B16]/10">
+                  <label className="flex items-center gap-2.5 p-2 bg-[#FDFBF7] rounded-lg border border-[#1F1B16]/10 cursor-pointer">
                     <input
                       type="checkbox"
                       checked={printForm.autoCutPaper ?? true}
                       onChange={(e) => setPrintForm({ ...printForm, autoCutPaper: e.target.checked })}
-                      className="rounded border-[#D8E1EC] text-[#2563EB] focus:ring-[#2563EB]"
+                      className="rounded border-[#1F1B16]/12 text-[#B45309] focus:ring-[#2563EB]"
                     />
                     <div>
-                      <div className="font-bold text-[11px] text-[#172B4D]">Auto-Cut Paper (GS V)</div>
-                      <div className="text-[10px] text-[#64748B]">Triggers hardware cutter after bill ends</div>
+                      <div className="font-bold text-[11px] text-[#1F1B16]">Auto-Cut Paper (GS V)</div>
+                      <div className="text-[10px] text-[#7B7266]">Triggers hardware cutter after bill ends</div>
                     </div>
                   </label>
 
-                  <label className="flex items-center gap-2.5 p-2 bg-white rounded-lg border border-[#E2E8F0] cursor-pointer">
+                  <label className="flex items-center gap-2.5 p-2 bg-[#FDFBF7] rounded-lg border border-[#1F1B16]/10 cursor-pointer">
                     <input
                       type="checkbox"
                       checked={printForm.openCashDrawer ?? false}
                       onChange={(e) => setPrintForm({ ...printForm, openCashDrawer: e.target.checked })}
-                      className="rounded border-[#D8E1EC] text-[#2563EB] focus:ring-[#2563EB]"
+                      className="rounded border-[#1F1B16]/12 text-[#B45309] focus:ring-[#2563EB]"
                     />
                     <div>
-                      <div className="font-bold text-[11px] text-[#172B4D]">Pop Open Cash Drawer (ESC p)</div>
-                      <div className="text-[10px] text-[#64748B]">Sends electrical pulse to drawer pin 2</div>
+                      <div className="font-bold text-[11px] text-[#1F1B16]">Pop Open Cash Drawer (ESC p)</div>
+                      <div className="text-[10px] text-[#7B7266]">Sends electrical pulse to drawer pin 2</div>
                     </div>
                   </label>
                 </div>
@@ -2120,11 +2120,11 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
                     </div>
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="font-extrabold text-xs text-[#0F172A]">
+                        <span className="font-semibold text-xs text-[#1F1B16]">
                           Wireless Bluetooth Thermal Printer (Mobile / Handheld)
                         </span>
                         {bluetoothConnected ? (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black bg-purple-100 text-purple-700">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-purple-100 text-purple-700">
                             <span className="w-1.5 h-1.5 rounded-full bg-purple-600 animate-pulse"></span>
                             Connected
                           </span>
@@ -2134,7 +2134,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
                           </span>
                         )}
                       </div>
-                      <p className="text-[11px] text-[#64748B] mt-0.5">
+                      <p className="text-[11px] text-[#7B7266] mt-0.5">
                         {bluetoothDeviceName ? `Active Device: ${bluetoothDeviceName}` : 'Pair with portable 58mm or 80mm Bluetooth receipt printer for wireless mobile counter billing.'}
                       </p>
                     </div>
@@ -2163,12 +2163,12 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-[11px] font-bold text-[#64748B] mr-1">Bluetooth Tests:</span>
+                  <span className="text-[11px] font-bold text-[#7B7266] mr-1">Bluetooth Tests:</span>
                   <button
                     type="button"
                     onClick={handleTestBluetoothPrint}
                     disabled={isTestingBluetooth || !bluetoothConnected}
-                    className="px-3 py-1.5 bg-white hover:bg-[#F1F5F9] disabled:opacity-40 text-[#172B4D] border border-[#CBD5E1] rounded-lg text-[11px] font-bold flex items-center gap-1.5 transition-colors cursor-pointer active:scale-95"
+                    className="px-3 py-1.5 bg-[#FDFBF7] hover:bg-[#F7F4EE] disabled:opacity-40 text-[#1F1B16] border border-[#1F1B16]/15 rounded-lg text-[11px] font-bold flex items-center gap-1.5 transition-colors cursor-pointer active:scale-95"
                   >
                     <Printer className="w-3.5 h-3.5 text-[#7C3AED]" />
                     <span>{isTestingBluetooth ? 'Sending...' : 'Test Bluetooth Print'}</span>
@@ -2192,9 +2192,9 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
                       <Monitor className="w-5 h-5 text-blue-300" />
                     </div>
                     <div>
-                      <div className="font-extrabold text-xs text-white flex items-center gap-2">
+                      <div className="font-semibold text-xs text-white flex items-center gap-2">
                         <span>Want 100% 0-Click Silent Printing without WebUSB prompts?</span>
-                        <span className="text-[9px] font-black uppercase bg-emerald-500 text-white px-1.5 py-0.5 rounded">
+                        <span className="text-[9px] font-semibold uppercase bg-emerald-500 text-white px-1.5 py-0.5 rounded">
                           Recommended
                         </span>
                       </div>
@@ -2205,7 +2205,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
                   </div>
                   <a
                     href={WINDOWS_EXE_URL}
-                    className="w-full sm:w-auto px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-black shrink-0 transition-colors flex items-center justify-center gap-2 shadow-xs cursor-pointer active:scale-95"
+                    className="w-full sm:w-auto px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-semibold shrink-0 transition-colors flex items-center justify-center gap-2 shadow-xs cursor-pointer active:scale-95"
                   >
                     <Download className="w-4 h-4 text-emerald-200" />
                     <span>Download Windows App (.exe)</span>
@@ -2215,66 +2215,66 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
             </div>
 
             <div>
-              <h3 className="text-sm font-extrabold text-[#172B4D] uppercase tracking-wider border-b border-[#D8E1EC] pb-2 mb-3">
+              <h3 className="text-sm font-semibold text-[#1F1B16] uppercase tracking-wider border-b border-[#1F1B16]/12 pb-2 mb-3">
                 Print Content & Template Elements
               </h3>
 
               <div className="space-y-3">
-                <label className="flex items-center gap-3 p-3 bg-[#F5F9FF] border border-[#D8E1EC] rounded-lg cursor-pointer">
+                <label className="flex items-center gap-3 p-3 bg-[#F7F4EE] border border-[#1F1B16]/12 rounded-lg cursor-pointer">
                   <input
                     type="checkbox"
                     checked={printForm.showGstBreakdown}
                     onChange={(e) => setPrintForm({ ...printForm, showGstBreakdown: e.target.checked })}
-                    className="rounded border-[#D8E1EC] text-[#2563EB] focus:ring-[#2563EB]"
+                    className="rounded border-[#1F1B16]/12 text-[#B45309] focus:ring-[#2563EB]"
                   />
                   <div>
-                    <div className="font-bold text-[#172B4D]">Show Tax Breakdown Table</div>
-                    <div className="text-[11px] text-[#64748B]">Includes CGST + SGST or IGST tax slab columns on printed invoice</div>
+                    <div className="font-bold text-[#1F1B16]">Show Tax Breakdown Table</div>
+                    <div className="text-[11px] text-[#7B7266]">Includes CGST + SGST or IGST tax slab columns on printed invoice</div>
                   </div>
                 </label>
 
-                <label className="flex items-center gap-3 p-3 bg-[#F5F9FF] border border-[#D8E1EC] rounded-lg cursor-pointer">
+                <label className="flex items-center gap-3 p-3 bg-[#F7F4EE] border border-[#1F1B16]/12 rounded-lg cursor-pointer">
                   <input
                     type="checkbox"
                     checked={printForm.showBankDetails}
                     onChange={(e) => setPrintForm({ ...printForm, showBankDetails: e.target.checked })}
-                    className="rounded border-[#D8E1EC] text-[#2563EB] focus:ring-[#2563EB]"
+                    className="rounded border-[#1F1B16]/12 text-[#B45309] focus:ring-[#2563EB]"
                   />
                   <div>
-                    <div className="font-bold text-[#172B4D]">Include Bank & UPI QR Payment Info</div>
-                    <div className="text-[11px] text-[#64748B]">Prints bank account, IFSC, UPI ID and scan-and-pay details</div>
+                    <div className="font-bold text-[#1F1B16]">Include Bank & UPI QR Payment Info</div>
+                    <div className="text-[11px] text-[#7B7266]">Prints bank account, IFSC, UPI ID and scan-and-pay details</div>
                   </div>
                 </label>
 
-                <label className="flex items-center gap-3 p-3 bg-[#F5F9FF] border border-[#D8E1EC] rounded-lg cursor-pointer">
+                <label className="flex items-center gap-3 p-3 bg-[#F7F4EE] border border-[#1F1B16]/12 rounded-lg cursor-pointer">
                   <input
                     type="checkbox"
                     checked={printForm.showTerms}
                     onChange={(e) => setPrintForm({ ...printForm, showTerms: e.target.checked })}
-                    className="rounded border-[#D8E1EC] text-[#2563EB] focus:ring-[#2563EB]"
+                    className="rounded border-[#1F1B16]/12 text-[#B45309] focus:ring-[#2563EB]"
                   />
                   <div>
-                    <div className="font-bold text-[#172B4D]">Print Terms & Conditions Footer</div>
-                    <div className="text-[11px] text-[#64748B]">Include return policy & jurisdiction terms</div>
+                    <div className="font-bold text-[#1F1B16]">Print Terms & Conditions Footer</div>
+                    <div className="text-[11px] text-[#7B7266]">Include return policy & jurisdiction terms</div>
                   </div>
                 </label>
               </div>
             </div>
 
             {/* Restaurant Bill, KOT & Token Print Customization */}
-            <div className="p-4 bg-[#FAF8F5] border border-[#D8E1EC] rounded-xl space-y-4">
-              <div className="border-b border-[#D8E1EC] pb-2">
-                <h3 className="text-sm font-extrabold text-[#172B4D] uppercase tracking-wider">
+            <div className="p-4 bg-[#FAF8F5] border border-[#1F1B16]/12 rounded-xl space-y-4">
+              <div className="border-b border-[#1F1B16]/12 pb-2">
+                <h3 className="text-sm font-semibold text-[#1F1B16] uppercase tracking-wider">
                   Bill, KOT &amp; Token Format Settings
                 </h3>
-                <p className="text-[11px] text-[#64748B] mt-0.5">
+                <p className="text-[11px] text-[#7B7266] mt-0.5">
                   Manage everything that prints on Customer Bills, Kitchen KOTs, and Daily Token slips.
                 </p>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-[#172B4D] mb-1">
+                  <label className="block text-xs font-bold text-[#1F1B16] mb-1">
                     Print KOT on Bill Print (F9)
                   </label>
                   <select
@@ -2285,7 +2285,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
                         autoPrintKotOnBill: e.target.value as 'off' | 'unsent_only' | 'full_order'
                       })
                     }
-                    className="w-full h-9 px-3 bg-white border border-[#D8E1EC] rounded-lg text-xs font-bold text-[#172B4D]"
+                    className="w-full h-9 px-3 bg-[#FDFBF7] border border-[#1F1B16]/12 rounded-lg text-xs font-bold text-[#1F1B16]"
                   >
                     <option value="unsent_only">Unsent KOT Items Only (Bill → Cut → KOT → Cut)</option>
                     <option value="full_order">Full Order KOT (Bill → Cut → KOT → Cut)</option>
@@ -2294,7 +2294,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-[#172B4D] mb-1">
+                  <label className="block text-xs font-bold text-[#1F1B16] mb-1">
                     KOT Header Title
                   </label>
                   <input
@@ -2302,15 +2302,15 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
                     value={printForm.kotTitle ?? 'KITCHEN ORDER TICKET'}
                     onChange={(e) => setPrintForm({ ...printForm, kotTitle: e.target.value })}
                     placeholder="KITCHEN ORDER TICKET"
-                    className="w-full h-9 px-3 bg-white border border-[#D8E1EC] rounded-lg text-xs font-bold text-[#172B4D]"
+                    className="w-full h-9 px-3 bg-[#FDFBF7] border border-[#1F1B16]/12 rounded-lg text-xs font-bold text-[#1F1B16]"
                   />
                 </div>
               </div>
 
               {/* Token Format Customization */}
-              <div className="p-3 bg-white border border-[#D8E1EC] rounded-xl space-y-2.5">
+              <div className="p-3 bg-[#FDFBF7] border border-[#1F1B16]/12 rounded-xl space-y-2.5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-xs font-extrabold text-[#172B4D] uppercase tracking-wide">
+                  <span className="text-xs font-semibold text-[#1F1B16] uppercase tracking-wide">
                     Token Format &amp; Preview
                   </span>
                   <span className="px-2.5 py-1 rounded-md bg-[#1F1B16] text-white font-mono text-xs font-bold tracking-wider">
@@ -2321,31 +2321,31 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                   <div>
-                    <label className="block text-[11px] font-bold text-[#475569] mb-1">Token Label</label>
+                    <label className="block text-[11px] font-bold text-[#5E554A] mb-1">Token Label</label>
                     <input
                       type="text"
                       value={printForm.tokenLabel ?? 'TOKEN'}
                       onChange={(e) => setPrintForm({ ...printForm, tokenLabel: e.target.value })}
                       placeholder="TOKEN"
-                      className="w-full h-8 px-2.5 bg-[#F8FAFC] border border-[#CBD5E1] rounded-lg text-xs font-bold text-[#172B4D]"
+                      className="w-full h-8 px-2.5 bg-[#F7F4EE] border border-[#1F1B16]/15 rounded-lg text-xs font-bold text-[#1F1B16]"
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] font-bold text-[#475569] mb-1">Prefix</label>
+                    <label className="block text-[11px] font-bold text-[#5E554A] mb-1">Prefix</label>
                     <input
                       type="text"
                       value={printForm.tokenPrefix ?? '#'}
                       onChange={(e) => setPrintForm({ ...printForm, tokenPrefix: e.target.value })}
                       placeholder="#"
-                      className="w-full h-8 px-2.5 bg-[#F8FAFC] border border-[#CBD5E1] rounded-lg text-xs font-mono font-bold text-[#172B4D]"
+                      className="w-full h-8 px-2.5 bg-[#F7F4EE] border border-[#1F1B16]/15 rounded-lg text-xs font-mono font-bold text-[#1F1B16]"
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] font-bold text-[#475569] mb-1">Number Digits</label>
+                    <label className="block text-[11px] font-bold text-[#5E554A] mb-1">Number Digits</label>
                     <select
                       value={printForm.tokenZeroPad ?? 1}
                       onChange={(e) => setPrintForm({ ...printForm, tokenZeroPad: Number(e.target.value) || 1 })}
-                      className="w-full h-8 px-2.5 bg-[#F8FAFC] border border-[#CBD5E1] rounded-lg text-xs font-bold text-[#172B4D]"
+                      className="w-full h-8 px-2.5 bg-[#F7F4EE] border border-[#1F1B16]/15 rounded-lg text-xs font-bold text-[#1F1B16]"
                     >
                       <option value={1}>1 digit (1, 2, 3)</option>
                       <option value={2}>2 digits (01, 02, 03)</option>
@@ -2370,13 +2370,13 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
                 ].map((opt) => (
                   <label
                     key={opt.key}
-                    className="flex items-center gap-2.5 p-2.5 bg-white border border-[#D8E1EC] rounded-lg cursor-pointer text-xs font-bold text-[#172B4D]"
+                    className="flex items-center gap-2.5 p-2.5 bg-[#FDFBF7] border border-[#1F1B16]/12 rounded-lg cursor-pointer text-xs font-bold text-[#1F1B16]"
                   >
                     <input
                       type="checkbox"
                       checked={printForm[opt.key] !== false}
                       onChange={(e) => setPrintForm({ ...printForm, [opt.key]: e.target.checked })}
-                      className="rounded border-[#D8E1EC] text-[#2563EB] focus:ring-[#2563EB]"
+                      className="rounded border-[#1F1B16]/12 text-[#B45309] focus:ring-[#2563EB]"
                     />
                     <span>{opt.label}</span>
                   </label>
@@ -2390,23 +2390,23 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
                 const previewWidthClass = is58 ? 'max-w-[230px]' : 'max-w-[290px]';
 
                 return (
-                  <div className="pt-3 border-t border-[#D8E1EC] space-y-2.5">
+                  <div className="pt-3 border-t border-[#1F1B16]/12 space-y-2.5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="text-xs font-extrabold text-[#172B4D] uppercase tracking-wide">
+                      <span className="text-xs font-semibold text-[#1F1B16] uppercase tracking-wide">
                         Live Print Preview ({printForm.paperSize || '80mm'})
                       </span>
-                      <span className="text-[11px] text-[#64748B]">
+                      <span className="text-[11px] text-[#7B7266]">
                         Updates live as you edit settings above
                       </span>
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       {/* 1. Customer Bill Preview */}
-                      <div className="bg-slate-100/80 border border-[#D8E1EC] rounded-xl p-3 flex flex-col items-center">
-                        <div className="text-[10px] font-extrabold uppercase tracking-wider text-[#475569] mb-2">
+                      <div className="bg-slate-100/80 border border-[#1F1B16]/12 rounded-xl p-3 flex flex-col items-center">
+                        <div className="text-[10px] font-semibold uppercase tracking-wider text-[#5E554A] mb-2">
                           Customer Bill Preview
                         </div>
-                        <div className={`w-full ${previewWidthClass} bg-white border border-slate-300 shadow-sm p-3 font-mono text-[10px] text-black leading-snug space-y-1.5`}>
+                        <div className={`w-full ${previewWidthClass} bg-[#FDFBF7] border border-slate-300 shadow-sm p-3 font-mono text-[10px] text-black leading-snug space-y-1.5`}>
                           <div className="text-center font-bold text-[12px] uppercase">
                             {shopProfile.shopName || 'WebRajya Kitchen'}
                           </div>
@@ -2418,7 +2418,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
                           )}
 
                           {printForm.billShowToken !== false && (
-                            <div className="text-center font-black text-[13px] border-2 border-black py-0.5 tracking-wider">
+                            <div className="text-center font-semibold text-[13px] border-2 border-black py-0.5 tracking-wider">
                               {tokenText}
                             </div>
                           )}
@@ -2468,7 +2468,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
                                 <span>17.50</span>
                               </div>
                             )}
-                            <div className="flex justify-between font-black text-[11px] border-t border-black pt-1">
+                            <div className="flex justify-between font-semibold text-[11px] border-t border-black pt-1">
                               <span>NET PAYABLE</span>
                               <span>₹{printForm.showGstBreakdown ? '368.00' : '350.00'}</span>
                             </div>
@@ -2493,21 +2493,21 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
                       </div>
 
                       {/* 2. Kitchen KOT Preview */}
-                      <div className="bg-slate-100/80 border border-[#D8E1EC] rounded-xl p-3 flex flex-col items-center">
-                        <div className="text-[10px] font-extrabold uppercase tracking-wider text-[#475569] mb-2">
+                      <div className="bg-slate-100/80 border border-[#1F1B16]/12 rounded-xl p-3 flex flex-col items-center">
+                        <div className="text-[10px] font-semibold uppercase tracking-wider text-[#5E554A] mb-2">
                           Kitchen KOT Preview
                         </div>
                         {printForm.autoPrintKotOnBill === 'off' ? (
-                          <div className="w-full max-w-[260px] bg-white border border-dashed border-slate-300 rounded-lg p-6 text-center text-xs text-slate-500 my-auto">
+                          <div className="w-full max-w-[260px] bg-[#FDFBF7] border border-dashed border-slate-300 rounded-lg p-6 text-center text-xs text-slate-500 my-auto">
                             KOT on Bill Print is set to <strong>OFF</strong>. Standalone KOTs still use these settings.
                           </div>
                         ) : (
-                          <div className={`w-full ${previewWidthClass} bg-white border border-slate-300 shadow-sm p-3 font-mono text-[10px] text-black leading-snug space-y-1.5`}>
+                          <div className={`w-full ${previewWidthClass} bg-[#FDFBF7] border border-slate-300 shadow-sm p-3 font-mono text-[10px] text-black leading-snug space-y-1.5`}>
                             <div className="text-center font-bold text-[12px]">
                               {(printForm.kotTitle ?? 'KITCHEN ORDER TICKET').trim() || 'KITCHEN ORDER TICKET'}
                             </div>
                             {printForm.kotShowToken !== false && (
-                              <div className="text-center font-black text-[14px] border-2 border-black py-0.5 tracking-wider">
+                              <div className="text-center font-semibold text-[14px] border-2 border-black py-0.5 tracking-wider">
                                 {tokenText}
                               </div>
                             )}
@@ -2569,7 +2569,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
 
               <button
                 type="submit"
-                className="px-5 py-2.5 bg-[#2563EB] hover:bg-[#1D4ED8] text-white rounded-lg text-xs font-bold flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer"
+                className="px-5 py-2.5 bg-[#B45309] hover:bg-[#92400E] text-white rounded-lg text-xs font-bold flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer"
               >
                 <Save className="w-4 h-4" /> Save Print Settings
               </button>
@@ -2578,45 +2578,45 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
 
         {activeTab === 'backup' && (
           <div className="max-w-2xl space-y-6">
-            <h3 className="text-sm font-extrabold text-[#172B4D] uppercase tracking-wider border-b border-[#D8E1EC] pb-2">
+            <h3 className="text-sm font-semibold text-[#1F1B16] uppercase tracking-wider border-b border-[#1F1B16]/12 pb-2">
               Database Backup & JSON Data Management
             </h3>
 
             {/* Last Backup Status Indicator */}
-            <div className="flex items-center justify-between p-3.5 bg-white border border-[#D8E1EC] rounded-xl shadow-xs">
+            <div className="flex items-center justify-between p-3.5 bg-[#FDFBF7] border border-[#1F1B16]/12 rounded-xl shadow-xs">
               <div className="flex items-center gap-3">
                 <ShieldCheck className={`w-5 h-5 shrink-0 ${lastBackupTime ? 'text-[#15803D]' : 'text-amber-500'}`} />
                 <div>
-                  <div className="text-xs font-bold text-[#172B4D]">
+                  <div className="text-xs font-bold text-[#1F1B16]">
                     {lastBackupTime 
                       ? `Last Backup: ${new Date(lastBackupTime).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}`
                       : 'No backup downloaded yet'}
                   </div>
-                  <div className="text-[11px] text-[#64748B]">
+                  <div className="text-[11px] text-[#7B7266]">
                     {lastBackupTime ? 'Your local IndexedDB data was safely saved to disk.' : 'Recommended: Take a manual JSON backup every 7 days.'}
                   </div>
                 </div>
               </div>
-              <span className={`px-2.5 py-1 rounded-md text-[10px] font-black shrink-0 ${lastBackupTime ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}`}>
+              <span className={`px-2.5 py-1 rounded-md text-[10px] font-semibold shrink-0 ${lastBackupTime ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}`}>
                 {lastBackupTime ? 'Active Protection' : 'Backup Needed'}
               </span>
             </div>
 
-            <div className="p-4 bg-[#F5F9FF] border border-[#D8E1EC] rounded-xl space-y-3">
-              <div className="font-bold text-[#172B4D]">Export Complete JSON Database Backup</div>
-              <p className="text-[11px] text-[#64748B]">Download all local products, invoices, stock movements, and settings into a single JSON file for safe offline keeping.</p>
+            <div className="p-4 bg-[#F7F4EE] border border-[#1F1B16]/12 rounded-xl space-y-3">
+              <div className="font-bold text-[#1F1B16]">Export Complete JSON Database Backup</div>
+              <p className="text-[11px] text-[#7B7266]">Download all local products, invoices, stock movements, and settings into a single JSON file for safe offline keeping.</p>
               <button
                 onClick={handleDownloadBackup}
-                className="px-4 py-2 bg-[#2563EB] hover:bg-[#1D4ED8] text-white rounded-lg text-xs font-bold flex items-center gap-1.5 shadow-xs cursor-pointer"
+                className="px-4 py-2 bg-[#B45309] hover:bg-[#92400E] text-white rounded-lg text-xs font-bold flex items-center gap-1.5 shadow-xs cursor-pointer"
               >
                 <Download className="w-4 h-4" /> Download Backup (.json)
               </button>
             </div>
 
-            <div className="p-4 bg-[#F5F9FF] border border-[#D8E1EC] rounded-xl space-y-3">
-              <div className="font-bold text-[#172B4D]">Restore Database from Backup JSON</div>
-              <p className="text-[11px] text-[#64748B]">Upload a previously exported WebRajya JSON backup file to restore product catalog and sales history.</p>
-              <label className="inline-flex items-center gap-2 px-4 py-2 bg-white hover:bg-[#F5F9FF] text-[#172B4D] border border-[#D8E1EC] rounded-lg text-xs font-bold cursor-pointer shadow-xs">
+            <div className="p-4 bg-[#F7F4EE] border border-[#1F1B16]/12 rounded-xl space-y-3">
+              <div className="font-bold text-[#1F1B16]">Restore Database from Backup JSON</div>
+              <p className="text-[11px] text-[#7B7266]">Upload a previously exported WebRajya JSON backup file to restore product catalog and sales history.</p>
+              <label className="inline-flex items-center gap-2 px-4 py-2 bg-[#FDFBF7] hover:bg-[#F7F4EE] text-[#1F1B16] border border-[#1F1B16]/12 rounded-lg text-xs font-bold cursor-pointer shadow-xs">
                 <Upload className="w-4 h-4 text-[#15803D]" /> Select Backup JSON File
                 <input type="file" accept=".json" onChange={handleFileUpload} className="hidden" />
               </label>
@@ -2641,19 +2641,19 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
 
         {activeTab === 'sound' && (
           <div className="max-w-2xl space-y-6">
-            <h3 className="text-sm font-extrabold text-[#172B4D] uppercase tracking-wider border-b border-[#D8E1EC] pb-2">
+            <h3 className="text-sm font-semibold text-[#1F1B16] uppercase tracking-wider border-b border-[#1F1B16]/12 pb-2">
               Sensory Audio Cues & Sound Effects
             </h3>
 
-            <div className="p-4 bg-[#F5F9FF] border border-[#D8E1EC] rounded-xl space-y-4">
+            <div className="p-4 bg-[#F7F4EE] border border-[#1F1B16]/12 rounded-xl space-y-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-blue-100 text-[#2563EB] flex items-center justify-center shrink-0">
+                  <div className="w-10 h-10 rounded-xl bg-blue-100 text-[#B45309] flex items-center justify-center shrink-0">
                     {soundOn ? <Volume2 className="w-5 h-5" /> : <VolumeX className="w-5 h-5" />}
                   </div>
                   <div>
-                    <div className="font-bold text-[#172B4D]">Audio Feedback & Sound Effects</div>
-                    <div className="text-[11px] text-[#64748B]">Synthesized Web Audio API feedback for barcode scans, item additions, and cash chimes.</div>
+                    <div className="font-bold text-[#1F1B16]">Audio Feedback & Sound Effects</div>
+                    <div className="text-[11px] text-[#7B7266]">Synthesized Web Audio API feedback for barcode scans, item additions, and cash chimes.</div>
                   </div>
                 </div>
 
@@ -2667,7 +2667,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
                     if (nextState) playBeep();
                     onToast('info', 'Sound Settings', nextState ? 'Audio feedback enabled' : 'Audio muted');
                   }}
-                  className={`px-4 py-2 rounded-lg text-xs font-black transition-colors cursor-pointer shrink-0 ${
+                  className={`px-4 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer shrink-0 ${
                     soundOn ? 'bg-[#15803D] text-white shadow-xs' : 'bg-gray-200 text-gray-700'
                   }`}
                 >
@@ -2675,27 +2675,27 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
                 </button>
               </div>
 
-              <div className="pt-3 border-t border-[#D8E1EC]">
-                <div className="text-xs font-bold text-[#172B4D] mb-2">Test Audio Cues</div>
+              <div className="pt-3 border-t border-[#1F1B16]/12">
+                <div className="text-xs font-bold text-[#1F1B16] mb-2">Test Audio Cues</div>
                 <div className="flex flex-wrap gap-2">
                   <button
                     type="button"
                     onClick={() => playBeep()}
-                    className="px-3 py-1.5 bg-white hover:bg-[#EFF6FF] text-[#2563EB] border border-[#BFDBFE] rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-2xs"
+                    className="px-3 py-1.5 bg-[#FDFBF7] hover:bg-[#F7F4EE] text-[#B45309] border border-[#BFDBFE] rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-2xs"
                   >
                     <Volume2 className="w-3.5 h-3.5" /> Barcode Beep (880Hz)
                   </button>
                   <button
                     type="button"
                     onClick={() => playCashChime()}
-                    className="px-3 py-1.5 bg-white hover:bg-[#F0FDF4] text-[#15803D] border border-[#86EFAC] rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-2xs"
+                    className="px-3 py-1.5 bg-[#FDFBF7] hover:bg-[#F0FDF4] text-[#15803D] border border-[#86EFAC] rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-2xs"
                   >
                     <Volume2 className="w-3.5 h-3.5" /> Sale Complete Chime
                   </button>
                   <button
                     type="button"
                     onClick={() => playError()}
-                    className="px-3 py-1.5 bg-white hover:bg-[#FEF2F2] text-[#DC2626] border border-[#FCA5A5] rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-2xs"
+                    className="px-3 py-1.5 bg-[#FDFBF7] hover:bg-[#FEF2F2] text-[#DC2626] border border-[#FCA5A5] rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-2xs"
                   >
                     <Volume2 className="w-3.5 h-3.5" /> Alert / Error Tone
                   </button>
@@ -2707,16 +2707,16 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
 
         {activeTab === 'shortcuts' && (
           <div className="max-w-4xl space-y-6">
-            <div className="flex items-center justify-between border-b border-[#D8E1EC] pb-2">
+            <div className="flex items-center justify-between border-b border-[#1F1B16]/12 pb-2">
               <div>
-                <h3 className="text-sm font-extrabold text-[#172B4D] uppercase tracking-wider flex items-center gap-2">
+                <h3 className="text-sm font-semibold text-[#1F1B16] uppercase tracking-wider flex items-center gap-2">
                   <Keyboard className="w-4 h-4 text-blue-600" /> POS Hotkeys & Cashier Quick Reference
                 </h3>
-                <p className="text-[11px] text-[#64748B] mt-0.5">
+                <p className="text-[11px] text-[#7B7266] mt-0.5">
                   Full reference guide for high-speed cashier billing, keyboard hotkeys, and barcode navigation.
                 </p>
               </div>
-              <span className="text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full border bg-blue-50 text-blue-700 border-blue-200">
+              <span className="text-[10px] font-semibold uppercase px-2.5 py-0.5 rounded-full border bg-blue-50 text-blue-700 border-blue-200">
                 F2 – F11 Active
               </span>
             </div>
@@ -2748,7 +2748,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
 
             {/* Hotkeys Grid */}
             <div className="space-y-3">
-              <h4 className="text-xs font-extrabold text-[#172B4D] uppercase tracking-wider">
+              <h4 className="text-xs font-semibold text-[#1F1B16] uppercase tracking-wider">
                 Keyboard Hotkeys (F2 to F11)
               </h4>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
@@ -2810,14 +2810,14 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
                 ].map((item) => (
                   <div
                     key={item.key}
-                    className="p-3 bg-[#F8FAFC] border border-[#E2E8F0] hover:border-[#CBD5E1] rounded-xl flex items-start gap-3 transition-colors"
+                    className="p-3 bg-[#F7F4EE] border border-[#1F1B16]/10 hover:border-[#1F1B16]/15 rounded-xl flex items-start gap-3 transition-colors"
                   >
-                    <div className={`px-2.5 py-1 rounded-lg text-xs font-black font-mono shadow-xs shrink-0 ${item.color}`}>
+                    <div className={`px-2.5 py-1 rounded-lg text-xs font-semibold font-mono shadow-xs shrink-0 ${item.color}`}>
                       {item.key}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <div className="font-bold text-xs text-[#0F172A]">{item.label}</div>
-                      <div className="text-[11px] text-[#64748B] mt-0.5 leading-relaxed">{item.desc}</div>
+                      <div className="font-bold text-xs text-[#1F1B16]">{item.label}</div>
+                      <div className="text-[11px] text-[#7B7266] mt-0.5 leading-relaxed">{item.desc}</div>
                     </div>
                   </div>
                 ))}
@@ -2825,35 +2825,35 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
             </div>
 
             {/* Workflow Tips Card */}
-            <div className="p-4 bg-white border border-[#D8E1EC] rounded-2xl space-y-3">
-              <h4 className="text-xs font-extrabold text-[#172B4D] uppercase tracking-wider flex items-center gap-1.5">
+            <div className="p-4 bg-[#FDFBF7] border border-[#1F1B16]/12 rounded-2xl space-y-3">
+              <h4 className="text-xs font-semibold text-[#1F1B16] uppercase tracking-wider flex items-center gap-1.5">
                 <Zap className="w-4 h-4 text-amber-500" />
                 Barcode Gun & Fast Cashier Pro-Tips
               </h4>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs text-[#334155]">
                 <div className="p-3 bg-amber-50/50 border border-amber-200/70 rounded-xl space-y-1">
-                  <div className="font-bold text-[#0F172A] flex items-center gap-1.5">
+                  <div className="font-bold text-[#1F1B16] flex items-center gap-1.5">
                     <span>🔫 Barcode Scanner</span>
                   </div>
-                  <p className="text-[11px] text-[#64748B] leading-relaxed">
+                  <p className="text-[11px] text-[#7B7266] leading-relaxed">
                     Point & scan any product barcode. The item is automatically added to cart. Scanning again increments quantity by 1.
                   </p>
                 </div>
 
                 <div className="p-3 bg-blue-50/50 border border-blue-200/70 rounded-xl space-y-1">
-                  <div className="font-bold text-[#0F172A] flex items-center gap-1.5">
+                  <div className="font-bold text-[#1F1B16] flex items-center gap-1.5">
                     <span>↵ Enter Key Navigation</span>
                   </div>
-                  <p className="text-[11px] text-[#64748B] leading-relaxed">
+                  <p className="text-[11px] text-[#7B7266] leading-relaxed">
                     Press Enter after barcode or product selection to jump straight into Qty, Rate, and Discount fields without reaching for the mouse.
                   </p>
                 </div>
 
                 <div className="p-3 bg-emerald-50/50 border border-emerald-200/70 rounded-xl space-y-1">
-                  <div className="font-bold text-[#0F172A] flex items-center gap-1.5">
+                  <div className="font-bold text-[#1F1B16] flex items-center gap-1.5">
                     <span>⚡ Instant Settlement</span>
                   </div>
-                  <p className="text-[11px] text-[#64748B] leading-relaxed">
+                  <p className="text-[11px] text-[#7B7266] leading-relaxed">
                     Press <span className="font-bold text-emerald-700">F8</span> then press Enter to immediately confirm cash payment, or press <span className="font-bold text-amber-700">F9</span> to instantly print.
                   </p>
                 </div>
@@ -2875,7 +2875,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
             window.scrollTo({ top: 0, behavior: 'smooth' });
             setActiveTab(null);
           }}
-          className="flex items-center gap-2 px-4 py-2.5 bg-white hover:bg-[#F8FAFC] border border-[#D8E1EC] text-[#475569] hover:text-[#172B4D] rounded-xl text-xs font-bold transition-all cursor-pointer shadow-2xs active:scale-95"
+          className="flex items-center gap-2 px-4 py-2.5 bg-[#FDFBF7] hover:bg-[#F7F4EE] border border-[#1F1B16]/12 text-[#5E554A] hover:text-[#1F1B16] rounded-xl text-xs font-bold transition-colors cursor-pointer shadow-2xs active:scale-95"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Back to Settings Menu</span>
@@ -2947,11 +2947,11 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
             setIsSetPinModalOpen(false);
             onToast('success', 'PIN Saved & Enabled', 'Products, Stock, and Settings are now PIN protected.');
           }}
-          className="space-y-3.5 font-sans text-[#172B4D]"
+          className="space-y-3.5 font-sans text-[#1F1B16]"
         >
           {billingForm.adminPinHash && (
             <div>
-              <label className="block text-xs font-bold uppercase text-[#475569] mb-1">
+              <label className="block text-xs font-bold uppercase text-[#5E554A] mb-1">
                 Current PIN
               </label>
               <input
@@ -2962,12 +2962,12 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
                 value={currentPinInput}
                 onChange={(e) => setCurrentPinInput(e.target.value.replace(/\D/g, ''))}
                 placeholder="••••"
-                className="w-full h-10 px-3 bg-white border border-[#CBD5E1] rounded-lg text-center font-mono font-black tracking-[0.35em] focus:border-[#2563EB] focus:outline-none"
+                className="w-full h-10 px-3 bg-[#FDFBF7] border border-[#1F1B16]/15 rounded-lg text-center font-mono font-semibold tracking-[0.35em] focus:border-[#B45309] focus:outline-none"
               />
             </div>
           )}
           <div>
-            <label className="block text-xs font-bold uppercase text-[#475569] mb-1">
+            <label className="block text-xs font-bold uppercase text-[#5E554A] mb-1">
               New PIN (4–6 Digits)
             </label>
             <input
@@ -2978,11 +2978,11 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
               value={newPinInput}
               onChange={(e) => setNewPinInput(e.target.value.replace(/\D/g, ''))}
               placeholder="••••"
-              className="w-full h-10 px-3 bg-white border border-[#CBD5E1] rounded-lg text-center font-mono font-black tracking-[0.35em] focus:border-[#2563EB] focus:outline-none"
+              className="w-full h-10 px-3 bg-[#FDFBF7] border border-[#1F1B16]/15 rounded-lg text-center font-mono font-semibold tracking-[0.35em] focus:border-[#B45309] focus:outline-none"
             />
           </div>
           <div>
-            <label className="block text-xs font-bold uppercase text-[#475569] mb-1">
+            <label className="block text-xs font-bold uppercase text-[#5E554A] mb-1">
               Confirm New PIN
             </label>
             <input
@@ -2992,23 +2992,23 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
               value={confirmPinInput}
               onChange={(e) => setConfirmPinInput(e.target.value.replace(/\D/g, ''))}
               placeholder="••••"
-              className="w-full h-10 px-3 bg-white border border-[#CBD5E1] rounded-lg text-center font-mono font-black tracking-[0.35em] focus:border-[#2563EB] focus:outline-none"
+              className="w-full h-10 px-3 bg-[#FDFBF7] border border-[#1F1B16]/15 rounded-lg text-center font-mono font-semibold tracking-[0.35em] focus:border-[#B45309] focus:outline-none"
             />
           </div>
           {pinFormError && (
             <p className="text-xs font-bold text-[#DC2626]">{pinFormError}</p>
           )}
-          <div className="flex justify-end gap-2 pt-2 border-t border-[#E2E8F0]">
+          <div className="flex justify-end gap-2 pt-2 border-t border-[#1F1B16]/10">
             <button
               type="button"
               onClick={() => setIsSetPinModalOpen(false)}
-              className="px-4 py-2 rounded-lg text-xs font-bold text-[#475569] bg-slate-100 hover:bg-slate-200 cursor-pointer"
+              className="px-4 py-2 rounded-lg text-xs font-bold text-[#5E554A] bg-slate-100 hover:bg-slate-200 cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="px-4 py-2 rounded-lg text-xs font-extrabold text-white bg-[#2563EB] hover:bg-[#1D4ED8] cursor-pointer"
+              className="px-4 py-2 rounded-lg text-xs font-semibold text-white bg-[#B45309] hover:bg-[#92400E] cursor-pointer"
             >
               Save & Enable PIN
             </button>
@@ -3087,10 +3087,10 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
             setIsAdminPwdModalOpen(false);
             onToast('success', 'Admin Password Updated', 'New Admin login password saved and synced.');
           }}
-          className="space-y-3.5 font-sans text-[#172B4D]"
+          className="space-y-3.5 font-sans text-[#1F1B16]"
         >
           <div>
-            <label className="block text-xs font-bold uppercase text-[#475569] mb-1">
+            <label className="block text-xs font-bold uppercase text-[#5E554A] mb-1">
               Current Admin Password
             </label>
             <input
@@ -3099,11 +3099,11 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
               value={currentAdminPwd}
               onChange={(e) => setCurrentAdminPwd(e.target.value)}
               placeholder="Enter current password"
-              className="w-full h-10 px-3 bg-white border border-[#CBD5E1] rounded-lg font-mono text-sm focus:border-[#7C3AED] focus:outline-none"
+              className="w-full h-10 px-3 bg-[#FDFBF7] border border-[#1F1B16]/15 rounded-lg font-mono text-sm focus:border-[#7C3AED] focus:outline-none"
             />
           </div>
           <div>
-            <label className="block text-xs font-bold uppercase text-[#475569] mb-1">
+            <label className="block text-xs font-bold uppercase text-[#5E554A] mb-1">
               New Admin Password
             </label>
             <input
@@ -3111,11 +3111,11 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
               value={newAdminPwd}
               onChange={(e) => setNewAdminPwd(e.target.value)}
               placeholder="Minimum 4 characters"
-              className="w-full h-10 px-3 bg-white border border-[#CBD5E1] rounded-lg font-mono text-sm focus:border-[#7C3AED] focus:outline-none"
+              className="w-full h-10 px-3 bg-[#FDFBF7] border border-[#1F1B16]/15 rounded-lg font-mono text-sm focus:border-[#7C3AED] focus:outline-none"
             />
           </div>
           <div>
-            <label className="block text-xs font-bold uppercase text-[#475569] mb-1">
+            <label className="block text-xs font-bold uppercase text-[#5E554A] mb-1">
               Confirm New Password
             </label>
             <input
@@ -3123,23 +3123,23 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
               value={confirmAdminPwd}
               onChange={(e) => setConfirmAdminPwd(e.target.value)}
               placeholder="Re-enter new password"
-              className="w-full h-10 px-3 bg-white border border-[#CBD5E1] rounded-lg font-mono text-sm focus:border-[#7C3AED] focus:outline-none"
+              className="w-full h-10 px-3 bg-[#FDFBF7] border border-[#1F1B16]/15 rounded-lg font-mono text-sm focus:border-[#7C3AED] focus:outline-none"
             />
           </div>
           {adminPwdError && (
             <p className="text-xs font-bold text-[#DC2626]">{adminPwdError}</p>
           )}
-          <div className="flex justify-end gap-2 pt-2 border-t border-[#E2E8F0]">
+          <div className="flex justify-end gap-2 pt-2 border-t border-[#1F1B16]/10">
             <button
               type="button"
               onClick={() => setIsAdminPwdModalOpen(false)}
-              className="px-4 py-2 rounded-lg text-xs font-bold text-[#475569] bg-slate-100 hover:bg-slate-200 cursor-pointer"
+              className="px-4 py-2 rounded-lg text-xs font-bold text-[#5E554A] bg-slate-100 hover:bg-slate-200 cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="px-4 py-2 rounded-lg text-xs font-extrabold text-white bg-[#7C3AED] hover:bg-[#6D28D9] cursor-pointer"
+              className="px-4 py-2 rounded-lg text-xs font-semibold text-white bg-[#7C3AED] hover:bg-[#6D28D9] cursor-pointer"
             >
               Save New Password
             </button>

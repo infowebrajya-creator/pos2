@@ -11,6 +11,9 @@ import { formatCurrency } from '../../utils/formatters';
 import { useExpenseStore, SHOP_EXPENSE_CATEGORIES } from '../../store/useExpenseStore';
 import { useAuthStore } from '../../store/useAuthStore';
 import { useCashSessionStore } from '../../store/useCashSessionStore';
+import { useSalesStore } from '../../store/useSalesStore';
+import { useSettingsStore } from '../../store/useSettingsStore';
+import { buildDaySummaryFromInvoices, triggerDaySummaryPrint } from '../../lib/print';
 
 interface DailyCashRegisterModalProps {
   isOpen: boolean;
@@ -479,7 +482,7 @@ export const DailyCashRegisterModal: React.FC<DailyCashRegisterModalProps> = ({
                 </div>
               </div>
 
-              <div className="pt-4">
+              <div className="pt-4 space-y-2">
                 <button
                   type="button"
                   onClick={handlePrintSlip}
@@ -487,6 +490,21 @@ export const DailyCashRegisterModal: React.FC<DailyCashRegisterModalProps> = ({
                 >
                   <Printer className="w-4 h-4" strokeWidth={1.5} />
                   <span>Print closure slip</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const invs = useSalesStore.getState().invoices;
+                    const user = useAuthStore.getState().user;
+                    const printSettings = useSettingsStore.getState().printSettings;
+                    const summary = buildDaySummaryFromInvoices(invs, user?.name || user?.email);
+                    void triggerDaySummaryPrint(summary, shopProfile, printSettings);
+                    onToast('success', 'Day Summary Sent', `${summary.totalBills} bills • Net ₹${summary.netSales.toFixed(0)}`);
+                  }}
+                  className="w-full py-2.5 bg-[#B45309] hover:bg-[#92400E] text-white rounded-lg text-[13px] font-medium flex items-center justify-center gap-2 cursor-pointer transition-colors"
+                >
+                  <Printer className="w-4 h-4" strokeWidth={1.5} />
+                  <span>Print Day Summary</span>
                 </button>
               </div>
             </div>

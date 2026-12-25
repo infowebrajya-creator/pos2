@@ -153,7 +153,7 @@ export const PromotionsSection: React.FC<PromotionsSectionProps> = ({ onToast })
   };
 
   return (
-    <div className="space-y-4 font-sans text-[#172B4D]">
+    <div className="space-y-4 font-sans text-[#1F1B16]">
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
@@ -238,7 +238,7 @@ export const PromotionsSection: React.FC<PromotionsSectionProps> = ({ onToast })
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search offers"
-                className="w-full h-9 pl-9 pr-3 bg-[#F7F4EE] border border-[#1F1B16]/10 rounded-lg text-[13px] text-[#1F1B16] placeholder-[#7B7266] focus:outline-none focus:border-[#1F1B16]/30 focus:bg-white"
+                className="w-full h-9 pl-9 pr-3 bg-[#F7F4EE] border border-[#1F1B16]/10 rounded-lg text-[13px] text-[#1F1B16] placeholder-[#7B7266] focus:outline-none focus:border-[#1F1B16]/30 focus:bg-[#FDFBF7]"
               />
             </div>
 
@@ -318,9 +318,9 @@ export const PromotionsSection: React.FC<PromotionsSectionProps> = ({ onToast })
                         : 'All Products';
 
                     return (
-                      <tr key={p.id} className="hover:bg-[#F8FAFC]">
+                      <tr key={p.id} className="hover:bg-[#F7F4EE]">
                         <td className="py-2.5 px-3">
-                          <div className="font-bold text-[#10213F]">{p.name}</div>
+                          <div className="font-bold text-[#1F1B16]">{p.name}</div>
                           {p.code && (
                             <span className="inline-block mt-0.5 text-[10px] font-mono px-1.5 py-0.2 bg-slate-100 border border-slate-200 rounded">
                               CODE: {p.code}
@@ -330,19 +330,19 @@ export const PromotionsSection: React.FC<PromotionsSectionProps> = ({ onToast })
                         <td className="py-2.5 px-3 font-semibold text-[#334155]">
                           {PROMO_TYPE_LABELS[p.promoType]}
                         </td>
-                        <td className="py-2.5 px-3 text-[#475569] max-w-[180px] truncate" title={prodSummary}>
+                        <td className="py-2.5 px-3 text-[#5E554A] max-w-[180px] truncate" title={prodSummary}>
                           {prodSummary}
                         </td>
-                        <td className="py-2.5 px-3 font-mono font-extrabold text-[#15803D]">
+                        <td className="py-2.5 px-3 font-mono font-semibold text-[#15803D]">
                           {formatOfferSummary(p)}
                         </td>
-                        <td className="py-2.5 px-3 font-mono text-[#64748B]">{p.startDate}</td>
-                        <td className="py-2.5 px-3 font-mono text-[#64748B]">{p.endDate}</td>
-                        <td className="py-2.5 px-3 font-mono text-[#64748B]">{p.startTime}</td>
-                        <td className="py-2.5 px-3 font-mono text-[#64748B]">{p.endTime}</td>
+                        <td className="py-2.5 px-3 font-mono text-[#7B7266]">{p.startDate}</td>
+                        <td className="py-2.5 px-3 font-mono text-[#7B7266]">{p.endDate}</td>
+                        <td className="py-2.5 px-3 font-mono text-[#7B7266]">{p.startTime}</td>
+                        <td className="py-2.5 px-3 font-mono text-[#7B7266]">{p.endTime}</td>
                         <td className="py-2.5 px-3 text-center">
                           <span
-                            className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase border ${
+                            className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase border ${
                               STATUS_BADGE[p.effectiveStatus]
                             }`}
                           >
@@ -358,7 +358,7 @@ export const PromotionsSection: React.FC<PromotionsSectionProps> = ({ onToast })
                                 setIsViewOnly(true);
                                 setIsFormOpen(true);
                               }}
-                              className="p-1.5 rounded hover:bg-slate-100 text-[#475569] cursor-pointer"
+                              className="p-1.5 rounded hover:bg-slate-100 text-[#5E554A] cursor-pointer"
                               title="View"
                             >
                               <Eye className="w-3.5 h-3.5" />
@@ -370,7 +370,7 @@ export const PromotionsSection: React.FC<PromotionsSectionProps> = ({ onToast })
                                 setIsViewOnly(false);
                                 setIsFormOpen(true);
                               }}
-                              className="p-1.5 rounded hover:bg-blue-50 text-[#2563EB] cursor-pointer"
+                              className="p-1.5 rounded hover:bg-blue-50 text-[#B45309] cursor-pointer"
                               title="Edit"
                             >
                               <Edit3 className="w-3.5 h-3.5" />

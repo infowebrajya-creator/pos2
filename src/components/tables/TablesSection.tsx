@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   UtensilsCrossed, ShoppingBag, Bike, Plus, Users, Clock,
-  ArrowRightLeft, Trash2, CheckCircle2, Receipt
+  ArrowRightLeft, Trash2, Receipt
 } from 'lucide-react';
 import { useTableStore } from '../../store/useTableStore';
 import { useBillingStore } from '../../store/useBillingStore';
@@ -88,16 +88,16 @@ export const TablesSection: React.FC<TablesSectionProps> = ({ onOpenOrderScreen 
   };
 
   return (
-    <div className="max-w-7xl mx-auto p-4 lg:p-6 space-y-5">
-      {/* Top Bar: Restaurant Floor Header + Quick Order Actions */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
+    <div className="w-full p-2 sm:p-4 bg-[#F7F4EE] text-[#1F1B16] space-y-4">
+      {/* Top Bar: Dining Floor Header + Quick Order Actions */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-[#FDFBF7] px-4 py-3.5 rounded-xl border border-[#1F1B16]/10 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
         <div>
-          <h2 className="text-lg font-extrabold text-[#10213F] flex items-center gap-2">
-            <UtensilsCrossed className="w-5 h-5 text-[#2161E8]" />
-            Dining Floor &amp; Tables
+          <h2 className="text-[16px] font-semibold text-[#1F1B16] flex items-center gap-2">
+            <UtensilsCrossed className="w-4 h-4 text-[#5E554A]" strokeWidth={1.5} />
+            <span>Dining floor</span>
           </h2>
-          <p className="text-xs text-slate-500 mt-0.5">
-            {stats.available} Available • {stats.occupied} Running • {stats.billed} Billed • {stats.total} Total Tables
+          <p className="text-[12px] text-[#7B7266] mt-0.5 tabular-nums">
+            {stats.available} available · {stats.occupied} running · {stats.billed} billed · {stats.total} total
           </p>
         </div>
 
@@ -105,43 +105,43 @@ export const TablesSection: React.FC<TablesSectionProps> = ({ onOpenOrderScreen 
           <button
             type="button"
             onClick={() => handleQuickOrder('takeaway')}
-            className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold cursor-pointer transition-colors"
+            className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#F7F4EE] hover:bg-[#EFE9DF] text-[#1F1B16] border border-[#1F1B16]/10 text-[13px] font-medium cursor-pointer transition-colors"
           >
-            <ShoppingBag className="w-4 h-4" />
-            New Takeaway
+            <ShoppingBag className="w-4 h-4 text-[#5E554A]" strokeWidth={1.5} />
+            <span>New takeaway</span>
           </button>
 
           <button
             type="button"
             onClick={() => handleQuickOrder('delivery')}
-            className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-xs font-bold cursor-pointer transition-colors"
+            className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#F7F4EE] hover:bg-[#EFE9DF] text-[#1F1B16] border border-[#1F1B16]/10 text-[13px] font-medium cursor-pointer transition-colors"
           >
-            <Bike className="w-4 h-4" />
-            New Delivery
+            <Bike className="w-4 h-4 text-[#5E554A]" strokeWidth={1.5} />
+            <span>New delivery</span>
           </button>
 
           <button
             type="button"
             onClick={() => setIsAddOpen((v) => !v)}
-            className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#2161E8] hover:bg-[#194FC5] text-white text-xs font-bold cursor-pointer transition-colors"
+            className="flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#B45309] hover:bg-[#92400E] text-white text-[13px] font-medium cursor-pointer transition-colors"
           >
-            <Plus className="w-4 h-4" />
-            Add Table
+            <Plus className="w-4 h-4" strokeWidth={1.5} />
+            <span>Add table</span>
           </button>
         </div>
       </div>
 
       {/* Transfer Banner */}
       {transferSourceId && (
-        <div className="bg-blue-50 border border-blue-200 rounded-xl px-4 py-2.5 flex items-center justify-between text-xs font-bold text-blue-900">
+        <div className="bg-[#FDFBF7] border border-[#B45309]/35 rounded-xl px-4 py-2.5 flex items-center justify-between text-[13px] text-[#1F1B16]">
           <span>
-            Select an <strong>Available</strong> table to transfer{' '}
-            <strong>{tables.find((t) => t.id === transferSourceId)?.name}</strong> to.
+            Select an available table to transfer{' '}
+            <strong className="font-medium">{tables.find((t) => t.id === transferSourceId)?.name}</strong>
           </span>
           <button
             type="button"
             onClick={() => setTransferSourceId(null)}
-            className="px-2.5 py-1 rounded-lg bg-white border border-blue-200 text-blue-700 hover:bg-blue-100 cursor-pointer"
+            className="px-3 py-1 rounded-lg bg-[#F7F4EE] border border-[#1F1B16]/10 text-[12px] font-medium text-[#5E554A] hover:text-[#1F1B16] cursor-pointer transition-colors"
           >
             Cancel
           </button>
@@ -152,50 +152,50 @@ export const TablesSection: React.FC<TablesSectionProps> = ({ onOpenOrderScreen 
       {isAddOpen && (
         <form
           onSubmit={handleCreateTable}
-          className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs flex flex-wrap items-end gap-3"
+          className="bg-[#FDFBF7] p-4 rounded-xl border border-[#1F1B16]/10 shadow-[0_1px_2px_rgba(0,0,0,0.04)] flex flex-wrap items-end gap-3"
         >
           <div>
-            <label className="block text-[11px] font-bold text-slate-600 mb-1">Table Name</label>
+            <label className="block text-[12px] font-medium text-[#5E554A] mb-1">Table name</label>
             <input
               type="text"
               value={newName}
               onChange={(e) => setNewName(e.target.value)}
-              placeholder="e.g. T-11 or VIP-1"
-              className="px-3 py-2 rounded-lg border border-slate-300 text-xs font-semibold w-40"
+              placeholder="T-9 or Patio-1"
+              className="h-9 px-3 rounded-lg bg-[#F7F4EE] border border-[#1F1B16]/12 text-[13px] text-[#1F1B16] w-40 focus:outline-none focus:border-[#1F1B16]/30 focus:bg-white transition-colors"
               required
             />
           </div>
           <div>
-            <label className="block text-[11px] font-bold text-slate-600 mb-1">Area / Floor</label>
+            <label className="block text-[12px] font-medium text-[#5E554A] mb-1">Area</label>
             <input
               type="text"
               value={newArea}
               onChange={(e) => setNewArea(e.target.value)}
-              placeholder="Main Hall / AC / Garden"
-              className="px-3 py-2 rounded-lg border border-slate-300 text-xs font-semibold w-44"
+              placeholder="Main Hall"
+              className="h-9 px-3 rounded-lg bg-[#F7F4EE] border border-[#1F1B16]/12 text-[13px] text-[#1F1B16] w-44 focus:outline-none focus:border-[#1F1B16]/30 focus:bg-white transition-colors"
             />
           </div>
           <div>
-            <label className="block text-[11px] font-bold text-slate-600 mb-1">Seats</label>
+            <label className="block text-[12px] font-medium text-[#5E554A] mb-1">Seats</label>
             <input
               type="number"
               min={1}
               max={24}
               value={newCapacity}
               onChange={(e) => setNewCapacity(Number(e.target.value) || 4)}
-              className="px-3 py-2 rounded-lg border border-slate-300 text-xs font-semibold w-24"
+              className="h-9 px-3 rounded-lg bg-[#F7F4EE] border border-[#1F1B16]/12 text-[13px] font-mono tabular-nums text-[#1F1B16] w-24 focus:outline-none focus:border-[#1F1B16]/30 focus:bg-white transition-colors"
             />
           </div>
           <button
             type="submit"
-            className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer"
+            className="h-9 px-4 rounded-lg bg-[#1F1B16] hover:bg-[#342E26] text-[#F7F4EE] text-[13px] font-medium cursor-pointer transition-colors"
           >
-            Save Table
+            Save table
           </button>
           <button
             type="button"
             onClick={() => setIsAddOpen(false)}
-            className="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer"
+            className="h-9 px-3 rounded-lg bg-[#F7F4EE] hover:bg-[#EFE9DF] border border-[#1F1B16]/10 text-[#5E554A] text-[13px] font-medium cursor-pointer transition-colors"
           >
             Cancel
           </button>
@@ -203,16 +203,16 @@ export const TablesSection: React.FC<TablesSectionProps> = ({ onOpenOrderScreen 
       )}
 
       {/* Area Filter Tabs */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-1">
+      <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
         {areas.map((area) => (
           <button
             key={area}
             type="button"
             onClick={() => setSelectedArea(area)}
-            className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-colors cursor-pointer shrink-0 ${
+            className={`px-3 py-1.5 rounded-lg text-[13px] font-medium transition-colors cursor-pointer shrink-0 border ${
               selectedArea === area
-                ? 'bg-[#10213F] text-white'
-                : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
+                ? 'bg-[#1F1B16] text-[#F7F4EE] border-[#1F1B16]'
+                : 'bg-[#FDFBF7] text-[#5E554A] border-[#1F1B16]/10 hover:bg-[#EFE9DF] hover:text-[#1F1B16]'
             }`}
           >
             {area}
@@ -222,107 +222,113 @@ export const TablesSection: React.FC<TablesSectionProps> = ({ onOpenOrderScreen 
 
       {/* Tables Grid */}
       {filteredTables.length === 0 ? (
-        <div className="bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-3">
-          <UtensilsCrossed className="w-8 h-8 text-slate-400 mx-auto" />
-          <div className="text-sm font-bold text-slate-800">No dining tables configured</div>
-          <p className="text-xs text-slate-500">Add a table above or load 8 demo tables (Main Hall, AC Lounge, Outdoor).</p>
+        <div className="bg-[#FDFBF7] rounded-xl border border-[#1F1B16]/10 p-10 text-center space-y-3">
+          <UtensilsCrossed className="w-6 h-6 text-[#7B7266] mx-auto" strokeWidth={1.5} />
+          <div className="text-[14px] font-medium text-[#1F1B16]">No dining tables configured</div>
+          <p className="text-[12px] text-[#7B7266]">Add a table above or load 8 demo tables</p>
           <button
             type="button"
             onClick={() => void seedDemoTables()}
-            className="px-4 py-2 rounded-lg bg-[#B45309] hover:bg-[#92400E] text-white text-xs font-bold cursor-pointer transition-colors"
+            className="px-4 py-2 rounded-lg bg-[#B45309] hover:bg-[#92400E] text-white text-[13px] font-medium cursor-pointer transition-colors"
           >
-            Load Demo Tables
+            Load demo tables
           </button>
         </div>
       ) : (
-      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3.5">
+      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
         {filteredTables.map((table) => {
           const isOccupied = table.status === 'occupied';
           const isBilled = table.status === 'billed';
           const isAvailable = table.status === 'available';
 
           const cardStyle = isOccupied
-            ? 'bg-amber-50 border-amber-300 hover:border-amber-500'
+            ? 'bg-[#FFFBEB]/80 border-[#B45309]/40 hover:border-[#B45309]'
             : isBilled
-            ? 'bg-indigo-50 border-indigo-300 hover:border-indigo-500'
-            : 'bg-white border-slate-200 hover:border-[#2161E8]';
+            ? 'bg-[#F7F4EE] border-[#1F1B16]/25 hover:border-[#1F1B16]/45'
+            : 'bg-[#FDFBF7] border-[#1F1B16]/10 hover:border-[#1F1B16]/25';
 
-          const badgeStyle = isOccupied
-            ? 'bg-amber-200 text-amber-900'
+          const dotStyle = isOccupied
+            ? 'bg-[#B45309]'
             : isBilled
-            ? 'bg-indigo-200 text-indigo-900'
-            : 'bg-emerald-100 text-emerald-800';
+            ? 'bg-[#1F1B16]'
+            : 'bg-[#16A34A]';
+
+          const statusTextStyle = isOccupied
+            ? 'text-[#B45309]'
+            : isBilled
+            ? 'text-[#1F1B16]'
+            : 'text-[#5E554A]';
 
           return (
             <div
               key={table.id}
               onClick={() => void handleSelectTable(table)}
-              className={`relative rounded-2xl border-2 p-4 transition-all cursor-pointer shadow-xs flex flex-col justify-between min-h-[148px] ${cardStyle} ${
-                transferSourceId === table.id ? 'ring-2 ring-blue-600' : ''
+              className={`relative rounded-xl border p-4 transition-colors cursor-pointer shadow-[0_1px_2px_rgba(0,0,0,0.03)] flex flex-col justify-between min-h-[140px] active:scale-[0.99] ${cardStyle} ${
+                transferSourceId === table.id ? 'ring-2 ring-[#B45309]' : ''
               }`}
             >
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <span className="text-base font-black text-[#10213F]">{table.name}</span>
-                  <div className="text-[11px] font-semibold text-slate-500">{table.area}</div>
+                  <span className="text-[15px] font-semibold text-[#1F1B16]">{table.name}</span>
+                  <div className="text-[12px] text-[#7B7266]">{table.area}</div>
                 </div>
-                <span className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase ${badgeStyle}`}>
-                  {isOccupied ? 'Running' : isBilled ? 'Billed' : 'Free'}
+                <span className={`inline-flex items-center gap-1.5 text-[12px] font-medium ${statusTextStyle}`}>
+                  <span className={`w-1.5 h-1.5 rounded-full ${dotStyle}`} />
+                  <span>{isOccupied ? 'Running' : isBilled ? 'Billed' : 'Free'}</span>
                 </span>
               </div>
 
               <div className="my-2 space-y-1">
                 {isOccupied || isBilled ? (
                   <>
-                    <div className="text-lg font-black text-[#10213F] tabular-nums">
+                    <div className="text-[18px] font-semibold font-mono text-[#1F1B16] tabular-nums">
                       ₹{(table.runningTotal || 0).toFixed(0)}
                     </div>
-                    <div className="flex items-center gap-2 text-[11px] text-slate-600 font-semibold">
+                    <div className="flex items-center gap-2 text-[12px] text-[#5E554A] tabular-nums">
                       <span className="inline-flex items-center gap-1">
-                        <Clock className="w-3 h-3" />
+                        <Clock className="w-3.5 h-3.5 text-[#7B7266]" strokeWidth={1.5} />
                         {getElapsedMinutes(table.occupiedAt)}m
                       </span>
-                      {table.waiterName && <span className="truncate">• {table.waiterName}</span>}
+                      {table.waiterName && <span className="truncate text-[#7B7266]">{table.waiterName}</span>}
                     </div>
                   </>
                 ) : (
-                  <div className="flex items-center gap-1.5 text-xs text-slate-500 font-semibold pt-2">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-                    <span>Tap to start order</span>
+                  <div className="text-[12px] text-[#7B7266] pt-2">
+                    Open check
                   </div>
                 )}
               </div>
 
-              <div className="flex items-center justify-between pt-2 border-t border-slate-200/70 text-[11px] text-slate-500 font-semibold">
-                <span className="inline-flex items-center gap-1">
-                  <Users className="w-3.5 h-3.5" />
-                  {table.capacity} Seats
+              <div className="flex items-center justify-between pt-2.5 border-t border-[#1F1B16]/8 text-[12px] text-[#7B7266]">
+                <span className="inline-flex items-center gap-1.5 tabular-nums">
+                  <Users className="w-3.5 h-3.5" strokeWidth={1.5} />
+                  <span>{table.capacity} seats</span>
                 </span>
 
                 <div className="flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
                   {(isOccupied || isBilled) && (
                     <button
                       type="button"
-                      title="Transfer Table"
+                      title="Transfer table"
                       onClick={() => setTransferSourceId(table.id)}
-                      className="p-1 rounded-md hover:bg-white text-slate-600 cursor-pointer"
+                      className="p-1.5 rounded-lg hover:bg-[#EFE9DF] text-[#5E554A] hover:text-[#1F1B16] cursor-pointer transition-colors"
                     >
-                      <ArrowRightLeft className="w-3.5 h-3.5" />
+                      <ArrowRightLeft className="w-3.5 h-3.5" strokeWidth={1.5} />
                     </button>
                   )}
                   {isBilled && (
-                    <span title="Bill Printed" className="p-1 text-indigo-600">
-                      <Receipt className="w-3.5 h-3.5" />
+                    <span title="Bill printed" className="p-1.5 text-[#5E554A]">
+                      <Receipt className="w-3.5 h-3.5" strokeWidth={1.5} />
                     </span>
                   )}
                   {isAvailable && (
                     <button
                       type="button"
-                      title="Remove Table"
+                      title="Remove table"
                       onClick={() => void deleteTable(table.id)}
-                      className="p-1 rounded-md hover:bg-rose-50 text-slate-400 hover:text-rose-600 cursor-pointer"
+                      className="p-1.5 rounded-lg hover:bg-rose-50 text-[#7B7266] hover:text-rose-700 cursor-pointer transition-colors"
                     >
-                      <Trash2 className="w-3.5 h-3.5" />
+                      <Trash2 className="w-3.5 h-3.5" strokeWidth={1.5} />
                     </button>
                   )}
                 </div>

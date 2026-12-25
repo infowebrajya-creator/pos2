@@ -5,6 +5,8 @@ import { useProductStore } from '../store/useProductStore';
 import { useSalesStore, mapRemoteInvoiceToLocal, resolveNextCloudInvoiceNumber } from '../store/useSalesStore';
 import { useCustomerStore, mapRemoteCustomerToLocal, toSupabaseCustomerPayload } from '../store/useCustomerStore';
 import { usePurchaseStore } from '../store/usePurchaseStore';
+import { useTableStore, mapRemoteTableToLocal, toSupabaseTablePayload } from '../store/useTableStore';
+import { useKotStore, mapRemoteKotToLocal, toSupabaseKotPayload } from '../store/useKotStore';
 import { useAuthStore } from '../store/useAuthStore';
 import { ROLE_PERMISSION_PRESETS } from '../store/useStaffStore';
 import type { Product, Customer, Invoice, UnitType, GstRate, TaxType, StockMovement, PurchaseInvoice } from '../types';
@@ -420,6 +422,21 @@ export async function flushOfflineBuffer() {
       }
     }
 
+    // 6. Push local dining_tables & kots up to Supabase
+    const localTables = await db.diningTables.toArray().catch(() => []);
+    if (localTables.length > 0) {
+      try {
+        await client.from('dining_tables').upsert(localTables.map(toSupabaseTablePayload), { onConflict: 'id' });
+      } catch {}
+    }
+
+    const localKots = await db.kots.orderBy('createdAt').reverse().limit(200).toArray().catch(() => []);
+    if (localKots.length > 0) {
+      try {
+        await client.from('kots').upsert(localKots.map(toSupabaseKotPayload), { onConflict: 'id' });
+      } catch {}
+    }
+
     const [remInv, remProd, remExp, remAtt] = await Promise.all([
       db.invoices.filter((i) => !i.synced).count().catch(() => 0),
       db.products.filter((p) => p.synced === false).count().catch(() => 0),
@@ -643,7 +660,46 @@ export function initializeRealtimeLiveSync() {
       }
     );
 
-    // 6. MULTI-DEVICE PRESENCE (Tracks active counter devices, users & permissions)
+    // 6. DINING TABLES LIVE SYNC
+    channel.on(
+      'postgres_changes',
+      { event: '*', schema: 'public', table: 'dining_tables' },
+      async (payload: any) => {
+        try {
+          if (payload.eventType === 'DELETE') {
+            const oldId = String(payload.old?.id || '');
+            if (oldId) await useTableStore.getState().removeTableFromCloud(oldId);
+          } else if (payload.eventType === 'INSERT' || payload.eventType === 'UPDATE') {
+            if (payload.new?.id) {
+              await useTableStore.getState().upsertTableFromCloud(mapRemoteTableToLocal(payload.new));
+            }
+          }
+          useRealtimeStore.getState().setLastSyncTime(new Date().toLocaleTimeString('en-IN'));
+        } catch (err) {
+          console.error('[Realtime Dining Tables Error]:', err);
+        }
+      }
+    );
+
+    // 7. KOTS LIVE SYNC
+    channel.on(
+      'postgres_changes',
+      { event: '*', schema: 'public', table: 'kots' },
+      async (payload: any) => {
+        try {
+          if (payload.eventType === 'INSERT' || payload.eventType === 'UPDATE') {
+            if (payload.new?.id) {
+              await useKotStore.getState().upsertKotFromCloud(mapRemoteKotToLocal(payload.new));
+            }
+          }
+          useRealtimeStore.getState().setLastSyncTime(new Date().toLocaleTimeString('en-IN'));
+        } catch (err) {
+          console.error('[Realtime KOTs Error]:', err);
+        }
+      }
+    );
+
+    // 8. MULTI-DEVICE PRESENCE (Tracks active counter devices, users & permissions)
     channel.on('presence', { event: 'sync' }, () => {
       const state = channel.presenceState();
       const myId = getPersistentDeviceId();
@@ -810,7 +866,9 @@ export async function switchToOnlineMode(): Promise<{ ok: boolean; message: stri
       useProductStore.getState().loadProducts(true),
       useSalesStore.getState().loadInvoices(),
       useCustomerStore.getState().loadCustomers(),
-      usePurchaseStore.getState().loadPurchases()
+      usePurchaseStore.getState().loadPurchases(),
+      useTableStore.getState().loadTables(),
+      useKotStore.getState().loadKots()
     ]);
 
     initializeRealtimeLiveSync();

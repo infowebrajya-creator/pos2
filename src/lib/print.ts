@@ -1320,4 +1320,153 @@ export function openWhatsAppReceipt(inv: Invoice, shop: ShopProfile) {
   }
 }
 
+export interface DaySummaryPrintData {
+  dateLabel: string;
+  generatedBy?: string;
+  totalBills: number;
+  cancelledBills: number;
+  totalTokens: number;
+  firstToken?: number;
+  lastToken?: number;
+  subtotal: number;
+  totalDiscount: number;
+  totalGst: number;
+  packingCharges: number;
+  netSales: number;
+  cashTotal: number;
+  upiTotal: number;
+  cardTotal: number;
+  creditTotal: number;
+}
+
+export function buildDaySummaryFromInvoices(invoices: Invoice[], generatedBy?: string): DaySummaryPrintData {
+  const now = new Date();
+  const todayKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  const todayInvoices = invoices.filter((inv) => {
+    const invDate = inv.tokenDate || inv.date || (inv.createdAt ? inv.createdAt.slice(0, 10) : '');
+    return invDate === todayKey;
+  });
+
+  const active = todayInvoices.filter((inv) => inv.status === 'completed');
+  const cancelled = todayInvoices.filter((inv) => inv.status === 'cancelled');
+
+  let cashTotal = 0;
+  let upiTotal = 0;
+  let cardTotal = 0;
+  let creditTotal = 0;
+  let subtotal = 0;
+  let totalDiscount = 0;
+  let totalGst = 0;
+  let packingCharges = 0;
+  let netSales = 0;
+  const tokens: number[] = [];
+
+  for (const inv of active) {
+    subtotal += Number(inv.subtotal || 0);
+    totalDiscount += Number(inv.totalDiscount || 0);
+    totalGst += Number(inv.totalGst || 0);
+    packingCharges += Number(inv.packingCharge || 0);
+    netSales += Number(inv.netPayable || 0);
+
+    if (typeof inv.tokenNumber === 'number') {
+      tokens.push(inv.tokenNumber);
+    }
+
+    if (inv.paymentMode === 'split') {
+      cashTotal += Number(inv.cashAmount || 0);
+      upiTotal += Number(inv.upiAmount || 0);
+    } else if (inv.paymentMode === 'cash') {
+      cashTotal += Number(inv.paidAmount ?? inv.netPayable ?? 0);
+    } else if (inv.paymentMode === 'upi') {
+      upiTotal += Number(inv.paidAmount ?? inv.netPayable ?? 0);
+    } else if (inv.paymentMode === 'card') {
+      cardTotal += Number(inv.paidAmount ?? inv.netPayable ?? 0);
+    } else if (inv.paymentMode === 'credit') {
+      creditTotal += Number(inv.balanceAmount ?? inv.netPayable ?? 0);
+    }
+  }
+
+  tokens.sort((a, b) => a - b);
+
+  return {
+    dateLabel: now.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }),
+    generatedBy,
+    totalBills: active.length,
+    cancelledBills: cancelled.length,
+    totalTokens: tokens.length,
+    firstToken: tokens[0],
+    lastToken: tokens[tokens.length - 1],
+    subtotal,
+    totalDiscount,
+    totalGst,
+    packingCharges,
+    netSales,
+    cashTotal,
+    upiTotal,
+    cardTotal,
+    creditTotal
+  };
+}
+
+export async function triggerDaySummaryPrint(
+  summary: DaySummaryPrintData,
+  shop: ShopProfile,
+  printSettings?: PrintSettings
+) {
+  const widthPx = printSettings?.paperSize === '58mm' ? '210px' : '290px';
+  const tokenRange = summary.totalTokens > 0
+    ? `${summary.totalTokens} (#${summary.firstToken} - #${summary.lastToken})`
+    : '0';
+
+  const html = `
+    <html>
+      <head>
+        <title>Day Summary - ${summary.dateLabel}</title>
+        <style>
+          body { font-family: monospace; width: ${widthPx}; margin: 0 auto; padding: 10px; color: #000; font-size: 11px; }
+          .c { text-align: center; }
+          .b { font-weight: bold; }
+          .r { display: flex; justify-content: space-between; margin: 3px 0; }
+          .d { border-top: 1px dashed #000; margin: 6px 0; }
+        </style>
+      </head>
+      <body>
+        <div class="c b" style="font-size: 14px;">${shop.shopName || 'WebRajya POS'}</div>
+        <div class="c b" style="font-size: 12px; margin-top: 2px;">END-OF-DAY SUMMARY</div>
+        <div class="c" style="font-size: 10px;">${summary.dateLabel} • ${new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}</div>
+        ${summary.generatedBy ? `<div class="c" style="font-size: 10px;">By: ${summary.generatedBy}</div>` : ''}
+        <div class="d"></div>
+        <div class="r"><span>Completed Bills:</span><span class="b">${summary.totalBills}</span></div>
+        <div class="r"><span>Cancelled Bills:</span><span>${summary.cancelledBills}</span></div>
+        <div class="r"><span>Tokens Issued:</span><span class="b">${tokenRange}</span></div>
+        <div class="d"></div>
+        <div class="r"><span>Subtotal:</span><span>₹${summary.subtotal.toFixed(2)}</span></div>
+        ${summary.totalDiscount > 0 ? `<div class="r"><span>Discount:</span><span>-₹${summary.totalDiscount.toFixed(2)}</span></div>` : ''}
+        <div class="r"><span>Packing Charges:</span><span>₹${summary.packingCharges.toFixed(2)}</span></div>
+        <div class="r"><span>GST Total:</span><span>₹${summary.totalGst.toFixed(2)}</span></div>
+        <div class="r b" style="font-size: 13px; border-top: 1px solid #000; padding-top: 3px; margin-top: 3px;">
+          <span>NET SALES:</span><span>₹${summary.netSales.toFixed(2)}</span>
+        </div>
+        <div class="d"></div>
+        <div class="b" style="margin-bottom: 3px;">PAYMENT BREAKDOWN</div>
+        <div class="r"><span>Cash:</span><span class="b">₹${summary.cashTotal.toFixed(2)}</span></div>
+        <div class="r"><span>UPI / Online:</span><span class="b">₹${summary.upiTotal.toFixed(2)}</span></div>
+        <div class="r"><span>Card:</span><span class="b">₹${summary.cardTotal.toFixed(2)}</span></div>
+        <div class="r"><span>Khata (Credit):</span><span class="b">₹${summary.creditTotal.toFixed(2)}</span></div>
+        <div class="d"></div>
+        <div class="c" style="font-size: 9.5px;">Printed via WebRajya POS</div>
+      </body>
+    </html>
+  `;
+
+  if (await tryLocalBridgePrint(html, printSettings)) {
+    return { success: true, method: 'local_bridge' as const };
+  }
+  executeBrowserPrint(html, 340, 620, true);
+  return {
+    success: true,
+    method: (typeof window !== 'undefined' && window.electronAPI?.isElectron) ? ('electron' as const) : ('browser' as const)
+  };
+}
+
 
