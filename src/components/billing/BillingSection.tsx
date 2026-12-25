@@ -22,6 +22,7 @@ import { calculateInvoiceTotals } from '../../lib/taxCalculator';
 import { ProductPickerModal } from './ProductPickerModal';
 import { QuickAddProductModal } from './QuickAddProductModal';
 import { AddQuickProductModal } from './AddQuickProductModal';
+import { QuickPriceModal } from './QuickPriceModal';
 import { HoldDraftsModal } from './HoldDraftsModal';
 import { QuickPayModal, type QuickPayPaymentOverride } from './QuickPayModal';
 import { AddCustomerModal } from './AddCustomerModal';
@@ -135,6 +136,7 @@ export const BillingSection: React.FC<BillingSectionProps> = ({ isActiveTab = tr
   // Modals state
   const [isProductPickerOpen, setIsProductPickerOpen] = useState(false);
   const [isQuickAddModalOpen, setIsQuickAddModalOpen] = useState(false);
+  const [isQuickPriceOpen, setIsQuickPriceOpen] = useState(false);
   const [quickAddQuery, setQuickAddQuery] = useState<string | null>(null);
   const [cashTenderedInput, setCashTenderedInput] = useState<string>('');
   const [onlineTenderedInput, setOnlineTenderedInput] = useState<string>('');
@@ -1584,6 +1586,14 @@ export const BillingSection: React.FC<BillingSectionProps> = ({ isActiveTab = tr
               <ShoppingBag className="w-6 h-6 mb-2 text-[var(--wr-text-muted)]" strokeWidth={1.5} />
               <div className="text-[14px] font-medium text-[var(--wr-text)]">No items in order</div>
               <div className="text-[12px] text-[var(--wr-text-muted)] mt-0.5">Select a dish from the menu</div>
+              <button
+                type="button"
+                onClick={() => setIsQuickPriceOpen(true)}
+                className="mt-3 min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[var(--wr-background)] border border-[var(--wr-border)] text-[13px] font-medium text-[var(--wr-text)] hover:bg-[var(--wr-surface-muted)] cursor-pointer transition-colors"
+              >
+                <Plus className="w-4 h-4 text-[var(--wr-primary)]" strokeWidth={1.75} />
+                <span>Custom Item</span>
+              </button>
             </div>
           ) : (
             items.map((item) => {
@@ -1616,7 +1626,7 @@ export const BillingSection: React.FC<BillingSectionProps> = ({ isActiveTab = tr
                       <button
                         type="button"
                         onClick={() => (item.qty <= 1 ? removeItem(item.id) : updateItemQty(item.id, item.qty - 1))}
-                        className={`${isSheet ? 'w-10 h-10' : 'w-8 h-8'} flex items-center justify-center text-[var(--wr-text-secondary)] hover:text-[var(--wr-text)] cursor-pointer transition-colors`}
+                        className="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center text-[var(--wr-text-secondary)] hover:text-[var(--wr-text)] cursor-pointer transition-colors"
                         aria-label={`Decrease ${itemTitle}`}
                       >
                         <Minus className="w-3.5 h-3.5" strokeWidth={1.5} />
@@ -1627,7 +1637,7 @@ export const BillingSection: React.FC<BillingSectionProps> = ({ isActiveTab = tr
                       <button
                         type="button"
                         onClick={() => updateItemQty(item.id, item.qty + 1)}
-                        className={`${isSheet ? 'w-10 h-10' : 'w-8 h-8'} flex items-center justify-center text-[var(--wr-text-secondary)] hover:text-[var(--wr-text)] cursor-pointer transition-colors`}
+                        className="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center text-[var(--wr-text-secondary)] hover:text-[var(--wr-text)] cursor-pointer transition-colors"
                         aria-label={`Increase ${itemTitle}`}
                       >
                         <Plus className="w-3.5 h-3.5" strokeWidth={1.5} />
@@ -2135,6 +2145,17 @@ export const BillingSection: React.FC<BillingSectionProps> = ({ isActiveTab = tr
 
             <button
               type="button"
+              onClick={() => setIsQuickPriceOpen(true)}
+              className="min-h-[44px] flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[13px] font-medium border border-[var(--wr-border)] bg-[var(--wr-surface)] text-[var(--wr-text)] hover:bg-[var(--wr-surface-muted)] cursor-pointer shrink-0 transition-colors"
+              title="Add custom item by price"
+            >
+              <Plus className="w-4 h-4 text-[var(--wr-primary)]" strokeWidth={1.75} />
+              <span className="hidden sm:inline">Custom Item</span>
+              <span className="sm:hidden">Custom</span>
+            </button>
+
+            <button
+              type="button"
               onClick={() => setVegOnly((v) => !v)}
               className={`min-h-[44px] flex items-center gap-2 px-3 py-1.5 rounded-lg text-[13px] font-medium border cursor-pointer shrink-0 transition-colors ${
                 vegOnly
@@ -2441,6 +2462,12 @@ export const BillingSection: React.FC<BillingSectionProps> = ({ isActiveTab = tr
           handleSelectCustomer(cust);
           onToast('success', `Client "${cust.name}" Saved!`, 'Added to client directory and selected.');
         }}
+      />
+
+      <QuickPriceModal
+        isOpen={isQuickPriceOpen}
+        onClose={() => setIsQuickPriceOpen(false)}
+        onToast={onToast}
       />
 
       {/* Compact Bottom Status & Shortcut Bar (Matches Reference) */}
