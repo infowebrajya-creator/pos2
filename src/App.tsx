@@ -117,7 +117,26 @@ export function App() {
   const isSwitchingMode = useRealtimeStore((s) => s.isSwitchingMode);
   const pendingOfflineCount = useRealtimeStore((s) => s.pendingOfflineCount);
   const [isMobileMoreOpen, setIsMobileMoreOpen] = useState(false);
+  const [isMobileKeyboardOpen, setIsMobileKeyboardOpen] = useState(false);
   const [isInventoryChangeLogOpen, setIsInventoryChangeLogOpen] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const checkKeyboard = () => {
+      const vv = window.visualViewport;
+      const activeTag = document.activeElement?.tagName;
+      const isInputFocused = activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT';
+      const viewportShrank = vv ? window.innerHeight - vv.height > 140 : false;
+      setIsMobileKeyboardOpen(window.innerWidth < 768 && (isInputFocused || viewportShrank));
+    };
+    window.visualViewport?.addEventListener('resize', checkKeyboard);
+    window.addEventListener('focusin', checkKeyboard);
+    window.addEventListener('focusout', () => setTimeout(checkKeyboard, 80));
+    return () => {
+      window.visualViewport?.removeEventListener('resize', checkKeyboard);
+      window.removeEventListener('focusin', checkKeyboard);
+    };
+  }, []);
   const [isNotificationBoxOpen, setIsNotificationBoxOpen] = useState(false);
   const [lastSeenNotifId, setLastSeenNotifId] = useState<string>(() => {
     try {
@@ -470,19 +489,19 @@ export function App() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F7F4EE] text-[#1F1B16] flex flex-col antialiased">
-      {/* Unified Single-Row Application Header (#1F1B16 Warm Espresso with Gold Bottom Border) */}
-      <header className="no-print bg-[#1F1B16] text-[#F7F4EE] shrink-0 border-b-2 border-[#E5AD45] shadow-sm sticky top-0 z-40 px-3 lg:px-5 min-h-[64px] md:h-[74px] flex items-center justify-between gap-2 safe-area-pt">
+    <div className="min-h-screen bg-[var(--wr-background)] text-[var(--wr-text)] flex flex-col antialiased overflow-x-hidden">
+      {/* Unified Single-Row Application Header (Warm Espresso with Gold Bottom Border) */}
+      <header className="no-print bg-[var(--wr-espresso)] text-[var(--wr-background)] shrink-0 border-b-2 border-[var(--wr-gold)] shadow-sm sticky top-0 z-40 px-3 lg:px-5 min-h-[64px] md:h-[74px] flex items-center justify-between gap-2 safe-area-pt">
         {/* LEFT: Brand Identity + Vertical Separator */}
         <div className="flex items-center gap-2.5 shrink-0">
           <div className="w-9 h-9 rounded-[8px] bg-white p-0.5 shadow-xs shrink-0 flex items-center justify-center overflow-hidden border border-white/20">
             <img src="/logo.png" alt="WebRajya Invoice" className="w-full h-full object-contain" />
           </div>
           <div className="flex flex-col leading-none">
-            <h1 className="text-[15px] font-bold text-white tracking-wide uppercase leading-tight">
+            <h1 className="text-[15px] font-semibold text-white tracking-wide uppercase leading-tight">
               WEBRAJYA
             </h1>
-            <span className="text-[11px] font-bold text-[#E5AD45] tracking-[0.14em] uppercase leading-tight">
+            <span className="text-[11px] font-medium text-[var(--wr-gold)] tracking-[0.14em] uppercase leading-tight">
               INVOICE
             </span>
           </div>
@@ -500,10 +519,10 @@ export function App() {
                 onClick={() => navigateToSection(item.id)}
                 title={tooltip}
                 aria-label={item.label}
-                className={`relative flex items-center gap-1.5 px-2.5 lg:px-3 py-1.5 rounded-[8px] text-[13px] font-semibold tracking-wide transition-colors cursor-pointer shrink-0 ${
+                className={`relative flex items-center gap-1.5 px-2.5 lg:px-3 py-1.5 rounded-[8px] text-[13px] font-medium tracking-wide transition-colors cursor-pointer shrink-0 ${
                   isActive
-                    ? 'bg-[#B45309] text-white shadow-xs'
-                    : 'text-[#F7F4EE]/80 hover:bg-[#2E2821] hover:text-white'
+                    ? 'bg-[var(--wr-primary)] text-white shadow-xs'
+                    : 'text-[var(--wr-background)]/80 hover:bg-[var(--wr-espresso-soft)] hover:text-white'
                 }`}
               >
                 {item.icon}
@@ -797,8 +816,8 @@ export function App() {
 
       {/* Workspace Body: Full-Width Main Content */}
       <div className="flex-1 flex flex-col min-h-0">
-        {/* Main Workspace Area (#F3F6FC background) */}
-        <main className="no-print flex-1 min-w-0 p-2 pb-28 md:px-4 md:py-3 md:pb-2 w-full mx-auto overflow-x-hidden">
+        {/* Main Workspace Area */}
+        <main className="no-print flex-1 min-w-0 p-2 pb-[calc(8.5rem+env(safe-area-inset-bottom))] md:px-4 md:py-3 md:pb-3 w-full mx-auto overflow-x-hidden">
           <WorkspaceErrorBoundary onReset={() => setActiveSection('billing')}>
             <Suspense fallback={
               <div className="flex items-center justify-center min-h-[350px] text-xs font-bold text-[#64748B]">
@@ -875,10 +894,12 @@ export function App() {
         </main>
       </div>
 
-      {/* Mobile Fixed 5-Tab Bottom Navigation Bar */}
-      <nav className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#1F1B16] text-[#F7F4EE] border-t border-[#E5AD45] flex items-center justify-around py-1.5 px-2 shadow-2xl safe-area-pb">
-        {navItems
-          .filter((item) => ['tables', 'billing', 'products', 'sales'].includes(item.id))
+      {/* Mobile Fixed 5-Tab Bottom Navigation Bar: Tables, POS, Sales, Menu, More */}
+      {!isMobileKeyboardOpen && (
+      <nav className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[var(--wr-espresso)] text-[var(--wr-background)] border-t border-[var(--wr-gold)] flex items-center justify-around py-1.5 px-2 shadow-2xl safe-area-pb">
+        {(['tables', 'billing', 'sales', 'products'] as const)
+          .map((id) => navItems.find((item) => item.id === id))
+          .filter((item): item is NonNullable<typeof item> => Boolean(item))
           .map((item) => {
             const isActive = activeSection === item.id;
             const shortLabel = item.id === 'billing' ? 'POS' : item.label;
@@ -889,16 +910,16 @@ export function App() {
                   setIsMobileMoreOpen(false);
                   navigateToSection(item.id);
                 }}
-                className={`relative flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-[10px] font-bold transition-colors cursor-pointer flex-1 active:scale-95 ${
+                className={`relative min-h-[44px] flex flex-col items-center justify-center py-1 px-1 rounded-xl text-[12px] font-medium transition-colors cursor-pointer flex-1 active:scale-95 ${
                   isActive
-                    ? 'bg-[#B45309] text-white shadow-xs font-black'
-                    : 'text-[#F7F4EE]/70 hover:text-white'
+                    ? 'bg-[var(--wr-primary)] text-white shadow-xs'
+                    : 'text-[var(--wr-background)]/75 hover:text-white'
                 }`}
               >
                 <div className="relative w-5 h-5 flex items-center justify-center">
                   {item.icon}
                   {item.id === 'billing' && cartItemsCount > 0 && (
-                    <span className="absolute -top-1.5 -right-2.5 min-w-[16px] h-4 px-1 rounded-full bg-[#EF4444] text-white text-[9px] font-mono font-black flex items-center justify-center border border-[#1F1B16]">
+                    <span className="absolute -top-1.5 -right-2.5 min-w-[16px] h-4 px-1 rounded-full bg-[var(--wr-danger)] text-white text-[10px] font-mono font-medium flex items-center justify-center border border-[var(--wr-espresso)]">
                       {cartItemsCount}
                     </span>
                   )}
@@ -911,16 +932,17 @@ export function App() {
         <button
           type="button"
           onClick={() => setIsMobileMoreOpen((prev) => !prev)}
-          className={`relative flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-[10px] font-bold transition-colors cursor-pointer flex-1 active:scale-95 ${
+          className={`relative min-h-[44px] flex flex-col items-center justify-center py-1 px-1 rounded-xl text-[12px] font-medium transition-colors cursor-pointer flex-1 active:scale-95 ${
             isMobileMoreOpen || ['promotions', 'settings'].includes(activeSection)
-              ? 'bg-[#B45309] text-white shadow-xs font-black'
-              : 'text-[#F7F4EE]/70 hover:text-white'
+              ? 'bg-[var(--wr-primary)] text-white shadow-xs'
+              : 'text-[var(--wr-background)]/75 hover:text-white'
           }`}
         >
           <LayoutGrid className="w-5 h-5" />
           <span className="mt-0.5 leading-none">More</span>
         </button>
       </nav>
+      )}
 
       {/* Mobile "More" Menu Bottom Sheet (Tables, Menu, Offers, Settings, Sync, Register, Logout) */}
       {isMobileMoreOpen && (

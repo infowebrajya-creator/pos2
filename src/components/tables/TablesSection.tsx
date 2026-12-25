@@ -4,6 +4,7 @@ import {
   ArrowRightLeft, Trash2, Receipt
 } from 'lucide-react';
 import { useTableStore } from '../../store/useTableStore';
+import { useKotStore } from '../../store/useKotStore';
 import { useBillingStore } from '../../store/useBillingStore';
 import type { DiningTable, OrderType } from '../../types';
 
@@ -13,6 +14,7 @@ interface TablesSectionProps {
 
 export const TablesSection: React.FC<TablesSectionProps> = ({ onOpenOrderScreen }) => {
   const { tables, loadTables, seedDemoTables, addTable, deleteTable, setActiveTable, transferTable } = useTableStore();
+  const { kots, loadKots } = useKotStore();
   const { openTableOrder, setOrderContext, switchCart } = useBillingStore();
 
   const [selectedArea, setSelectedArea] = useState<string>('All');
@@ -25,7 +27,8 @@ export const TablesSection: React.FC<TablesSectionProps> = ({ onOpenOrderScreen 
 
   useEffect(() => {
     void loadTables();
-  }, [loadTables]);
+    void loadKots();
+  }, [loadTables, loadKots]);
 
   const areas = useMemo(() => {
     const unique = Array.from(new Set(tables.map((t) => t.area || 'Main Hall')));
@@ -88,52 +91,52 @@ export const TablesSection: React.FC<TablesSectionProps> = ({ onOpenOrderScreen 
   };
 
   return (
-    <div className="w-full p-2 sm:p-4 bg-[#F7F4EE] text-[#1F1B16] space-y-4">
+    <div className="w-full p-2 sm:p-4 bg-[var(--wr-background)] text-[var(--wr-text)] space-y-4 overflow-x-hidden">
       {/* Top Bar: Dining Floor Header + Quick Order Actions */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-[#FDFBF7] px-4 py-3.5 rounded-xl border border-[#1F1B16]/10 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 bg-[var(--wr-surface)] px-3.5 py-3 sm:px-4 sm:py-3.5 rounded-xl border border-[var(--wr-border)] shadow-[0_1px_2px_rgba(31,27,22,0.04)]">
         <div>
-          <h2 className="text-[16px] font-semibold text-[#1F1B16] flex items-center gap-2">
-            <UtensilsCrossed className="w-4 h-4 text-[#5E554A]" strokeWidth={1.5} />
+          <h2 className="text-[16px] font-semibold text-[var(--wr-text)] flex items-center gap-2">
+            <UtensilsCrossed className="w-4 h-4 text-[var(--wr-text-secondary)]" strokeWidth={1.5} />
             <span>Dining floor</span>
           </h2>
-          <p className="text-[12px] text-[#7B7266] mt-0.5 tabular-nums">
+          <p className="text-[12px] text-[var(--wr-text-muted)] mt-0.5 tabular-nums">
             {stats.available} available · {stats.occupied} running · {stats.billed} billed · {stats.total} total
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="grid grid-cols-3 sm:flex sm:flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => handleQuickOrder('takeaway')}
-            className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#F7F4EE] hover:bg-[#EFE9DF] text-[#1F1B16] border border-[#1F1B16]/10 text-[13px] font-medium cursor-pointer transition-colors"
+            className="min-h-[44px] flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-lg bg-[var(--wr-background)] hover:bg-[var(--wr-surface-muted)] text-[var(--wr-text)] border border-[var(--wr-border)] text-[13px] font-medium cursor-pointer transition-colors"
           >
-            <ShoppingBag className="w-4 h-4 text-[#5E554A]" strokeWidth={1.5} />
-            <span>New takeaway</span>
+            <ShoppingBag className="w-4 h-4 text-[var(--wr-text-secondary)] shrink-0" strokeWidth={1.5} />
+            <span className="truncate">Takeaway</span>
           </button>
 
           <button
             type="button"
             onClick={() => handleQuickOrder('delivery')}
-            className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#F7F4EE] hover:bg-[#EFE9DF] text-[#1F1B16] border border-[#1F1B16]/10 text-[13px] font-medium cursor-pointer transition-colors"
+            className="min-h-[44px] flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-lg bg-[var(--wr-background)] hover:bg-[var(--wr-surface-muted)] text-[var(--wr-text)] border border-[var(--wr-border)] text-[13px] font-medium cursor-pointer transition-colors"
           >
-            <Bike className="w-4 h-4 text-[#5E554A]" strokeWidth={1.5} />
-            <span>New delivery</span>
+            <Bike className="w-4 h-4 text-[var(--wr-text-secondary)] shrink-0" strokeWidth={1.5} />
+            <span className="truncate">Delivery</span>
           </button>
 
           <button
             type="button"
             onClick={() => setIsAddOpen((v) => !v)}
-            className="flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#B45309] hover:bg-[#92400E] text-white text-[13px] font-medium cursor-pointer transition-colors"
+            className="min-h-[44px] flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-lg bg-[var(--wr-primary)] hover:bg-[var(--wr-primary-hover)] text-white text-[13px] font-medium cursor-pointer transition-colors"
           >
-            <Plus className="w-4 h-4" strokeWidth={1.5} />
-            <span>Add table</span>
+            <Plus className="w-4 h-4 shrink-0" strokeWidth={1.5} />
+            <span className="truncate">Add table</span>
           </button>
         </div>
       </div>
 
       {/* Transfer Banner */}
       {transferSourceId && (
-        <div className="bg-[#FDFBF7] border border-[#B45309]/35 rounded-xl px-4 py-2.5 flex items-center justify-between text-[13px] text-[#1F1B16]">
+        <div className="bg-[var(--wr-surface)] border border-[var(--wr-primary)]/40 rounded-xl px-4 py-2.5 flex items-center justify-between gap-2 text-[14px] text-[var(--wr-text)]">
           <span>
             Select an available table to transfer{' '}
             <strong className="font-medium">{tables.find((t) => t.id === transferSourceId)?.name}</strong>
@@ -141,7 +144,7 @@ export const TablesSection: React.FC<TablesSectionProps> = ({ onOpenOrderScreen 
           <button
             type="button"
             onClick={() => setTransferSourceId(null)}
-            className="px-3 py-1 rounded-lg bg-[#F7F4EE] border border-[#1F1B16]/10 text-[12px] font-medium text-[#5E554A] hover:text-[#1F1B16] cursor-pointer transition-colors"
+            className="min-h-[44px] px-3 py-1 rounded-lg bg-[var(--wr-background)] border border-[var(--wr-border)] text-[13px] font-medium text-[var(--wr-text-secondary)] hover:text-[var(--wr-text)] cursor-pointer transition-colors"
           >
             Cancel
           </button>
@@ -152,50 +155,50 @@ export const TablesSection: React.FC<TablesSectionProps> = ({ onOpenOrderScreen 
       {isAddOpen && (
         <form
           onSubmit={handleCreateTable}
-          className="bg-[#FDFBF7] p-4 rounded-xl border border-[#1F1B16]/10 shadow-[0_1px_2px_rgba(0,0,0,0.04)] flex flex-wrap items-end gap-3"
+          className="bg-[var(--wr-surface)] p-4 rounded-xl border border-[var(--wr-border)] shadow-[0_1px_2px_rgba(31,27,22,0.04)] flex flex-wrap items-end gap-3"
         >
-          <div>
-            <label className="block text-[12px] font-medium text-[#5E554A] mb-1">Table name</label>
+          <div className="flex-1 min-w-[140px]">
+            <label className="block text-[12px] font-medium text-[var(--wr-text-secondary)] mb-1">Table name</label>
             <input
               type="text"
               value={newName}
               onChange={(e) => setNewName(e.target.value)}
               placeholder="T-9 or Patio-1"
-              className="h-9 px-3 rounded-lg bg-[#F7F4EE] border border-[#1F1B16]/12 text-[13px] text-[#1F1B16] w-40 focus:outline-none focus:border-[#1F1B16]/30 focus:bg-white transition-colors"
+              className="w-full min-h-[44px] px-3 rounded-lg bg-[var(--wr-background)] border border-[var(--wr-border)] text-[14px] text-[var(--wr-text)] focus:outline-none focus:border-[var(--wr-primary)] focus:bg-[var(--wr-surface)] transition-colors"
               required
             />
           </div>
-          <div>
-            <label className="block text-[12px] font-medium text-[#5E554A] mb-1">Area</label>
+          <div className="flex-1 min-w-[140px]">
+            <label className="block text-[12px] font-medium text-[var(--wr-text-secondary)] mb-1">Area</label>
             <input
               type="text"
               value={newArea}
               onChange={(e) => setNewArea(e.target.value)}
               placeholder="Main Hall"
-              className="h-9 px-3 rounded-lg bg-[#F7F4EE] border border-[#1F1B16]/12 text-[13px] text-[#1F1B16] w-44 focus:outline-none focus:border-[#1F1B16]/30 focus:bg-white transition-colors"
+              className="w-full min-h-[44px] px-3 rounded-lg bg-[var(--wr-background)] border border-[var(--wr-border)] text-[14px] text-[var(--wr-text)] focus:outline-none focus:border-[var(--wr-primary)] focus:bg-[var(--wr-surface)] transition-colors"
             />
           </div>
-          <div>
-            <label className="block text-[12px] font-medium text-[#5E554A] mb-1">Seats</label>
+          <div className="w-24">
+            <label className="block text-[12px] font-medium text-[var(--wr-text-secondary)] mb-1">Seats</label>
             <input
               type="number"
               min={1}
               max={24}
               value={newCapacity}
               onChange={(e) => setNewCapacity(Number(e.target.value) || 4)}
-              className="h-9 px-3 rounded-lg bg-[#F7F4EE] border border-[#1F1B16]/12 text-[13px] font-mono tabular-nums text-[#1F1B16] w-24 focus:outline-none focus:border-[#1F1B16]/30 focus:bg-white transition-colors"
+              className="w-full min-h-[44px] px-3 rounded-lg bg-[var(--wr-background)] border border-[var(--wr-border)] text-[14px] font-mono tabular-nums text-[var(--wr-text)] focus:outline-none focus:border-[var(--wr-primary)] focus:bg-[var(--wr-surface)] transition-colors"
             />
           </div>
           <button
             type="submit"
-            className="h-9 px-4 rounded-lg bg-[#1F1B16] hover:bg-[#342E26] text-[#F7F4EE] text-[13px] font-medium cursor-pointer transition-colors"
+            className="min-h-[44px] px-4 rounded-lg bg-[var(--wr-espresso)] hover:bg-[var(--wr-espresso-soft)] text-[var(--wr-background)] text-[14px] font-medium cursor-pointer transition-colors"
           >
             Save table
           </button>
           <button
             type="button"
             onClick={() => setIsAddOpen(false)}
-            className="h-9 px-3 rounded-lg bg-[#F7F4EE] hover:bg-[#EFE9DF] border border-[#1F1B16]/10 text-[#5E554A] text-[13px] font-medium cursor-pointer transition-colors"
+            className="min-h-[44px] px-3.5 rounded-lg bg-[var(--wr-background)] hover:bg-[var(--wr-surface-muted)] border border-[var(--wr-border)] text-[var(--wr-text-secondary)] text-[14px] font-medium cursor-pointer transition-colors"
           >
             Cancel
           </button>
@@ -203,16 +206,16 @@ export const TablesSection: React.FC<TablesSectionProps> = ({ onOpenOrderScreen 
       )}
 
       {/* Area Filter Tabs */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
+      <div className="flex items-center gap-2 overflow-x-auto touch-scroll pb-1 no-scrollbar">
         {areas.map((area) => (
           <button
             key={area}
             type="button"
             onClick={() => setSelectedArea(area)}
-            className={`px-3 py-1.5 rounded-lg text-[13px] font-medium transition-colors cursor-pointer shrink-0 border ${
+            className={`min-h-[44px] px-3.5 py-1.5 rounded-lg text-[13px] font-medium transition-colors cursor-pointer shrink-0 border ${
               selectedArea === area
-                ? 'bg-[#1F1B16] text-[#F7F4EE] border-[#1F1B16]'
-                : 'bg-[#FDFBF7] text-[#5E554A] border-[#1F1B16]/10 hover:bg-[#EFE9DF] hover:text-[#1F1B16]'
+                ? 'bg-[var(--wr-espresso)] text-[var(--wr-background)] border-[var(--wr-espresso)]'
+                : 'bg-[var(--wr-surface)] text-[var(--wr-text-secondary)] border-[var(--wr-border)] hover:bg-[var(--wr-surface-muted)] hover:text-[var(--wr-text)]'
             }`}
           >
             {area}
@@ -220,16 +223,16 @@ export const TablesSection: React.FC<TablesSectionProps> = ({ onOpenOrderScreen 
         ))}
       </div>
 
-      {/* Tables Grid */}
+      {/* Tables Grid: large color-coded cards (Free, Occupied, KOT Sent / Billed) */}
       {filteredTables.length === 0 ? (
-        <div className="bg-[#FDFBF7] rounded-xl border border-[#1F1B16]/10 p-10 text-center space-y-3">
-          <UtensilsCrossed className="w-6 h-6 text-[#7B7266] mx-auto" strokeWidth={1.5} />
-          <div className="text-[14px] font-medium text-[#1F1B16]">No dining tables configured</div>
-          <p className="text-[12px] text-[#7B7266]">Add a table above or load 8 demo tables</p>
+        <div className="bg-[var(--wr-surface)] rounded-xl border border-[var(--wr-border)] p-10 text-center space-y-3">
+          <UtensilsCrossed className="w-6 h-6 text-[var(--wr-text-muted)] mx-auto" strokeWidth={1.5} />
+          <div className="text-[14px] font-medium text-[var(--wr-text)]">No dining tables configured</div>
+          <p className="text-[13px] text-[var(--wr-text-muted)]">Add a table above or load 8 demo tables</p>
           <button
             type="button"
             onClick={() => void seedDemoTables()}
-            className="px-4 py-2 rounded-lg bg-[#B45309] hover:bg-[#92400E] text-white text-[13px] font-medium cursor-pointer transition-colors"
+            className="min-h-[44px] px-4 py-2 rounded-lg bg-[var(--wr-primary)] hover:bg-[var(--wr-primary-hover)] text-white text-[14px] font-medium cursor-pointer transition-colors"
           >
             Load demo tables
           </button>
@@ -240,66 +243,81 @@ export const TablesSection: React.FC<TablesSectionProps> = ({ onOpenOrderScreen 
           const isOccupied = table.status === 'occupied';
           const isBilled = table.status === 'billed';
           const isAvailable = table.status === 'available';
+          const hasActiveKot = (isOccupied || isBilled) && kots.some(
+            (k) => k.tableId === table.id && k.status !== 'served' && k.status !== 'cancelled'
+          );
 
-          const cardStyle = isOccupied
-            ? 'bg-[#FFFBEB]/80 border-[#B45309]/40 hover:border-[#B45309]'
-            : isBilled
-            ? 'bg-[#F7F4EE] border-[#1F1B16]/25 hover:border-[#1F1B16]/45'
-            : 'bg-[#FDFBF7] border-[#1F1B16]/10 hover:border-[#1F1B16]/25';
+          const cardStyle = isBilled
+            ? 'bg-[var(--wr-surface-muted)]/75 border-[var(--wr-espresso)]/35 hover:border-[var(--wr-espresso)]/60'
+            : hasActiveKot
+            ? 'bg-[#FEF3C7]/65 border-[var(--wr-gold)] hover:border-[var(--wr-primary)]'
+            : isOccupied
+            ? 'bg-[#FFFBEB] border-[var(--wr-primary)]/45 hover:border-[var(--wr-primary)]'
+            : 'bg-[var(--wr-surface)] border-[var(--wr-success)]/25 hover:border-[var(--wr-success)]/60';
 
-          const dotStyle = isOccupied
-            ? 'bg-[#B45309]'
-            : isBilled
-            ? 'bg-[#1F1B16]'
-            : 'bg-[#16A34A]';
+          const dotStyle = isBilled
+            ? 'bg-[var(--wr-espresso)]'
+            : hasActiveKot
+            ? 'bg-[var(--wr-gold)]'
+            : isOccupied
+            ? 'bg-[var(--wr-primary)]'
+            : 'bg-[var(--wr-success)]';
 
-          const statusTextStyle = isOccupied
-            ? 'text-[#B45309]'
-            : isBilled
-            ? 'text-[#1F1B16]'
-            : 'text-[#5E554A]';
+          const statusTextStyle = isBilled
+            ? 'text-[var(--wr-espresso)]'
+            : hasActiveKot || isOccupied
+            ? 'text-[var(--wr-primary)]'
+            : 'text-[var(--wr-success)]';
+
+          const statusLabel = isBilled
+            ? 'Billed'
+            : hasActiveKot
+            ? 'KOT sent'
+            : isOccupied
+            ? 'Occupied'
+            : 'Free';
 
           return (
             <div
               key={table.id}
               onClick={() => void handleSelectTable(table)}
-              className={`relative rounded-xl border p-4 transition-colors cursor-pointer shadow-[0_1px_2px_rgba(0,0,0,0.03)] flex flex-col justify-between min-h-[140px] active:scale-[0.99] ${cardStyle} ${
-                transferSourceId === table.id ? 'ring-2 ring-[#B45309]' : ''
+              className={`relative rounded-xl border p-3.5 sm:p-4 transition-colors cursor-pointer shadow-[0_1px_2px_rgba(31,27,22,0.03)] flex flex-col justify-between min-h-[152px] active:scale-[0.99] ${cardStyle} ${
+                transferSourceId === table.id ? 'ring-2 ring-[var(--wr-primary)]' : ''
               }`}
             >
               <div className="flex items-start justify-between gap-2">
-                <div>
-                  <span className="text-[15px] font-semibold text-[#1F1B16]">{table.name}</span>
-                  <div className="text-[12px] text-[#7B7266]">{table.area}</div>
+                <div className="min-w-0">
+                  <span className="text-[16px] font-semibold text-[var(--wr-text)]">{table.name}</span>
+                  <div className="text-[12px] text-[var(--wr-text-muted)] truncate">{table.area}</div>
                 </div>
-                <span className={`inline-flex items-center gap-1.5 text-[12px] font-medium ${statusTextStyle}`}>
-                  <span className={`w-1.5 h-1.5 rounded-full ${dotStyle}`} />
-                  <span>{isOccupied ? 'Running' : isBilled ? 'Billed' : 'Free'}</span>
+                <span className={`inline-flex items-center gap-1.5 text-[12px] font-medium shrink-0 ${statusTextStyle}`}>
+                  <span className={`w-2 h-2 rounded-full ${dotStyle}`} />
+                  <span>{statusLabel}</span>
                 </span>
               </div>
 
               <div className="my-2 space-y-1">
                 {isOccupied || isBilled ? (
                   <>
-                    <div className="text-[18px] font-semibold font-mono text-[#1F1B16] tabular-nums">
+                    <div className="text-[20px] font-semibold font-mono text-[var(--wr-text)] tabular-nums">
                       ₹{(table.runningTotal || 0).toFixed(0)}
                     </div>
-                    <div className="flex items-center gap-2 text-[12px] text-[#5E554A] tabular-nums">
+                    <div className="flex items-center gap-2 text-[12px] text-[var(--wr-text-secondary)] tabular-nums">
                       <span className="inline-flex items-center gap-1">
-                        <Clock className="w-3.5 h-3.5 text-[#7B7266]" strokeWidth={1.5} />
+                        <Clock className="w-3.5 h-3.5 text-[var(--wr-text-muted)]" strokeWidth={1.5} />
                         {getElapsedMinutes(table.occupiedAt)}m
                       </span>
-                      {table.waiterName && <span className="truncate text-[#7B7266]">{table.waiterName}</span>}
+                      {table.waiterName && <span className="truncate text-[var(--wr-text-muted)]">{table.waiterName}</span>}
                     </div>
                   </>
                 ) : (
-                  <div className="text-[12px] text-[#7B7266] pt-2">
+                  <div className="text-[13px] text-[var(--wr-text-muted)] pt-2">
                     Open check
                   </div>
                 )}
               </div>
 
-              <div className="flex items-center justify-between pt-2.5 border-t border-[#1F1B16]/8 text-[12px] text-[#7B7266]">
+              <div className="flex items-center justify-between pt-2 border-t border-[var(--wr-border)] text-[12px] text-[var(--wr-text-muted)]">
                 <span className="inline-flex items-center gap-1.5 tabular-nums">
                   <Users className="w-3.5 h-3.5" strokeWidth={1.5} />
                   <span>{table.capacity} seats</span>
@@ -311,14 +329,14 @@ export const TablesSection: React.FC<TablesSectionProps> = ({ onOpenOrderScreen 
                       type="button"
                       title="Transfer table"
                       onClick={() => setTransferSourceId(table.id)}
-                      className="p-1.5 rounded-lg hover:bg-[#EFE9DF] text-[#5E554A] hover:text-[#1F1B16] cursor-pointer transition-colors"
+                      className="min-w-[44px] min-h-[44px] -my-2 -mr-1 inline-flex items-center justify-center rounded-lg hover:bg-[var(--wr-surface-muted)] text-[var(--wr-text-secondary)] hover:text-[var(--wr-text)] cursor-pointer transition-colors"
                     >
-                      <ArrowRightLeft className="w-3.5 h-3.5" strokeWidth={1.5} />
+                      <ArrowRightLeft className="w-4 h-4" strokeWidth={1.5} />
                     </button>
                   )}
                   {isBilled && (
-                    <span title="Bill printed" className="p-1.5 text-[#5E554A]">
-                      <Receipt className="w-3.5 h-3.5" strokeWidth={1.5} />
+                    <span title="Bill printed" className="p-1.5 text-[var(--wr-text-secondary)]">
+                      <Receipt className="w-4 h-4" strokeWidth={1.5} />
                     </span>
                   )}
                   {isAvailable && (
@@ -326,9 +344,9 @@ export const TablesSection: React.FC<TablesSectionProps> = ({ onOpenOrderScreen 
                       type="button"
                       title="Remove table"
                       onClick={() => void deleteTable(table.id)}
-                      className="p-1.5 rounded-lg hover:bg-rose-50 text-[#7B7266] hover:text-rose-700 cursor-pointer transition-colors"
+                      className="min-w-[44px] min-h-[44px] -my-2 -mr-1 inline-flex items-center justify-center rounded-lg hover:bg-rose-50 text-[var(--wr-text-muted)] hover:text-[var(--wr-danger)] cursor-pointer transition-colors"
                     >
-                      <Trash2 className="w-3.5 h-3.5" strokeWidth={1.5} />
+                      <Trash2 className="w-4 h-4" strokeWidth={1.5} />
                     </button>
                   )}
                 </div>
