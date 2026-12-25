@@ -27,8 +27,8 @@ const LOCKOUT_MS = 60_000;
 const RL_STORAGE_KEY = 'webrajya_login_rl';
 const DEVICE_ACTIVE_USER_KEY = 'webrajya_device_active_user';
 const REMEMBER_DEVICE_KEY = 'webrajya_remember_device';
-// SHA-256('webrajya_pos_v1:7410852')
-const DEFAULT_ADMIN_HASH = '0c97ca9ae7626bacd5c02bf1b64715c1f8f5018828fc3ff7c2186cc4a3848283';
+// SHA-256('webrajya_pos_v1:162105')
+const DEFAULT_ADMIN_HASH = 'c6a8d806d65d5370dc7012affa63f87f1993e79e37b09ea940314aadfd9e074d';
 
 export interface DeviceActiveUserLock {
   userId: string;
