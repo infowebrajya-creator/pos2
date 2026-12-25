@@ -27,6 +27,7 @@ END $$;
 
 -- 2. AUTOMATIC DATA RETENTION & PRUNING PROCEDURE
 -- Prevents database storage from growing towards the 500 MB Free Tier limit.
+DROP FUNCTION IF EXISTS public.prune_old_records();
 CREATE OR REPLACE FUNCTION public.prune_old_records()
 RETURNS JSONB AS $$
 DECLARE

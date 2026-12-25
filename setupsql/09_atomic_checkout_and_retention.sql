@@ -158,6 +158,7 @@ GRANT EXECUTE ON FUNCTION public.complete_sale_atomic(JSONB, JSONB, JSONB, JSONB
 
 -- 2. ENHANCED AUTOMATIC DATA RETENTION & PRUNING PROCEDURE
 -- Prunes old audit_logs (>45d), draft quotations (>90d), and old stock_movements (>180d)
+DROP FUNCTION IF EXISTS public.prune_old_records();
 CREATE OR REPLACE FUNCTION public.prune_old_records()
 RETURNS JSONB AS $$
 DECLARE
