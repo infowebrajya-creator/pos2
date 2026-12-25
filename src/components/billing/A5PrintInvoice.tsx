@@ -114,6 +114,7 @@ export const A5PrintInvoice: React.FC<A5PrintInvoiceProps> = ({ invoice, shopPro
         color: '#000000',
         fontFamily: 'Arial, "Helvetica Neue", Helvetica, sans-serif',
         fontSize: '8px',
+        fontWeight: 700,
         lineHeight: 1.15,
         display: 'flex',
         flexDirection: 'column',

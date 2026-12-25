@@ -43,28 +43,104 @@ export const Modal: React.FC<ModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-[#172B4D]/50 backdrop-blur-xs animate-in fade-in duration-150">
-      <div 
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-[#1F1B16]/50 backdrop-blur-xs animate-in fade-in duration-150"
+      onClick={onClose}
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
         className={clsx(
-          'w-full bg-white border border-[#D8E1EC] rounded-xl shadow-xl overflow-hidden flex flex-col max-h-[94vh] sm:max-h-[90vh]',
+          'w-full bg-[var(--wr-surface)] border border-[var(--wr-border)] rounded-xl shadow-xl overflow-hidden flex flex-col max-h-[94vh] sm:max-h-[90vh]',
           maxWidthClasses[maxWidth]
         )}
       >
-        <div className="flex items-center justify-between px-4 py-3 sm:px-6 sm:py-4 border-b border-[#D8E1EC] bg-[#F5F9FF] sticky top-0 z-10">
-          <div>
-            <h3 className="text-sm sm:text-base font-extrabold text-[#172B4D] flex items-center gap-2">{title}</h3>
-            {subtitle && <p className="text-[11px] sm:text-xs text-[#64748B] mt-0.5">{subtitle}</p>}
+        <div className="flex items-center justify-between gap-3 px-4 py-3 sm:px-6 sm:py-3.5 border-b border-[var(--wr-border)] bg-[var(--wr-background)] sticky top-0 z-10">
+          <div className="min-w-0">
+            <h3 className="text-[15px] sm:text-[16px] font-semibold text-[var(--wr-text)] flex items-center gap-2">
+              {title}
+            </h3>
+            {subtitle && (
+              <p className="text-[12px] font-normal text-[var(--wr-text-muted)] mt-0.5">{subtitle}</p>
+            )}
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="p-1 text-[#64748B] hover:text-[#172B4D] rounded-lg hover:bg-white transition-colors border border-transparent hover:border-[#D8E1EC]"
+            className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center text-[var(--wr-text-muted)] hover:text-[var(--wr-text)] rounded-lg hover:bg-[var(--wr-surface-muted)] transition-colors cursor-pointer shrink-0"
             title="Close (Esc)"
+            aria-label="Close"
           >
-            <X className="w-5 h-5" />
+            <X className="w-5 h-5" strokeWidth={1.5} />
           </button>
         </div>
 
-        <div className="p-3.5 sm:p-6 overflow-y-auto flex-1 bg-white text-[#172B4D]">
+        <div className="p-4 sm:p-6 overflow-y-auto flex-1 bg-[var(--wr-surface)] text-[14px] text-[var(--wr-text)]">
+          {children}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+interface BottomSheetProps {
+  isOpen: boolean;
+  onClose: () => void;
+  title?: string;
+  subtitle?: string;
+  children: React.ReactNode;
+}
+
+export const BottomSheet: React.FC<BottomSheetProps> = ({
+  isOpen,
+  onClose,
+  title,
+  subtitle,
+  children
+}) => {
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && isOpen) {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
+
+  if (!isOpen) return null;
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-end justify-center bg-[#1F1B16]/50 backdrop-blur-xs animate-in fade-in duration-150"
+      onClick={onClose}
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="w-full max-w-2xl bg-[var(--wr-surface)] border-t border-[var(--wr-border)] rounded-t-2xl shadow-2xl overflow-hidden flex flex-col max-h-[88vh]"
+      >
+        {(title || subtitle) && (
+          <div className="flex items-center justify-between gap-3 px-4 py-3 border-b border-[var(--wr-border)] bg-[var(--wr-background)] shrink-0">
+            <div className="min-w-0">
+              {title && (
+                <h3 className="text-[15px] font-semibold text-[var(--wr-text)] truncate">{title}</h3>
+              )}
+              {subtitle && (
+                <p className="text-[12px] font-normal text-[var(--wr-text-muted)] mt-0.5 truncate">
+                  {subtitle}
+                </p>
+              )}
+            </div>
+            <button
+              type="button"
+              onClick={onClose}
+              className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center text-[var(--wr-text-muted)] hover:text-[var(--wr-text)] rounded-lg hover:bg-[var(--wr-surface-muted)] transition-colors cursor-pointer shrink-0"
+              aria-label="Close"
+            >
+              <X className="w-5 h-5" strokeWidth={1.5} />
+            </button>
+          </div>
+        )}
+        <div className="p-4 overflow-y-auto flex-1 bg-[var(--wr-surface)] text-[14px] text-[var(--wr-text)] safe-area-pb">
           {children}
         </div>
       </div>

@@ -55,6 +55,7 @@ export const Thermal80mmInvoice: React.FC<Thermal80mmInvoiceProps> = ({
         color: '#000000',
         fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Courier New", Courier, monospace, Arial, sans-serif',
         fontSize: '11px',
+        fontWeight: 700,
         lineHeight: 1.25,
         padding: '12px 10px',
         margin: '0 auto',

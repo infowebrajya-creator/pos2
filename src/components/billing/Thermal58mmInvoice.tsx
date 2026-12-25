@@ -36,6 +36,7 @@ export const Thermal58mmInvoice: React.FC<Thermal58mmInvoiceProps> = ({
         color: '#000000',
         fontFamily: 'monospace, -apple-system, sans-serif',
         fontSize: '9.5px',
+        fontWeight: 700,
         lineHeight: 1.2,
         padding: '8px 6px',
         margin: '0 auto',
