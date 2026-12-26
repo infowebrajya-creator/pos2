@@ -1050,8 +1050,27 @@ export const SalesSection: React.FC<SalesSectionProps> = ({ onToast, onNavigateT
               )}
             </div>
 
-            {/* Item Table */}
-            <div className="overflow-x-auto border border-[#1F1B16]/12 rounded-lg bg-[#FDFBF7]">
+            {/* Mobile Compact Item List (< md) */}
+            <div className="md:hidden bg-[#F7F5F0] border border-[#E5E3DC] rounded-2xl divide-y divide-[#E5E3DC] overflow-hidden">
+              {selectedInvoice.items.map((item, idx) => (
+                <div key={item.id || idx} className="px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs">
+                  <div className="min-w-0">
+                    <div className="font-semibold text-[#1C1C1E] truncate">
+                      {item.productName} × {item.qty}
+                    </div>
+                    <div className="text-[11px] text-[#5C5C61]">
+                      ₹{item.unitRate.toFixed(0)} each
+                    </div>
+                  </div>
+                  <div className="font-mono font-bold text-[#012D1D] shrink-0">
+                    ₹{item.totalAmount.toFixed(2)}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Desktop Item Table (>= md) */}
+            <div className="hidden md:block overflow-x-auto border border-[#1F1B16]/12 rounded-lg bg-[#FDFBF7]">
               <table className="w-full border-collapse text-left text-[11px]">
                 <thead className="bg-[#F7F4EE] text-[#1F1B16] uppercase font-bold border-b border-[#1F1B16]/12">
                   <tr>
