@@ -67,6 +67,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
   const { syncInvoicesWithSupabase: syncInvoices } = useSalesStore();
 
   const [activeTab, setActiveTab] = useState<'general' | 'staff' | 'shop' | 'billing' | 'print' | 'backup' | 'sound' | 'shortcuts' | 'docs' | null>(null);
+  const [printSubTab, setPrintSubTab] = useState<'paper' | 'remote' | 'layout' | 'kot'>('paper');
   const [soundOn, setSoundOn] = useState<boolean>(() => isSoundEnabled());
   const [isSetPinModalOpen, setIsSetPinModalOpen] = useState(false);
   const [currentPinInput, setCurrentPinInput] = useState('');
@@ -1799,7 +1800,32 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
         )}
 
         {activeTab === 'print' && (
-          <form onSubmit={handleSavePrintSettings} className="max-w-3xl space-y-6">
+          <form onSubmit={handleSavePrintSettings} className="max-w-5xl space-y-5">
+            {/* Clean 4-Tab Print Sub-Navigation */}
+            <div className="flex flex-wrap items-center gap-1.5 p-1.5 bg-[#F7F4EE] border border-[#1F1B16]/12 rounded-2xl">
+              {[
+                { id: 'paper' as const, label: '1. Paper & Printer' },
+                { id: 'remote' as const, label: '2. Phone-to-PC Print' },
+                { id: 'layout' as const, label: '3. Bill & Token Layout' },
+                { id: 'kot' as const, label: `4. KOT Print${billingForm.enableKotSystem === true ? '' : ' (OFF)'}` }
+              ].map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setPrintSubTab(tab.id)}
+                  className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                    printSubTab === tab.id
+                      ? 'bg-[#1F1B16] text-white shadow-xs'
+                      : 'text-[#5E554A] hover:text-[#1F1B16] hover:bg-white/70'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+
+            {printSubTab === 'paper' && (
+            <div className="space-y-6">
             <div>
               <h3 className="text-sm font-semibold text-[#1F1B16] uppercase tracking-wider border-b border-[#1F1B16]/12 pb-2 mb-3">
                 Default Invoice Paper Size & Format
@@ -2250,9 +2276,14 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
                   </button>
                 </div>
               </div>
+            </div>
+            </div>
+            )}
 
+            {printSubTab === 'remote' && (
+              <div className="space-y-4">
               {/* Phone-to-PC Remote Silent Printing (Cloud Relay over Wi-Fi / Internet) */}
-              <div className="p-4 bg-[#FFFBEB] border border-[#E5AD45]/40 rounded-2xl space-y-3 mt-3 shadow-xs">
+              <div className="p-4 bg-[#FFFBEB] border border-[#E5AD45]/40 rounded-2xl space-y-3 shadow-xs">
                 <div className="flex items-start gap-2.5 pb-2 border-b border-[#E5AD45]/25">
                   <div className="p-2 rounded-xl bg-[#B45309] text-white shrink-0">
                     <Wifi className="w-5 h-5" />
@@ -2349,7 +2380,11 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
                   </button>
                 </div>
               </div>
+              </div>
+            )}
 
+            {printSubTab === 'paper' && (
+              <div className="space-y-4">
               {/* Windows Local Silent Print Bridge (127.0.0.1:9191) */}
               <div className="p-4 bg-[#F0FDF4] border border-emerald-200 rounded-2xl space-y-3 mt-3 shadow-xs">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-emerald-100">
@@ -2488,55 +2523,30 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
                 </div>
               )}
             </div>
+            )}
 
-            <div>
-              <h3 className="text-sm font-semibold text-[#1F1B16] uppercase tracking-wider border-b border-[#1F1B16]/12 pb-2 mb-3">
-                Print Content & Template Elements
-              </h3>
-
-              <div className="space-y-3">
-                <label className="flex items-center gap-3 p-3 bg-[#F7F4EE] border border-[#1F1B16]/12 rounded-lg cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={printForm.showGstBreakdown}
-                    onChange={(e) => setPrintForm({ ...printForm, showGstBreakdown: e.target.checked })}
-                    className="rounded border-[#1F1B16]/12 text-[#B45309] focus:ring-[#2563EB]"
-                  />
-                  <div>
-                    <div className="font-bold text-[#1F1B16]">Show Tax Breakdown Table</div>
-                    <div className="text-[11px] text-[#7B7266]">Includes CGST + SGST or IGST tax slab columns on printed invoice</div>
+            {(printSubTab === 'layout' || printSubTab === 'kot') && (
+            <div className="space-y-5">
+            {printSubTab === 'kot' && billingForm.enableKotSystem !== true && (
+              <div className="p-5 bg-[#F7F4EE] border border-[#1F1B16]/12 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <div className="text-sm font-semibold text-[#1F1B16]">KOT System is Currently OFF</div>
+                  <div className="text-xs text-[#7B7266] mt-0.5">
+                    Turn ON &quot;KOT System (Kitchen Order Tickets)&quot; in General Settings to customise and preview Kitchen KOT slips.
                   </div>
-                </label>
-
-                <label className="flex items-center gap-3 p-3 bg-[#F7F4EE] border border-[#1F1B16]/12 rounded-lg cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={printForm.showBankDetails}
-                    onChange={(e) => setPrintForm({ ...printForm, showBankDetails: e.target.checked })}
-                    className="rounded border-[#1F1B16]/12 text-[#B45309] focus:ring-[#2563EB]"
-                  />
-                  <div>
-                    <div className="font-bold text-[#1F1B16]">Include Bank & UPI QR Payment Info</div>
-                    <div className="text-[11px] text-[#7B7266]">Prints bank account, IFSC, UPI ID and scan-and-pay details</div>
-                  </div>
-                </label>
-
-                <label className="flex items-center gap-3 p-3 bg-[#F7F4EE] border border-[#1F1B16]/12 rounded-lg cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={printForm.showTerms}
-                    onChange={(e) => setPrintForm({ ...printForm, showTerms: e.target.checked })}
-                    className="rounded border-[#1F1B16]/12 text-[#B45309] focus:ring-[#2563EB]"
-                  />
-                  <div>
-                    <div className="font-bold text-[#1F1B16]">Print Terms & Conditions Footer</div>
-                    <div className="text-[11px] text-[#7B7266]">Include return policy & jurisdiction terms</div>
-                  </div>
-                </label>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('general')}
+                  className="px-4 py-2 bg-[#1F1B16] text-white rounded-xl text-xs font-semibold shrink-0 cursor-pointer"
+                >
+                  Open General Settings
+                </button>
               </div>
-            </div>
+            )}
 
             {/* Restaurant Bill, KOT & Token Print Customization */}
+            {(printSubTab === 'layout' || billingForm.enableKotSystem === true) && (
             <div className="p-4 bg-[#FAF8F5] border border-[#1F1B16]/12 rounded-xl space-y-4">
               <div className="border-b border-[#1F1B16]/12 pb-2">
                 <h3 className="text-sm font-semibold text-[#1F1B16] uppercase tracking-wider">
@@ -2798,6 +2808,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
                   { key: 'billShowPaidLine' as const, label: 'Bill: Paid Amount Line', defaultOn: false },
                   { key: 'billShowAmountInWords' as const, label: 'Bill: Amount in Words', defaultOn: false },
                   { key: 'billShowMrpSavings' as const, label: 'Bill: You Saved on MRP', defaultOn: false },
+                  { key: 'showGstBreakdown' as const, label: 'Bill: Tax Breakdown Table', defaultOn: false },
                   { key: 'showBankDetails' as const, label: 'Bill: UPI / Bank Details', defaultOn: false },
                   { key: 'showTerms' as const, label: 'Bill: Terms & Conditions', defaultOn: false },
                   ...(billingForm.enableKotSystem === true
@@ -3024,6 +3035,9 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
                 );
               })()}
             </div>
+            )}
+            </div>
+            )}
 
               <button
                 type="submit"
