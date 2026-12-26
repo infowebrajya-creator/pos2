@@ -4,7 +4,7 @@ import {
   Save, AlertTriangle, Wifi, WifiOff, CheckCircle2, Printer, Download,
   IndianRupee, QrCode, Keyboard, X, RotateCcw, ScanBarcode, Zap, Info, Truck,
   UtensilsCrossed, ChefHat, Bike, Minus, CreditCard, Wallet, Receipt,
-  ChevronDown, ChevronUp, Percent, Tag
+  ChevronDown, ChevronUp, Percent, Tag, Star
 } from 'lucide-react';
 import { getFoodCategoryVisual } from '../../data/restaurantMenuSeed';
 import { WINDOWS_EXE_URL } from '../../utils/constants';
@@ -118,19 +118,38 @@ export const BillingSection: React.FC<BillingSectionProps> = ({ isActiveTab = tr
           .map((p) => (p.category || 'MENU').toUpperCase())
       )
     );
-    return ['ALL', ...cats];
+    return ['ALL', 'FAVORITES', ...cats];
   }, [products]);
+
+  const favoriteProductIds = useMemo(
+    () => new Set(billingSettings?.favoriteProductIds || []),
+    [billingSettings?.favoriteProductIds]
+  );
+
+  const toggleFavoriteProduct = async (productId: string) => {
+    const current = billingSettings?.favoriteProductIds || [];
+    const exists = current.includes(productId);
+    const next = exists ? current.filter((id) => id !== productId) : [...current, productId];
+    await useSettingsStore.getState().saveBillingSettings({
+      ...billingSettings,
+      favoriteProductIds: next
+    });
+  };
 
   const filteredMenuTiles = useMemo(() => {
     const q = tileFilter.trim().toLowerCase();
     return products.filter((p) => {
       if (p.isActive === false || p.isRawMaterial) return false;
       if (vegOnly && p.foodType !== 'veg' && p.foodType !== 'beverage') return false;
-      if (menuCategory !== 'ALL' && (p.category || 'MENU').toUpperCase() !== menuCategory) return false;
+      if (menuCategory === 'FAVORITES') {
+        if (!favoriteProductIds.has(p.id)) return false;
+      } else if (menuCategory !== 'ALL' && (p.category || 'MENU').toUpperCase() !== menuCategory) {
+        return false;
+      }
       if (q && !p.name.toLowerCase().includes(q) && !(p.sku || '').toLowerCase().includes(q)) return false;
       return true;
     });
-  }, [products, menuCategory, vegOnly, tileFilter]);
+  }, [products, menuCategory, vegOnly, tileFilter, favoriteProductIds]);
   const [kgInput, setKgInput] = useState<string>('1');
 
   // Connection Status
@@ -318,8 +337,22 @@ export const BillingSection: React.FC<BillingSectionProps> = ({ isActiveTab = tr
     }
   };
 
+  const [parcelOption, setParcelOption] = useState<'none' | 'plate1' | 'plate2'>('none');
+  const parcelCharge1 = Math.max(0, Number(billingSettings?.parcelCharge1Plate ?? 5));
+  const parcelCharge2 = Math.max(0, Number(billingSettings?.parcelCharge2Plates ?? 10));
+  const autoPrintOnPay = billingSettings?.autoPrintOnPaymentSelect === true;
+
   const isGstEnabled = invoiceType === 'gst';
-  const deliveryPackingFee = orderType === 'delivery' && items.length > 0
+  const selectedParcelFee = items.length > 0
+    ? parcelOption === 'plate1'
+      ? parcelCharge1
+      : parcelOption === 'plate2'
+      ? parcelCharge2
+      : 0
+    : 0;
+  const deliveryPackingFee = selectedParcelFee > 0
+    ? selectedParcelFee
+    : orderType === 'delivery' && items.length > 0
     ? Math.max(0, Number(billingSettings?.deliveryPackingCharge ?? 10))
     : 0;
   const effectiveFreightAmount = freightAmount + deliveryPackingFee;
@@ -916,6 +949,7 @@ export const BillingSection: React.FC<BillingSectionProps> = ({ isActiveTab = tr
       const itemCount = items.length;
       const refundAmt = totals.netPayable;
       clearBill();
+      setParcelOption('none');
       setCashTenderedInput('');
       setOnlineTenderedInput('');
       playCashChime();
@@ -1080,6 +1114,7 @@ export const BillingSection: React.FC<BillingSectionProps> = ({ isActiveTab = tr
         void useKotStore.getState().closeTableKots(tableId);
       }
       clearBill();
+      setParcelOption('none');
 
       playCashChime();
       onToast(
@@ -1175,6 +1210,7 @@ export const BillingSection: React.FC<BillingSectionProps> = ({ isActiveTab = tr
       setOnlineTenderedInput('');
       setKeepChangeInWallet(false);
       clearBill();
+      setParcelOption('none');
       playCashChime();
       onToast(
         'success',
@@ -1266,6 +1302,7 @@ export const BillingSection: React.FC<BillingSectionProps> = ({ isActiveTab = tr
       }
 
       clearBill();
+      setParcelOption('none');
       playCashChime();
 
       if (shouldPrint) {
@@ -1359,6 +1396,7 @@ export const BillingSection: React.FC<BillingSectionProps> = ({ isActiveTab = tr
     onF11_ClearBill: () => {
       if (items.length > 0) {
         clearBill();
+      setParcelOption('none');
         onToast('info', 'Bill Cleared', 'Cart has been emptied.');
       }
     },
@@ -1491,6 +1529,28 @@ export const BillingSection: React.FC<BillingSectionProps> = ({ isActiveTab = tr
             </div>
           </div>
 
+          {/* Parcel Charge Selector (1 Plate / 2 Plates) */}
+          <div className="grid grid-cols-3 gap-1.5 bg-white p-1.5 rounded-2xl border border-slate-200/70">
+            {([
+              { id: 'none' as const, label: 'No Parcel' },
+              { id: 'plate1' as const, label: `1 Plate ₹${parcelCharge1}` },
+              { id: 'plate2' as const, label: `2 Plates ₹${parcelCharge2}` },
+            ]).map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => setParcelOption(opt.id)}
+                className={`min-h-[38px] rounded-xl text-[12px] font-semibold cursor-pointer transition-colors ${
+                  parcelOption === opt.id
+                    ? 'bg-[#111827] text-white'
+                    : 'bg-[#F2F2F7] text-[#6B7280]'
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+
           {/* Primary Payment Mode Pills: UPI, Cash, Card */}
           <div className="grid grid-cols-3 gap-2">
             {([
@@ -1503,7 +1563,7 @@ export const BillingSection: React.FC<BillingSectionProps> = ({ isActiveTab = tr
                 <button
                   key={pm.id}
                   type="button"
-                  disabled={items.length === 0}
+                  disabled={items.length === 0 || isSubmitting}
                   onClick={() => {
                     setPaymentMode(pm.id);
                     if (pm.id === 'cash') {
@@ -1513,8 +1573,18 @@ export const BillingSection: React.FC<BillingSectionProps> = ({ isActiveTab = tr
                       setOnlineTenderedInput(String(finalPayableAfterWallet));
                       setCashTenderedInput('0');
                     }
+                    if (autoPrintOnPay) {
+                      setIsMobileOrderSheetOpen(false);
+                      void handleConfirmSaveBill(finalPayableAfterWallet, true, undefined, {
+                        mode: pm.id,
+                        paidAmount: finalPayableAfterWallet,
+                        balanceAmount: 0,
+                        cashAmount: pm.id === 'cash' ? finalPayableAfterWallet : 0,
+                        upiAmount: pm.id === 'upi' ? finalPayableAfterWallet : 0,
+                      });
+                    }
                   }}
-                  className={`min-h-[44px] rounded-full text-[14px] font-semibold transition-colors cursor-pointer border ${
+                  className={`min-h-[44px] rounded-full text-[14px] font-semibold transition-colors cursor-pointer border disabled:opacity-45 ${
                     isSelected
                       ? 'bg-[#0066FF] text-white border-[#0066FF] shadow-xs'
                       : 'bg-white text-[#111827] border-slate-200/80'
@@ -1934,6 +2004,7 @@ export const BillingSection: React.FC<BillingSectionProps> = ({ isActiveTab = tr
                       disabled={items.length === 0}
                       onClick={() => {
                         clearBill();
+      setParcelOption('none');
                         setIsMobileOrderSheetOpen(false);
                       }}
                       className="min-h-[44px] px-3 rounded-xl bg-[#FEE2E2] text-[13px] font-medium text-[#DC2626] cursor-pointer disabled:opacity-45"
@@ -1962,14 +2033,14 @@ export const BillingSection: React.FC<BillingSectionProps> = ({ isActiveTab = tr
           </button>
           <button
             type="button"
-            disabled={items.length === 0 || isSubmitting}
+            disabled={items.length === 0 || isSubmitting || autoPrintOnPay}
             onClick={() => {
               setIsMobileOrderSheetOpen(false);
               handleConfirmSaveBill(totals.netPayable, true);
             }}
-            className="w-full min-h-[50px] rounded-full bg-white border border-slate-200/90 disabled:opacity-45 text-[#0066FF] text-[15px] font-semibold flex items-center justify-center cursor-pointer"
+            className="w-full min-h-[50px] rounded-full bg-white border border-slate-200/90 disabled:opacity-45 text-[#0066FF] text-[15px] font-semibold flex items-center justify-center cursor-pointer disabled:cursor-not-allowed"
           >
-            Print {paperFormatLabel} receipt
+            {autoPrintOnPay ? 'Print disabled (Auto-print ON)' : `Print ${paperFormatLabel} receipt`}
           </button>
         </div>
       </div>
@@ -2349,6 +2420,29 @@ export const BillingSection: React.FC<BillingSectionProps> = ({ isActiveTab = tr
 
       {/* Check Footer: Totals, Payment Mode & Primary Action (Always visible while cart scrolls) */}
       <div className={`border-t border-[var(--wr-border)] bg-[var(--wr-background)]/95 ${isSheet ? 'px-3 py-2 space-y-1.5' : 'p-4 space-y-2.5'} shrink-0`}>
+        {/* Parcel Charge 1-Tap Selector (1 Plate / 2 Plates) */}
+        {items.length > 0 && (
+          <div className="grid grid-cols-3 gap-1">
+            {([
+              { id: 'none' as const, label: 'No Parcel' },
+              { id: 'plate1' as const, label: `1 Plate ₹${parcelCharge1}` },
+              { id: 'plate2' as const, label: `2 Plates ₹${parcelCharge2}` },
+            ]).map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => setParcelOption(opt.id)}
+                className={`min-h-[34px] px-2 rounded-lg text-[11px] font-medium border cursor-pointer transition-colors whitespace-nowrap ${
+                  parcelOption === opt.id
+                    ? 'bg-[var(--wr-espresso)] text-[var(--wr-background)] border-[var(--wr-espresso)]'
+                    : 'bg-[var(--wr-surface)] text-[var(--wr-text-secondary)] border-[var(--wr-border)] hover:text-[var(--wr-text)]'
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+        )}
         {isSheet ? (
           <div className="flex items-baseline justify-between gap-2">
             <div className="min-w-0">
@@ -2429,6 +2523,16 @@ export const BillingSection: React.FC<BillingSectionProps> = ({ isActiveTab = tr
                   } else {
                     setCashTenderedInput('0');
                     setOnlineTenderedInput('0');
+                  }
+                  if (autoPrintOnPay && (pm.id === 'cash' || pm.id === 'upi' || pm.id === 'card')) {
+                    setIsMobileOrderSheetOpen(false);
+                    void handleConfirmSaveBill(finalPayableAfterWallet, true, undefined, {
+                      mode: pm.id,
+                      paidAmount: finalPayableAfterWallet,
+                      balanceAmount: 0,
+                      cashAmount: pm.id === 'cash' ? finalPayableAfterWallet : 0,
+                      upiAmount: pm.id === 'upi' ? finalPayableAfterWallet : 0,
+                    });
                   }
                 }}
                 className={`${isSheet ? 'min-h-[40px] py-1' : 'min-h-[44px] py-1.5'} flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1 px-1 rounded-lg text-[12px] font-medium border cursor-pointer transition-colors disabled:opacity-45 whitespace-nowrap ${
@@ -2627,12 +2731,14 @@ export const BillingSection: React.FC<BillingSectionProps> = ({ isActiveTab = tr
               setIsMobileOrderSheetOpen(false);
               handleConfirmSaveBill(totals.netPayable, true);
             }}
-            disabled={items.length === 0 || isSubmitting}
-            className="flex-1 min-h-[48px] bg-[var(--wr-primary)] hover:bg-[var(--wr-primary-hover)] disabled:opacity-45 text-white rounded-lg text-[14px] font-medium flex items-center justify-center gap-2 transition-colors cursor-pointer"
+            disabled={items.length === 0 || isSubmitting || autoPrintOnPay}
+            className="flex-1 min-h-[48px] bg-[var(--wr-primary)] hover:bg-[var(--wr-primary-hover)] disabled:opacity-45 disabled:cursor-not-allowed text-white rounded-lg text-[14px] font-medium flex items-center justify-center gap-2 transition-colors cursor-pointer"
           >
             <Printer className="w-4 h-4" strokeWidth={1.5} />
-            <span>Print bill</span>
-            <kbd className="hidden lg:inline-block px-1.5 py-0.5 rounded bg-white/15 text-[10px] font-mono">F9</kbd>
+            <span>{autoPrintOnPay ? 'Auto-print ON' : 'Print bill'}</span>
+            {!autoPrintOnPay && (
+              <kbd className="hidden lg:inline-block px-1.5 py-0.5 rounded bg-white/15 text-[10px] font-mono">F9</kbd>
+            )}
           </button>
         </div>
       </div>
@@ -2748,6 +2854,8 @@ export const BillingSection: React.FC<BillingSectionProps> = ({ isActiveTab = tr
             const isSelected = menuCategory === cat;
             const label = cat === 'ALL'
               ? 'All'
+              : cat === 'FAVORITES'
+              ? '★ Favourites'
               : cat.toLowerCase().replace(/\b\w/g, (ch) => ch.toUpperCase());
             return (
               <button
@@ -2909,6 +3017,8 @@ export const BillingSection: React.FC<BillingSectionProps> = ({ isActiveTab = tr
                 const isSelected = menuCategory === cat;
                 const label = cat === 'ALL'
                   ? 'All'
+                  : cat === 'FAVORITES'
+                  ? '★ Favourites'
                   : cat.toLowerCase().replace(/\b\w/g, (ch) => ch.toUpperCase());
                 return (
                   <button
@@ -3014,8 +3124,21 @@ export const BillingSection: React.FC<BillingSectionProps> = ({ isActiveTab = tr
 
                       {/* Mobile Page 2 Dish Tile */}
                       <div className="flex md:hidden flex-col justify-between flex-1 p-3.5 gap-1">
-                        <div className="text-[15px] font-semibold text-[#111827] leading-snug line-clamp-2">
-                          {dishTitle}
+                        <div className="flex items-start justify-between gap-1">
+                          <div className="text-[15px] font-semibold text-[#111827] leading-snug line-clamp-2 flex-1">
+                            {dishTitle}
+                          </div>
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              void toggleFavoriteProduct(prod.id);
+                            }}
+                            className="p-1 -mr-1 -mt-1 rounded-full text-[#9CA3AF] hover:text-[#F59E0B] cursor-pointer shrink-0"
+                            aria-label={`Toggle favourite ${dishTitle}`}
+                          >
+                            <Star className={`w-4 h-4 ${favoriteProductIds.has(prod.id) ? 'fill-[#F59E0B] text-[#F59E0B]' : ''}`} />
+                          </button>
                         </div>
                         <div className="text-[14px] text-[#6B7280] tabular-nums">
                           ₹{prod.saleRate.toFixed(0)}
@@ -3053,11 +3176,22 @@ export const BillingSection: React.FC<BillingSectionProps> = ({ isActiveTab = tr
                             </span>
                             <span className="text-[11px] sm:text-[12px] text-[var(--wr-text-muted)] truncate">{catTitle}</span>
                           </div>
-                          {existing && (
+                          {existing ? (
                             <span className="shrink-0 px-1.5 py-0.5 rounded bg-[var(--wr-primary)] text-white text-[11px] font-mono font-medium tabular-nums">
                               ×{existing.qty}
                             </span>
-                          )}
+                          ) : null}
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              void toggleFavoriteProduct(prod.id);
+                            }}
+                            className="p-1 -mr-1 -my-1 rounded-full text-[var(--wr-text-muted)] hover:text-[#F59E0B] cursor-pointer shrink-0"
+                            aria-label={`Toggle favourite ${dishTitle}`}
+                          >
+                            <Star className={`w-3.5 h-3.5 ${favoriteProductIds.has(prod.id) ? 'fill-[#F59E0B] text-[#F59E0B]' : ''}`} />
+                          </button>
                         </div>
 
                         <div className="text-[13px] sm:text-[14px] font-medium text-[var(--wr-text)] leading-tight line-clamp-2">
@@ -3483,6 +3617,7 @@ export const BillingSection: React.FC<BillingSectionProps> = ({ isActiveTab = tr
               <div
                 onClick={() => {
                   clearBill();
+      setParcelOption('none');
                   setIsShortcutsDrawerOpen(false);
                 }}
                 className="p-2.5 bg-[#F8FAFC] hover:bg-rose-50/70 border border-[#E2E8F0] hover:border-rose-300 rounded-xl flex items-center justify-between cursor-pointer transition-all group"

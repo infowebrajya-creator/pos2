@@ -1134,6 +1134,14 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
                   checked: billingForm.enableTokenSystem === true,
                   onLabel: 'ON',
                   offLabel: 'OFF'
+                },
+                {
+                  key: 'autoPrintOnPaymentSelect' as const,
+                  title: '1-Tap Payment Auto-Print (KOT & Bill)',
+                  desc: 'Tapping Cash, UPI, or Card immediately prints KOT + Bill and disables the separate Print bill button.',
+                  checked: billingForm.autoPrintOnPaymentSelect === true,
+                  onLabel: 'ON',
+                  offLabel: 'OFF'
                 }
               ].map((item) => (
                 <div key={item.key} className="px-4 py-3.5 flex items-center justify-between gap-4 hover:bg-[#F7F4EE] transition-colors">
@@ -1161,6 +1169,51 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
                   </label>
                 </div>
               ))}
+
+              {/* Two Editable Parcel Charge Options (1 Plate / 2 Plates) */}
+              <div className="px-4 py-3.5 flex flex-wrap items-center justify-between gap-4 hover:bg-[#F7F4EE] transition-colors">
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="text-sm font-semibold text-[#1F1B16]">Parcel Charge Options (1 Plate / 2 Plates)</span>
+                    <span className="text-[10px] px-2 py-0.5 rounded-full font-bold uppercase bg-amber-50 text-amber-800 border border-amber-200">
+                      ₹{Math.max(0, Number(billingForm.parcelCharge1Plate ?? 5))} / ₹{Math.max(0, Number(billingForm.parcelCharge2Plates ?? 10))}
+                    </span>
+                  </div>
+                  <p className="text-xs text-[#7B7266] mt-0.5">
+                    Two editable parcel charges shown on the POS order screen (e.g. ₹5 for 1 plate, ₹10 for 2 plates).
+                  </p>
+                </div>
+                <div className="flex items-center gap-3 shrink-0">
+                  <label className="flex items-center gap-1.5 text-xs font-semibold text-[#5E554A]">
+                    <span>1 Plate ₹</span>
+                    <input
+                      type="number"
+                      min={0}
+                      step={1}
+                      value={billingForm.parcelCharge1Plate ?? 5}
+                      onChange={(e) => {
+                        const val = Math.max(0, Number(e.target.value) || 0);
+                        handleToggleBillingSetting('parcelCharge1Plate', val);
+                      }}
+                      className="w-20 px-2.5 py-1.5 rounded-lg border border-[#1F1B16]/15 text-sm font-mono font-bold text-[#1F1B16] text-right focus:outline-none focus:border-[#B45309]"
+                    />
+                  </label>
+                  <label className="flex items-center gap-1.5 text-xs font-semibold text-[#5E554A]">
+                    <span>2 Plates ₹</span>
+                    <input
+                      type="number"
+                      min={0}
+                      step={1}
+                      value={billingForm.parcelCharge2Plates ?? 10}
+                      onChange={(e) => {
+                        const val = Math.max(0, Number(e.target.value) || 0);
+                        handleToggleBillingSetting('parcelCharge2Plates', val);
+                      }}
+                      className="w-20 px-2.5 py-1.5 rounded-lg border border-[#1F1B16]/15 text-sm font-mono font-bold text-[#1F1B16] text-right focus:outline-none focus:border-[#B45309]"
+                    />
+                  </label>
+                </div>
+              </div>
 
               {/* Delivery Packing Charge (₹) Row */}
               <div className="px-4 py-3.5 flex flex-wrap items-center justify-between gap-4 hover:bg-[#F7F4EE] transition-colors">

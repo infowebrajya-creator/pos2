@@ -205,7 +205,11 @@ export const DEFAULT_BILLING_SETTINGS: BillingSettings = {
   enableMultipleBillingCarts: true,
   enableTableManagement: true,
   enableTokenSystem: false,
-  deliveryPackingCharge: 10
+  deliveryPackingCharge: 10,
+  parcelCharge1Plate: 5,
+  parcelCharge2Plates: 10,
+  favoriteProductIds: [],
+  autoPrintOnPaymentSelect: false
 };
 
 export const DEFAULT_SUPABASE_CONFIG: SupabaseConfig = {

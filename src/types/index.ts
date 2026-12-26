@@ -389,6 +389,10 @@ export interface BillingSettings {
   enableTableManagement?: boolean;
   enableTokenSystem?: boolean;
   deliveryPackingCharge?: number;
+  parcelCharge1Plate?: number;
+  parcelCharge2Plates?: number;
+  favoriteProductIds?: string[];
+  autoPrintOnPaymentSelect?: boolean;
   maxCashierDiscountPct?: number;
   requirePinForReprint?: boolean;
 }
