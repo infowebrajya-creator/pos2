@@ -62,6 +62,19 @@ class WorkspaceErrorBoundary extends Component<
   }
   componentDidCatch(error: Error, info: React.ErrorInfo) {
     console.error('[WorkspaceErrorBoundary]', error, info);
+    const msg = error?.message || '';
+    if (
+      typeof window !== 'undefined' &&
+      (msg.includes('dynamically imported module') || msg.includes('ChunkLoadError') || msg.includes('Loading chunk'))
+    ) {
+      try {
+        const lastReload = Number(sessionStorage.getItem('webrajya_chunk_reloaded') || '0');
+        if (Date.now() - lastReload > 15_000) {
+          sessionStorage.setItem('webrajya_chunk_reloaded', String(Date.now()));
+          window.location.reload();
+        }
+      } catch {}
+    }
   }
   render() {
     if (this.state.hasError) {
