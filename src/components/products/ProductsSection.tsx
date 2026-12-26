@@ -483,28 +483,28 @@ export const ProductsSection: React.FC<ProductsSectionProps> = ({
   return (
     <div className="flex flex-col h-auto md:h-[calc(100vh-4.5rem)] gap-3 font-sans bg-[#F2F2F7] md:bg-[#F7F4EE] p-0 md:p-3 rounded-2xl text-[#111827] md:text-[#1F1B16] pb-6 md:pb-3">
       {/* Mobile Page 6: Menu and stock (< md) */}
-      <div className="md:hidden space-y-3.5 pb-24">
+      <div className="md:hidden space-y-3.5">
         <div>
-          <h2 className="text-[32px] font-bold tracking-tight text-[#1C1C1E] leading-tight">Menu &amp; Stock</h2>
-          <p className="text-[13px] text-[#5C5C61] mt-0.5 tabular-nums">
-            {products.length} items · {lowStockCount} running low
+          <h2 className="text-[28px] font-bold tracking-tight text-[#111827] leading-tight">Menu and stock</h2>
+          <p className="text-[14px] text-[#6B7280] mt-0.5 tabular-nums">
+            {products.length} items, {lowStockCount} running low
           </p>
         </div>
 
         {/* Pill Search */}
         <div className="relative">
-          <Search className="w-4 h-4 text-[#5C5C61] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <Search className="w-4 h-4 text-[#6B7280] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search items"
-            className="w-full min-h-[44px] pl-10 pr-4 bg-[#EAE8E1] rounded-full text-[14px] text-[#1C1C1E] placeholder:text-[#5C5C61] focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#012D1D]"
+            className="w-full min-h-[44px] pl-10 pr-4 bg-[#E5E5EA]/85 rounded-full text-[14px] text-[#111827] placeholder:text-[#6B7280] focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#0066FF]"
           />
         </div>
 
         {/* Segmented Filter Pill */}
-        <div className="grid grid-cols-3 bg-[#EAE8E1] p-1 rounded-full gap-1">
+        <div className="grid grid-cols-3 bg-[#E5E5EA] p-1 rounded-full gap-1">
           {([
             { id: 'all' as const, label: 'All' },
             { id: 'low' as const, label: 'Low stock' },

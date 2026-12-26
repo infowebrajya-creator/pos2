@@ -539,7 +539,7 @@ export function App() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F7F5F0] md:bg-[var(--wr-background)] text-[#1C1C1E] md:text-[var(--wr-text)] flex flex-col antialiased overflow-x-clip">
+    <div className="min-h-screen bg-[#F2F2F7] md:bg-[var(--wr-background)] text-[#111827] md:text-[var(--wr-text)] flex flex-col antialiased overflow-x-clip">
       {/* Unified Single-Row Application Header (Desktop & Tablet >= md; Mobile uses screen-level iOS headers) */}
       <header className="no-print hidden md:flex bg-[var(--wr-espresso)] text-[var(--wr-background)] shrink-0 border-b-2 border-[var(--wr-gold)] shadow-sm sticky top-0 z-40 px-3 lg:px-5 h-[74px] items-center justify-between gap-2">
         {/* LEFT: Brand Identity + Vertical Separator */}
@@ -832,117 +832,78 @@ export function App() {
             : 'px-4 pt-3 pb-28 md:px-4 md:py-3 md:pb-3'
         }`}>
           {isMobileMoreOpen && (
-            <div className="md:hidden space-y-4 pb-24">
-              <h2 className="text-[32px] font-bold tracking-tight text-[#1C1C1E] leading-tight">More</h2>
+            <div className="md:hidden space-y-4 pb-6">
+              <div>
+                <h2 className="text-[28px] font-bold tracking-tight text-[#111827] leading-tight">More</h2>
+                <p className="text-[14px] text-[#6B7280] mt-0.5">
+                  Signed in as {user?.name || user?.email || 'Admin'}
+                </p>
+              </div>
 
-              {/* Profile Card */}
-              <div className="bg-white rounded-2xl border border-[#E5E3DC] p-3.5 flex items-center justify-between gap-3 shadow-2xs">
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-11 h-11 rounded-full bg-[#012D1D] text-white font-bold text-sm flex items-center justify-center shrink-0">
-                    {(user?.name || 'AD').slice(0, 2).toUpperCase()}
-                  </div>
-                  <div className="min-w-0">
-                    <div className="text-[15px] font-semibold text-[#1C1C1E] truncate">
-                      {user?.name || user?.email || 'Administrator'}
+              <div className="bg-white rounded-2xl border border-slate-200/80 divide-y divide-slate-100 overflow-hidden shadow-2xs">
+                {[
+                  ...(billingSettings?.enableKotSystem === true
+                    ? [{ label: 'Kitchen', sub: 'Open KOTs & kitchen display', action: () => navigateToSection('kitchen') }]
+                    : []),
+                  { label: 'Customers', sub: 'Directory, dues & wallet', action: () => navigateToSection('customers') },
+                  { label: 'Phone Orders', sub: 'Live mobile order queue', action: () => navigateToSection('phone_orders') },
+                  { label: 'Stock take', sub: 'Inventory & stock adjustments', action: () => navigateToSection('inventory') },
+                  { label: 'Purchases', sub: 'Scan & record supplier bills', action: () => navigateToSection('inventory') },
+                  { label: 'CA reports', sub: 'Share GST & sales reports', action: () => setIsShareReportsOpen(true) },
+                  ...(canAccessSettings ? [
+                    { label: 'Staff', sub: 'Roles & PIN permissions', action: () => navigateToSection('settings') },
+                    { label: 'Settings', sub: 'Admin PIN & restaurant setup', action: () => navigateToSection('settings') },
+                  ] : []),
+                ].map((row) => (
+                  <button
+                    key={row.label}
+                    type="button"
+                    onClick={() => {
+                      setIsMobileMoreOpen(false);
+                      row.action();
+                    }}
+                    className="w-full min-h-[54px] px-4 py-2.5 flex items-center justify-between text-left hover:bg-slate-50 active:bg-slate-100 transition-colors cursor-pointer"
+                  >
+                    <div>
+                      <div className="text-[15px] font-semibold text-[#111827]">{row.label}</div>
+                      <div className="text-[12px] text-[#6B7280]">{row.sub}</div>
                     </div>
-                    <div className="text-[12px] text-[#5C5C61] truncate">
-                      {user?.role ? user.role.toUpperCase() : 'ADMIN'} • {shopProfile?.shopName || 'PRO POS'}
-                    </div>
-                  </div>
-                </div>
+                  </button>
+                ))}
+
                 <button
                   type="button"
                   onClick={() => {
                     setIsMobileMoreOpen(false);
-                    useAuthStore.getState().logout();
+                    setIsSyncModalOpen(true);
                   }}
-                  className="px-3.5 py-1.5 rounded-full bg-[#E4EDE8] text-[#012D1D] text-xs font-semibold shrink-0 cursor-pointer"
+                  className="w-full min-h-[54px] px-4 py-2.5 flex items-center justify-between text-left hover:bg-slate-50 active:bg-slate-100 transition-colors cursor-pointer"
                 >
-                  Switch
+                  <div>
+                    <div className="text-[15px] font-semibold text-[#111827]">Devices in sync</div>
+                    <div className="text-[12px] text-[#6B7280]">Phone and counter PC</div>
+                  </div>
+                  <span className={`text-[14px] font-semibold ${syncMode === 'online' ? 'text-[#15803D]' : 'text-[#B45309]'}`}>
+                    {syncMode === 'online' ? 'On' : 'Offline'}
+                  </span>
                 </button>
-              </div>
 
-              <div className="space-y-1.5">
-                <div className="text-[11px] font-bold uppercase tracking-wider text-[#5C5C61] px-1">
-                  Operations
-                </div>
-                <div className="bg-white rounded-2xl border border-[#E5E3DC] divide-y divide-[#E5E3DC]/60 overflow-hidden shadow-2xs">
-                  {[
-                    ...(billingSettings?.enableKotSystem === true
-                      ? [{ label: 'Kitchen Display', icon: <ChefHat className="w-4 h-4 text-white" />, bg: 'bg-[#B45309]', action: () => navigateToSection('kitchen') }]
-                      : []),
-                    { label: 'Phone Orders', icon: <Smartphone className="w-4 h-4 text-white" />, bg: 'bg-[#012D1D]', action: () => navigateToSection('phone_orders') },
-                    { label: 'Customers & Khata', icon: <Users className="w-4 h-4 text-white" />, bg: 'bg-[#0F766E]', action: () => navigateToSection('customers') },
-                    { label: 'Stock Take', icon: <Boxes className="w-4 h-4 text-white" />, bg: 'bg-[#526259]', action: () => navigateToSection('inventory') },
-                    { label: 'CA Reports', icon: <FileSpreadsheet className="w-4 h-4 text-white" />, bg: 'bg-[#1B4332]', action: () => setIsShareReportsOpen(true) },
-                    ...(canAccessSettings ? [
-                      { label: 'Settings', icon: <Settings className="w-4 h-4 text-white" />, bg: 'bg-[#15803D]', action: () => navigateToSection('settings') },
-                    ] : []),
-                  ].map((row) => (
-                    <button
-                      key={row.label}
-                      type="button"
-                      onClick={() => {
-                        setIsMobileMoreOpen(false);
-                        row.action();
-                      }}
-                      className="w-full min-h-[52px] px-3.5 py-2.5 flex items-center justify-between text-left hover:bg-[#F7F5F0] active:bg-[#EAE8E1] transition-colors cursor-pointer"
-                    >
-                      <div className="flex items-center gap-3">
-                        <span className={`w-7 h-7 rounded-lg ${row.bg} flex items-center justify-center shrink-0`}>
-                          {row.icon}
-                        </span>
-                        <span className="text-[15px] font-medium text-[#1C1C1E]">{row.label}</span>
-                      </div>
-                      <ChevronDown className="w-4 h-4 text-[#8E8E93] -rotate-90" />
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="space-y-1.5">
-                <div className="text-[11px] font-bold uppercase tracking-wider text-[#5C5C61] px-1">
-                  Hardware &amp; Sync
-                </div>
-                <div className="bg-white rounded-2xl border border-[#E5E3DC] divide-y divide-[#E5E3DC]/60 overflow-hidden shadow-2xs">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setIsMobileMoreOpen(false);
-                      setIsSyncModalOpen(true);
-                    }}
-                    className="w-full min-h-[52px] px-3.5 py-2.5 flex items-center justify-between text-left hover:bg-[#F7F5F0] cursor-pointer"
-                  >
-                    <div className="flex items-center gap-3">
-                      <span className="w-7 h-7 rounded-lg bg-[#526259] text-white flex items-center justify-center shrink-0">
-                        <RefreshCw className="w-4 h-4" />
-                      </span>
-                      <span className="text-[15px] font-medium text-[#1C1C1E]">Counter PC Sync</span>
-                    </div>
-                    <span className={`text-[13px] font-semibold ${syncMode === 'online' ? 'text-[#15803D]' : 'text-[#B45309]'}`}>
-                      {syncMode === 'online' ? 'Online' : 'Offline'}
-                    </span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setIsMobileMoreOpen(false);
-                      navigateToSection('settings');
-                    }}
-                    className="w-full min-h-[52px] px-3.5 py-2.5 flex items-center justify-between text-left hover:bg-[#F7F5F0] cursor-pointer"
-                  >
-                    <div className="flex items-center gap-3">
-                      <span className="w-7 h-7 rounded-lg bg-[#012D1D] text-white flex items-center justify-center shrink-0">
-                        <Store className="w-4 h-4" />
-                      </span>
-                      <span className="text-[15px] font-medium text-[#1C1C1E]">Printer Setup</span>
-                    </div>
-                    <span className="text-[13px] font-semibold text-[#15803D]">
-                      {isInsideElectron ? 'Connected' : 'Ready'}
-                    </span>
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsMobileMoreOpen(false);
+                    navigateToSection('settings');
+                  }}
+                  className="w-full min-h-[54px] px-4 py-2.5 flex items-center justify-between text-left hover:bg-slate-50 active:bg-slate-100 transition-colors cursor-pointer"
+                >
+                  <div>
+                    <div className="text-[15px] font-semibold text-[#111827]">Printer</div>
+                    <div className="text-[12px] text-[#6B7280]">Thermal 80 mm / 58 mm</div>
+                  </div>
+                  <span className="text-[14px] font-semibold text-[#15803D]">
+                    {isInsideElectron ? 'Connected' : 'Ready'}
+                  </span>
+                </button>
               </div>
 
               <button
@@ -951,9 +912,9 @@ export function App() {
                   setIsMobileMoreOpen(false);
                   useAuthStore.getState().logout();
                 }}
-                className="w-full min-h-[50px] rounded-2xl bg-white border border-[#E5E3DC] text-[#DC2626] text-[15px] font-semibold flex items-center justify-center shadow-2xs active:scale-[0.99] transition-transform cursor-pointer"
+                className="w-full min-h-[50px] rounded-full bg-white border border-slate-200/80 text-[#DC2626] text-[15px] font-semibold flex items-center justify-center shadow-2xs active:scale-[0.99] transition-transform cursor-pointer"
               >
-                Lock Register
+                Log out
               </button>
             </div>
           )}
@@ -1037,91 +998,91 @@ export function App() {
         </main>
       </div>
 
-      {/* iOS 27 Floating Liquid Glass Tab Bar + Detached Forest Green + Order Orb */}
+      {/* Mobile Floating Pill Bottom Navigation Bar: Tables | Sales | + New bill | Menu | More */}
       {!isMobileKeyboardOpen && !(activeSection === 'billing' && cartItemsCount > 0 && !isMobileMoreOpen) && (
-      <div className="md:hidden fixed bottom-3 left-3 right-3 z-40 flex items-center gap-2.5 safe-area-pb pointer-events-none">
-        <nav className="ios-glass flex-1 rounded-full text-[#5C5C61] flex items-center justify-around px-1.5 py-1 pointer-events-auto">
-          {isTableManagementEnabled && effectivePermissions['tables'] !== false && (
-            <button
-              type="button"
-              onClick={() => {
-                setIsMobileMoreOpen(false);
-                navigateToSection('tables');
-              }}
-              className={`min-h-[44px] flex-1 flex flex-col items-center justify-center px-2 py-1 rounded-full text-[11px] font-medium transition-colors cursor-pointer ${
-                !isMobileMoreOpen && activeSection === 'tables'
-                  ? 'bg-[#E4EDE8] text-[#012D1D] font-semibold'
-                  : 'text-[#5C5C61] hover:text-[#1C1C1E]'
-              }`}
-            >
-              <UtensilsCrossed className="w-[18px] h-[18px]" strokeWidth={1.75} />
-              <span className="mt-0.5 leading-none">Tables</span>
-            </button>
-          )}
-
+      <nav className="md:hidden fixed bottom-3 left-3 right-3 z-40 rounded-full bg-white/95 backdrop-blur-md text-[#6B7280] border border-slate-200/90 shadow-[0_8px_28px_rgba(15,23,42,0.12)] flex items-center justify-around px-2 py-1.5 safe-area-pb">
+        {isTableManagementEnabled && effectivePermissions['tables'] !== false && (
           <button
             type="button"
             onClick={() => {
               setIsMobileMoreOpen(false);
-              navigateToSection('sales');
+              navigateToSection('tables');
             }}
-            className={`min-h-[44px] flex-1 flex flex-col items-center justify-center px-2 py-1 rounded-full text-[11px] font-medium transition-colors cursor-pointer ${
-              !isMobileMoreOpen && activeSection === 'sales'
-                ? 'bg-[#E4EDE8] text-[#012D1D] font-semibold'
-                : 'text-[#5C5C61] hover:text-[#1C1C1E]'
+            className={`min-h-[44px] flex flex-col items-center justify-center px-3 py-1 rounded-full text-[11px] font-medium transition-colors cursor-pointer ${
+              !isMobileMoreOpen && activeSection === 'tables'
+                ? 'bg-[#EBF3FF] text-[#0066FF] font-semibold'
+                : 'text-[#6B7280] hover:text-[#111827]'
             }`}
           >
-            <Receipt className="w-[18px] h-[18px]" strokeWidth={1.75} />
-            <span className="mt-0.5 leading-none">Sales</span>
+            <UtensilsCrossed className="w-5 h-5" strokeWidth={1.75} />
+            <span className="mt-0.5 leading-none">Tables</span>
           </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              setIsMobileMoreOpen(false);
-              navigateToSection('products');
-            }}
-            className={`min-h-[44px] flex-1 flex flex-col items-center justify-center px-2 py-1 rounded-full text-[11px] font-medium transition-colors cursor-pointer ${
-              !isMobileMoreOpen && activeSection === 'products'
-                ? 'bg-[#E4EDE8] text-[#012D1D] font-semibold'
-                : 'text-[#5C5C61] hover:text-[#1C1C1E]'
-            }`}
-          >
-            <Package className="w-[18px] h-[18px]" strokeWidth={1.75} />
-            <span className="mt-0.5 leading-none">Menu</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setIsMobileMoreOpen((prev) => !prev)}
-            className={`min-h-[44px] flex-1 flex flex-col items-center justify-center px-2 py-1 rounded-full text-[11px] font-medium transition-colors cursor-pointer ${
-              isMobileMoreOpen || ['kitchen', 'customers', 'phone_orders', 'inventory', 'settings'].includes(activeSection)
-                ? 'bg-[#E4EDE8] text-[#012D1D] font-semibold'
-                : 'text-[#5C5C61] hover:text-[#1C1C1E]'
-            }`}
-          >
-            <LayoutGrid className="w-[18px] h-[18px]" strokeWidth={1.75} />
-            <span className="mt-0.5 leading-none">More</span>
-          </button>
-        </nav>
+        )}
 
         <button
           type="button"
-          aria-label="New Order / POS"
+          onClick={() => {
+            setIsMobileMoreOpen(false);
+            navigateToSection('sales');
+          }}
+          className={`min-h-[44px] flex flex-col items-center justify-center px-3 py-1 rounded-full text-[11px] font-medium transition-colors cursor-pointer ${
+            !isMobileMoreOpen && activeSection === 'sales'
+              ? 'bg-[#EBF3FF] text-[#0066FF] font-semibold'
+              : 'text-[#6B7280] hover:text-[#111827]'
+          }`}
+        >
+          <Receipt className="w-5 h-5" strokeWidth={1.75} />
+          <span className="mt-0.5 leading-none">Sales</span>
+        </button>
+
+        <button
+          type="button"
           onClick={() => {
             setIsMobileMoreOpen(false);
             navigateToSection('billing');
           }}
-          className="ios-glass-green relative w-14 h-14 rounded-full text-white flex items-center justify-center shrink-0 cursor-pointer active:scale-95 transition-transform pointer-events-auto"
+          className="relative -my-2 flex flex-col items-center justify-center cursor-pointer active:scale-95 transition-transform"
         >
-          <Plus className="w-6 h-6" strokeWidth={2.25} />
+          <span className="w-14 h-14 rounded-full bg-[#0066FF] text-white shadow-[0_6px_16px_rgba(0,102,255,0.35)] flex flex-col items-center justify-center">
+            <Plus className="w-5 h-5" strokeWidth={2.25} />
+            <span className="text-[9px] font-semibold leading-none mt-0.5">New bill</span>
+          </span>
           {cartItemsCount > 0 && (
-            <span className="absolute -top-0.5 -right-0.5 min-w-[20px] h-[20px] px-1 rounded-full bg-[#DC2626] text-white text-[10px] font-mono font-bold flex items-center justify-center border-2 border-[#F7F5F0]">
+            <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#DC2626] text-white text-[10px] font-mono font-bold flex items-center justify-center border-2 border-white">
               {cartItemsCount}
             </span>
           )}
         </button>
-      </div>
+
+        <button
+          type="button"
+          onClick={() => {
+            setIsMobileMoreOpen(false);
+            navigateToSection('products');
+          }}
+          className={`min-h-[44px] flex flex-col items-center justify-center px-3 py-1 rounded-full text-[11px] font-medium transition-colors cursor-pointer ${
+            !isMobileMoreOpen && activeSection === 'products'
+              ? 'bg-[#EBF3FF] text-[#0066FF] font-semibold'
+              : 'text-[#6B7280] hover:text-[#111827]'
+          }`}
+        >
+          <Package className="w-5 h-5" strokeWidth={1.75} />
+          <span className="mt-0.5 leading-none">Menu</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setIsMobileMoreOpen((prev) => !prev)}
+          className={`min-h-[44px] flex flex-col items-center justify-center px-3 py-1 rounded-full text-[11px] font-medium transition-colors cursor-pointer ${
+            isMobileMoreOpen || ['kitchen', 'customers', 'promotions', 'inventory', 'settings'].includes(activeSection)
+              ? 'bg-[#EBF3FF] text-[#0066FF] font-semibold'
+              : 'text-[#6B7280] hover:text-[#111827]'
+          }`}
+        >
+          <LayoutGrid className="w-5 h-5" strokeWidth={1.75} />
+          <span className="mt-0.5 leading-none">More</span>
+        </button>
+      </nav>
       )}
 
       {/* Modals rendered on-demand inside Suspense */}

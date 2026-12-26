@@ -1502,19 +1502,19 @@ const renderMobileTakePayment = () => {
     : `${orderType === 'delivery' ? 'Delivery' : 'Takeaway'}, ${totalItemQty} items`;
 
   return (
-    <div className="md:hidden fixed inset-0 z-50 bg-[#F7F5F0] text-[#1C1C1E] flex flex-col overflow-hidden">
+    <div className="md:hidden fixed inset-0 z-50 bg-[#F2F2F7] text-[#111827] flex flex-col overflow-hidden">
       {/* Top Bar */}
       <div className="px-4 pt-3 pb-2 flex items-start justify-between gap-3 shrink-0">
         <div>
-          <h2 className="text-[28px] font-bold tracking-tight text-[#1C1C1E] leading-tight">
-            Take Payment
+          <h2 className="text-[28px] font-bold tracking-tight text-[#111827] leading-tight">
+            Take payment
           </h2>
-          <p className="text-[13px] text-[#5C5C61] mt-0.5 tabular-nums">{mobileHeaderLabel}</p>
+          <p className="text-[14px] text-[#6B7280] mt-0.5 tabular-nums">{mobileHeaderLabel}</p>
         </div>
         <button
           type="button"
           onClick={() => setIsMobileOrderSheetOpen(false)}
-          className="ios-glass min-w-[44px] min-h-[44px] rounded-full text-[#1C1C1E] flex items-center justify-center cursor-pointer"
+          className="min-w-[44px] min-h-[44px] rounded-full bg-white border border-slate-200/80 text-[#111827] flex items-center justify-center shadow-2xs cursor-pointer"
           aria-label="Close Take payment"
         >
           <X className="w-5 h-5" strokeWidth={1.75} />
@@ -1524,16 +1524,16 @@ const renderMobileTakePayment = () => {
       {/* Scrollable Content */}
       <div className="flex-1 overflow-y-auto px-4 pb-4 space-y-3 min-h-0">
         {/* Hero Amount Due Card */}
-        <div className="bg-white rounded-3xl p-4 text-center border border-[#E5E3DC] shadow-2xs">
-          <div className="text-[13px] text-[#5C5C61] font-medium">Amount Due</div>
-          <div className="text-[38px] font-bold tracking-tight text-[#012D1D] tabular-nums leading-tight mt-0.5">
+        <div className="bg-white rounded-2xl p-4 text-center border border-slate-200/70 shadow-2xs">
+          <div className="text-[13px] text-[#6B7280] font-medium">Amount due</div>
+          <div className="text-[38px] font-bold tracking-tight text-[#111827] tabular-nums leading-tight mt-0.5">
             {formatCurrency(finalPayableAfterWallet)}
           </div>
-          <div className="text-[13px] text-[#5C5C61] mt-1 tabular-nums">
+          <div className="text-[13px] text-[#6B7280] mt-1 tabular-nums">
             Subtotal ₹{totals.subtotal.toFixed(0)}
-            {isGstEnabled ? ` · GST ₹${totals.totalGst.toFixed(0)}` : ''}
-            {deliveryPackingFee > 0 ? ` · Pack ₹${deliveryPackingFee.toFixed(0)}` : ''}
-            {totals.totalDiscount > 0 ? ` · Disc −₹${totals.totalDiscount.toFixed(0)}` : ''}
+            {isGstEnabled ? ` + GST ₹${totals.totalGst.toFixed(0)}` : ''}
+            {deliveryPackingFee > 0 ? ` + Pack ₹${deliveryPackingFee.toFixed(0)}` : ''}
+            {totals.totalDiscount > 0 ? ` − Disc ₹${totals.totalDiscount.toFixed(0)}` : ''}
           </div>
         </div>
 
@@ -1626,8 +1626,8 @@ const renderMobileTakePayment = () => {
                   }
                 }}
                 className={`min-h-[40px] rounded-full text-[13px] font-medium transition-colors cursor-pointer border ${isSelected
-                    ? 'bg-[#012D1D] text-white border-[#012D1D]'
-                    : 'bg-white/90 text-[#5C5C61] border-[#E5E3DC]'
+                    ? 'bg-[#0066FF] text-white border-[#0066FF]'
+                    : 'bg-white/80 text-[#6B7280] border-slate-200/80'
                   }`}
               >
                 {pm.label}
@@ -2021,8 +2021,8 @@ const renderMobileTakePayment = () => {
         </div>
       </div>
 
-      {/* Fixed Bottom Action Pills (iOS 27 Forest Green) */}
-      <div className="px-4 pb-5 pt-2.5 bg-[#F7F5F0] border-t border-[#E5E3DC] space-y-2 shrink-0 safe-area-pb">
+      {/* Fixed Bottom Action Pills (Page 3) */}
+      <div className="px-4 pb-5 pt-2.5 bg-[#F2F2F7] border-t border-slate-200/80 space-y-2 shrink-0 safe-area-pb">
         <button
           type="button"
           disabled={items.length === 0 || isSubmitting}
@@ -2030,7 +2030,7 @@ const renderMobileTakePayment = () => {
             setIsMobileOrderSheetOpen(false);
             handleConfirmSaveBill(totals.netPayable, isSendToPrintServerEnabled() || autoPrintOnPay);
           }}
-          className="ios-glass-green w-full min-h-[50px] rounded-full disabled:opacity-45 text-white text-[15px] font-semibold flex items-center justify-center cursor-pointer"
+          className="w-full min-h-[50px] rounded-full bg-[#0066FF] hover:bg-[#0052CC] disabled:opacity-45 text-white text-[15px] font-semibold flex items-center justify-center shadow-sm cursor-pointer"
         >
           Paid, send bill
         </button>
@@ -2041,7 +2041,7 @@ const renderMobileTakePayment = () => {
             setIsMobileOrderSheetOpen(false);
             handleConfirmSaveBill(totals.netPayable, true);
           }}
-          className="w-full min-h-[50px] rounded-full bg-white border border-[#E5E3DC] disabled:opacity-45 text-[#012D1D] text-[15px] font-semibold flex items-center justify-center cursor-pointer disabled:cursor-not-allowed"
+          className="w-full min-h-[50px] rounded-full bg-white border border-slate-200/90 disabled:opacity-45 text-[#0066FF] text-[15px] font-semibold flex items-center justify-center cursor-pointer disabled:cursor-not-allowed"
         >
           {autoPrintOnPay ? 'Print disabled (Auto-print ON)' : `Print ${paperFormatLabel} receipt`}
         </button>
@@ -2766,7 +2766,7 @@ return (
             <button
               type="button"
               onClick={() => onNavigateToTables?.()}
-              className="ios-glass min-h-[40px] px-3 rounded-full text-[12px] font-semibold text-[#012D1D] cursor-pointer"
+              className="min-h-[40px] px-3 rounded-full bg-white border border-slate-200/80 text-[12px] font-semibold text-[#0066FF] cursor-pointer"
             >
               {orderType === 'dine_in' && !tableName ? 'Pick table' : 'Tables'}
             </button>
@@ -2774,9 +2774,9 @@ return (
           <button
             type="button"
             onClick={() => setIsQuickPriceOpen(true)}
-            className="ios-glass min-h-[40px] px-3 rounded-full text-[12px] font-semibold text-[#012D1D] flex items-center gap-1 cursor-pointer"
+            className="min-h-[40px] px-3 rounded-full bg-white border border-slate-200/80 text-[12px] font-semibold text-[#111827] flex items-center gap-1 cursor-pointer"
           >
-            <Plus className="w-3.5 h-3.5 text-[#012D1D]" strokeWidth={2.2} />
+            <Plus className="w-3.5 h-3.5 text-[#0066FF]" strokeWidth={2} />
             <span>Custom</span>
           </button>
         </div>
@@ -2784,7 +2784,7 @@ return (
 
       {/* Order Type Pills (Dine in / Takeaway / Delivery) + Veg Toggle */}
       <div className="flex items-center gap-2">
-        <div className="flex-1 grid grid-cols-3 bg-[#EAE8E1] p-1 rounded-full gap-1">
+        <div className="flex-1 grid grid-cols-3 bg-[#E5E5EA] p-1 rounded-full gap-1">
           {([
             ...(billingSettings?.enableTableManagement !== false
               ? [{ id: 'dine_in' as const, label: 'Dine in' }]
@@ -2842,7 +2842,7 @@ return (
       </div>
 
       {/* Segmented Category Pill */}
-      <div className="flex items-center overflow-x-auto touch-scroll no-scrollbar gap-1.5 py-0.5">
+      <div className="flex items-center bg-[#E5E5EA] p-1 rounded-full overflow-x-auto touch-scroll no-scrollbar gap-1">
         {menuCategories.map((cat) => {
           const isSelected = menuCategory === cat;
           const label = cat === 'ALL'
@@ -2855,9 +2855,9 @@ return (
               key={cat}
               type="button"
               onClick={() => setMenuCategory(cat)}
-              className={`min-h-[36px] px-4 py-1 rounded-full text-[13px] font-medium cursor-pointer shrink-0 transition-all whitespace-nowrap border ${isSelected
-                  ? 'bg-[#012D1D] text-white border-[#012D1D] font-semibold shadow-xs'
-                  : 'bg-white text-[#1C1C1E] border-[#E5E3DC]'
+              className={`min-h-[38px] px-4 py-1 rounded-full text-[13px] font-medium cursor-pointer shrink-0 transition-all whitespace-nowrap ${isSelected
+                  ? 'bg-white text-[#111827] font-semibold shadow-2xs'
+                  : 'text-[#6B7280]'
                 }`}
             >
               {label}
@@ -3108,10 +3108,10 @@ return (
                       </div>
                     )}
 
-                    {/* Mobile iOS 27 Dish Tile */}
-                    <div className={`flex md:hidden flex-col justify-between flex-1 p-3.5 gap-1.5 rounded-2xl transition-colors ${existing ? 'bg-[#E4EDE8]' : ''}`}>
+                    {/* Mobile Page 2 Dish Tile */}
+                    <div className="flex md:hidden flex-col justify-between flex-1 p-3.5 gap-1">
                       <div className="flex items-start justify-between gap-1">
-                        <div className="text-[15px] font-semibold text-[#1C1C1E] leading-snug line-clamp-2 flex-1">
+                        <div className="text-[15px] font-semibold text-[#111827] leading-snug line-clamp-2 flex-1">
                           {dishTitle}
                         </div>
                         <button
@@ -3120,47 +3120,34 @@ return (
                             e.stopPropagation();
                             void toggleFavoriteProduct(prod.id);
                           }}
-                          className="p-1 -mr-1 -mt-1 rounded-full text-[#8E8E93] hover:text-[#B45309] cursor-pointer shrink-0"
+                          className="p-1 -mr-1 -mt-1 rounded-full text-[#9CA3AF] hover:text-[#F59E0B] cursor-pointer shrink-0"
                           aria-label={`Toggle favourite ${dishTitle}`}
                         >
-                          <Star className={`w-4 h-4 ${favoriteProductIds.has(prod.id) ? 'fill-[#B45309] text-[#B45309]' : ''}`} />
+                          <Star className={`w-4 h-4 ${favoriteProductIds.has(prod.id) ? 'fill-[#F59E0B] text-[#F59E0B]' : ''}`} />
                         </button>
                       </div>
-                      <div className="flex items-center justify-between gap-1 pt-0.5">
-                        <div className="text-[15px] font-bold text-[#012D1D] tabular-nums">
-                          ₹{prod.saleRate.toFixed(0)}
-                        </div>
-                        {existing && (
-                          <div className="flex items-center gap-1.5 bg-white rounded-full px-1.5 py-0.5 border border-[#012D1D]/15 shadow-2xs">
-                            <button
-                              type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                if (existing.qty <= 1) removeItem(existing.id);
-                                else updateItemQty(existing.id, existing.qty - 1);
-                              }}
-                              className="w-6 h-6 rounded-full text-[#012D1D] flex items-center justify-center cursor-pointer"
-                              aria-label={`Decrease ${dishTitle}`}
-                            >
-                              <Minus className="w-3.5 h-3.5" strokeWidth={2.2} />
-                            </button>
-                            <span className="text-[13px] font-bold text-[#012D1D] tabular-nums min-w-[14px] text-center">
-                              {existing.qty}
-                            </span>
-                            <button
-                              type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                updateItemQty(existing.id, existing.qty + 1);
-                              }}
-                              className="w-6 h-6 rounded-full text-[#012D1D] flex items-center justify-center cursor-pointer"
-                              aria-label={`Increase ${dishTitle}`}
-                            >
-                              <Plus className="w-3.5 h-3.5" strokeWidth={2.2} />
-                            </button>
-                          </div>
-                        )}
+                      <div className="text-[14px] text-[#6B7280] tabular-nums">
+                        ₹{prod.saleRate.toFixed(0)}
                       </div>
+                      {existing && (
+                        <div className="flex items-center justify-between gap-1 pt-0.5">
+                          <span className="text-[13px] font-semibold text-[#0066FF] tabular-nums">
+                            × {existing.qty} added
+                          </span>
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              if (existing.qty <= 1) removeItem(existing.id);
+                              else updateItemQty(existing.id, existing.qty - 1);
+                            }}
+                            className="w-7 h-7 rounded-full bg-[#EBF3FF] text-[#0066FF] flex items-center justify-center cursor-pointer"
+                            aria-label={`Decrease ${dishTitle}`}
+                          >
+                            <Minus className="w-3.5 h-3.5" strokeWidth={2} />
+                          </button>
+                        </div>
+                      )}
                     </div>
 
                     {/* Desktop Dish Tile */}
@@ -3265,17 +3252,17 @@ return (
 
     {/* Mobile Page 2 Floating Cart Pill (< md): hidden when cart is empty */}
     {items.length > 0 && !isMobileOrderSheetOpen && (
-      <div className="ios-glass-green md:hidden fixed bottom-3 left-3 right-3 z-30 rounded-full pl-5 pr-2 py-2 flex items-center justify-between gap-2 safe-area-pb">
+      <div className="md:hidden fixed bottom-3 left-3 right-3 z-30 bg-white rounded-full pl-5 pr-2 py-2 shadow-[0_8px_28px_rgba(15,23,42,0.14)] border border-slate-200/90 flex items-center justify-between gap-2 safe-area-pb">
         <button
           type="button"
           onClick={() => setIsMobileOrderSheetOpen(true)}
           className="min-h-[44px] flex flex-col justify-center min-w-0 flex-1 text-left cursor-pointer"
         >
-          <div className="text-[12px] text-[#CFFBE2] tabular-nums truncate font-medium">
+          <div className="text-[12px] text-[#6B7280] tabular-nums truncate">
             {items.reduce((s, it) => s + it.qty, 0)} items
-            {isKotEnabled && pendingKotCount > 0 ? ` · ${pendingKotCount} unsent` : ''}
+            {isKotEnabled && pendingKotCount > 0 ? ` · ${pendingKotCount} not sent` : ''}
           </div>
-          <div className="text-[20px] font-bold text-white tabular-nums leading-tight">
+          <div className="text-[20px] font-bold text-[#111827] tabular-nums leading-tight">
             {formatCurrency(finalPayableAfterWallet)}
           </div>
         </button>
@@ -3284,17 +3271,17 @@ return (
           <button
             type="button"
             onClick={() => void handleHoldAndKot(orderType === 'dine_in' && Boolean(tableId))}
-            className="min-h-[44px] px-5 rounded-full bg-white text-[#012D1D] text-[14px] font-semibold cursor-pointer transition-colors shrink-0 shadow-sm"
+            className="min-h-[46px] px-5 rounded-full bg-[#0066FF] hover:bg-[#0052CC] text-white text-[14px] font-semibold cursor-pointer transition-colors shrink-0"
           >
-            Send KOT
+            Send to kitchen
           </button>
         ) : (
           <button
             type="button"
             onClick={() => setIsMobileOrderSheetOpen(true)}
-            className="min-h-[44px] px-5 rounded-full bg-white text-[#012D1D] text-[14px] font-semibold cursor-pointer transition-colors shrink-0 shadow-sm"
+            className="min-h-[46px] px-5 rounded-full bg-[#0066FF] hover:bg-[#0052CC] text-white text-[14px] font-semibold cursor-pointer transition-colors shrink-0"
           >
-            Take Payment ›
+            Take payment
           </button>
         )}
       </div>

@@ -156,22 +156,6 @@
     display: none !important;
   }
 
-  .ios-glass {
-    background: rgba(255, 255, 255, 0.82);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    border: 1px solid rgba(0, 0, 0, 0.08);
-    box-shadow: 0 8px 28px rgba(1, 45, 29, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.85);
-  }
-
-  .ios-glass-green {
-    background: rgba(1, 45, 29, 0.95);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    box-shadow: 0 10px 28px rgba(1, 45, 29, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.18);
-  }
-
   input:not([type="password"]):not([type="number"]):not([type="url"]):not([type="date"]):not([type="time"]):not([type="datetime-local"]):not([type="file"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not(#pos-login-password):not([data-no-uppercase="true"]),
   textarea:not([data-no-uppercase="true"]) {
     text-transform: uppercase;
