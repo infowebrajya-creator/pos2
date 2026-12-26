@@ -98,7 +98,7 @@ import { APP_NOTIFICATIONS, LATEST_NOTIFICATION_ID } from './data/notifications'
 
 export type MainSection = 'tables' | 'billing' | 'kitchen' | 'products' | 'inventory' | 'customers' | 'sales' | 'phone_orders' | 'promotions' | 'settings';
 
-const VALID_SECTIONS: MainSection[] = ['tables', 'billing', 'kitchen', 'products', 'sales', 'promotions', 'settings'];
+const VALID_SECTIONS: MainSection[] = ['tables', 'billing', 'kitchen', 'products', 'sales', 'phone_orders', 'settings'];
 
 function getInitialSection(): MainSection {
   // Always open on the Invoicing counter as the primary main home page
@@ -505,7 +505,6 @@ export function App() {
     { id: 'products', label: 'Menu', icon: <Package className="w-4 h-4 text-current" />, shortcut: '' },
     { id: 'sales', label: 'Sales', icon: <Receipt className="w-4 h-4 text-current" />, shortcut: '' },
     { id: 'phone_orders', label: 'Phone Orders', icon: <Smartphone className="w-4 h-4 text-current" />, shortcut: '' },
-    { id: 'promotions', label: 'Offers', icon: <Tag className="w-4 h-4 text-current" />, shortcut: '' },
     { id: 'settings', label: 'Settings', icon: <Settings className="w-4 h-4 text-current" />, shortcut: '', adminOnly: true },
   ];
   const navItems = allNavItems.filter((item) =>
@@ -836,7 +835,7 @@ export function App() {
                     ? [{ label: 'Kitchen', sub: 'Open KOTs & kitchen display', action: () => navigateToSection('kitchen') }]
                     : []),
                   { label: 'Customers', sub: 'Directory, dues & wallet', action: () => navigateToSection('customers') },
-                  { label: 'Offers', sub: 'Promotions & promo codes', action: () => navigateToSection('promotions') },
+                  { label: 'Phone Orders', sub: 'Live mobile order queue', action: () => navigateToSection('phone_orders') },
                   { label: 'Stock take', sub: 'Inventory & stock adjustments', action: () => navigateToSection('inventory') },
                   { label: 'Purchases', sub: 'Scan & record supplier bills', action: () => navigateToSection('inventory') },
                   { label: 'CA reports', sub: 'Share GST & sales reports', action: () => setIsShareReportsOpen(true) },
