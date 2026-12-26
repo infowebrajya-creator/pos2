@@ -349,29 +349,41 @@ export const SalesSection: React.FC<SalesSectionProps> = ({ onToast, onNavigateT
   return (
     <div className="flex flex-col h-auto md:h-[calc(100vh-4.5rem)] gap-3 font-sans bg-[#F2F2F7] md:bg-[#F7F4EE] p-0 md:p-3 rounded-2xl text-[#111827] md:text-[#1F1B16] pb-6 md:pb-3">
       {/* Mobile Page 5 Sales View (< md) */}
-      <div className="md:hidden space-y-3.5">
+      <div className="md:hidden space-y-3.5 pb-24">
         <div>
-          <h2 className="text-[28px] font-bold tracking-tight text-[#111827] leading-tight">Sales</h2>
-          <p className="text-[14px] text-[#6B7280] mt-0.5">
+          <h2 className="text-[32px] font-bold tracking-tight text-[#1C1C1E] leading-tight">Sales</h2>
+          <p className="text-[13px] text-[#5C5C61] mt-0.5">
             Today, {new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'long' })}
           </p>
         </div>
 
         {/* Hero Collected Card */}
-        <div className="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-2xs">
-          <div className="text-[13px] text-[#6B7280]">
-            {dateRange === 'today' ? 'Collected today' : dateRange === 'week' ? 'Collected this week' : dateRange === 'month' ? 'Collected this month' : 'Total collected'}
+        <div className="bg-white rounded-3xl p-4 border border-[#E5E3DC] shadow-2xs">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[13px] text-[#5C5C61] font-medium">
+              {dateRange === 'today' ? 'Collected Today' : dateRange === 'week' ? 'Collected This Week' : dateRange === 'month' ? 'Collected This Month' : 'Total Collected'}
+            </span>
+            <span className="px-2.5 py-0.5 rounded-full bg-[#E4EDE8] text-[#012D1D] text-[11px] font-semibold tabular-nums">
+              {todayCompletedCount} bills
+            </span>
           </div>
-          <div className="text-[34px] font-bold tracking-tight text-[#111827] tabular-nums leading-tight mt-0.5">
+          <div className="text-[34px] font-bold tracking-tight text-[#012D1D] tabular-nums leading-tight mt-0.5">
             {formatCurrency(todayCompletedSalesAmt, false)}
           </div>
-          <div className="text-[13px] text-[#6B7280] mt-1 tabular-nums">
-            {todayCompletedCount} bills · UPI ₹{todayUpiAmt.toFixed(0)} · Cash ₹{todayCashAmt.toFixed(0)}
+          <div className="grid grid-cols-2 gap-2 pt-3 mt-3 border-t border-[#E5E3DC]/70 text-[12px]">
+            <div>
+              <div className="text-[#5C5C61]">UPI</div>
+              <div className="font-bold text-[#1C1C1E] tabular-nums">₹{todayUpiAmt.toFixed(0)}</div>
+            </div>
+            <div>
+              <div className="text-[#5C5C61]">Cash</div>
+              <div className="font-bold text-[#1C1C1E] tabular-nums">₹{todayCashAmt.toFixed(0)}</div>
+            </div>
           </div>
         </div>
 
         {/* Segmented Period Pill */}
-        <div className="grid grid-cols-3 bg-[#E5E5EA] p-1 rounded-full gap-1">
+        <div className="grid grid-cols-3 bg-[#EAE8E1] p-1 rounded-full gap-1">
           {([
             { id: 'today' as const, label: 'Today' },
             { id: 'week' as const, label: 'Week' },

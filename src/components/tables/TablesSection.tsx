@@ -92,21 +92,21 @@ export const TablesSection: React.FC<TablesSectionProps> = ({ onOpenOrderScreen 
 
   return (
     <div className="w-full p-0 md:p-4 bg-[#F2F2F7] md:bg-[var(--wr-background)] text-[#111827] md:text-[var(--wr-text)] space-y-3.5 md:space-y-4 overflow-x-hidden">
-      {/* Mobile Header (Page 1 style) */}
+      {/* Mobile Header (iOS 27 Liquid Glass) */}
       <div className="flex md:hidden items-start justify-between gap-2">
         <div>
-          <h2 className="text-[28px] font-bold tracking-tight text-[#111827] leading-tight">Tables</h2>
-          <p className="text-[14px] text-[#6B7280] mt-0.5 tabular-nums">
-            {stats.occupied} running, {stats.billed} waiting to pay
+          <h2 className="text-[32px] font-bold tracking-tight text-[#1C1C1E] leading-tight">Tables</h2>
+          <p className="text-[13px] text-[#5C5C61] mt-0.5 tabular-nums">
+            {stats.occupied} running · {stats.billed} waiting to pay · {stats.available} free
           </p>
         </div>
         <button
           type="button"
           onClick={() => setIsAddOpen((v) => !v)}
-          className="min-w-[44px] min-h-[44px] rounded-full bg-white border border-slate-200/80 text-[#0066FF] flex items-center justify-center shadow-2xs cursor-pointer"
+          className="ios-glass min-w-[44px] min-h-[44px] rounded-full text-[#012D1D] flex items-center justify-center cursor-pointer"
           aria-label="Add table"
         >
-          <Plus className="w-5 h-5" strokeWidth={2} />
+          <Plus className="w-5 h-5" strokeWidth={2.2} />
         </button>
       </div>
 
