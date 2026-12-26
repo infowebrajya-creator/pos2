@@ -209,15 +209,9 @@ export const useAuthStore = create<AuthState>()(
           };
         }
 
-        // Rate-limiting check (brute-force protection)
-        const rl = getRateLimitState();
-        const now = Date.now();
-        if (rl.lockedUntil > now) {
-          const secs = Math.ceil((rl.lockedUntil - now) / 1000);
-          return {
-            success: false,
-            message: `Too many failed login attempts. Please wait ${secs}s before trying again.`
-          };
+        // Rate-limiting disabled per user request — clear any leftover lockout key
+        if (typeof window !== 'undefined') {
+          try { sessionStorage.removeItem(RL_STORAGE_KEY); } catch {}
         }
 
         // 0. Check local offline Staff users in Dexie
@@ -306,11 +300,6 @@ export const useAuthStore = create<AuthState>()(
                 return { success: true };
               }
               // Password mismatch for known staff user
-              const nextCount = rl.count + 1;
-              setRateLimitState({
-                count: nextCount >= MAX_LOGIN_ATTEMPTS ? 0 : nextCount,
-                lockedUntil: nextCount >= MAX_LOGIN_ATTEMPTS ? now + LOCKOUT_MS : 0
-              });
               return {
                 success: false,
                 message: 'Invalid name or PIN.'
@@ -400,18 +389,9 @@ export const useAuthStore = create<AuthState>()(
           return { success: true };
         }
 
-        const nextCount = rl.count + 1;
-        setRateLimitState({
-          count: nextCount >= MAX_LOGIN_ATTEMPTS ? 0 : nextCount,
-          lockedUntil: nextCount >= MAX_LOGIN_ATTEMPTS ? now + LOCKOUT_MS : 0
-        });
-
         return {
           success: false,
-          message:
-            nextCount >= MAX_LOGIN_ATTEMPTS
-              ? 'Too many failed attempts. Login locked for 60 seconds.'
-              : 'Invalid staff name or PIN.'
+          message: 'Invalid staff name or PIN.'
         };
       },
 
