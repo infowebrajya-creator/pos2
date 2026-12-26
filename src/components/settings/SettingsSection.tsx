@@ -21,7 +21,8 @@ import { useCustomerStore } from '../../store/useCustomerStore';
 import { usePurchaseStore } from '../../store/usePurchaseStore';
 import { ShopProfileSchema } from '../../utils/validation';
 import { PaperSize, PrintEngine, BillingSettings, SilentPrintMode } from '../../types';
-import { checkLocalBridgeHealth, DEFAULT_LOCAL_BRIDGE_URL } from '../../lib/silentPrintManager';
+import { checkLocalBridgeHealth, sendToLocalPrintBridge, DEFAULT_LOCAL_BRIDGE_URL } from '../../lib/silentPrintManager';
+import { buildTestReceiptEscPos } from '../../lib/escpos';
 import { PwaInstallModal } from '../common/PwaInstallModal';
 import { WINDOWS_EXE_URL } from '../../utils/constants';
 import { usePwaInstall } from '../../utils/usePwaInstall';
@@ -2192,6 +2193,107 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
                     <Printer className="w-3.5 h-3.5 text-[#7C3AED]" />
                     <span>{isTestingBluetooth ? 'Sending...' : 'Test Bluetooth Print'}</span>
                   </button>
+                </div>
+              </div>
+
+              {/* Windows Local Silent Print Bridge (127.0.0.1:9191) */}
+              <div className="p-4 bg-[#F0FDF4] border border-emerald-200 rounded-2xl space-y-3 mt-3 shadow-xs">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-emerald-100">
+                  <div className="flex items-center gap-2.5">
+                    <div className={`p-2 rounded-xl ${bridgeStatus.online ? 'bg-emerald-600 text-white' : 'bg-emerald-100 text-emerald-700'}`}>
+                      <Printer className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="font-semibold text-xs text-[#1F1B16]">
+                          Windows Silent Print Bridge (Bypass Print Dialog)
+                        </span>
+                        <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                          bridgeStatus.online
+                            ? 'bg-emerald-100 text-emerald-800'
+                            : 'bg-slate-200 text-slate-700'
+                        }`}>
+                          {bridgeStatus.online ? `Online (${bridgeStatus.printers.length} printers)` : bridgeStatus.checked ? 'Offline' : 'Not Checked'}
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-[#5E554A] mt-0.5">
+                        Run <code className="bg-emerald-100 px-1 rounded font-mono">scripts/install-windows-silent-print.bat</code> on Windows to print raw ESC/POS directly to <strong>{printForm.preferredPrinterName || 'BILLING'}</strong> with zero Chrome dialog.
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2 shrink-0">
+                    <button
+                      type="button"
+                      onClick={handleCheckLocalBridge}
+                      disabled={bridgeStatus.checking}
+                      className="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <RefreshCw className={`w-3.5 h-3.5 ${bridgeStatus.checking ? 'animate-spin' : ''}`} />
+                      <span>{bridgeStatus.checking ? 'Checking...' : 'Check Bridge'}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        const bytes = buildTestReceiptEscPos(shopProfile.shopName || 'WEBRAJYA POS');
+                        let b64 = '';
+                        for (let i = 0; i < bytes.length; i++) b64 += String.fromCharCode(bytes[i]);
+                        const res = await sendToLocalPrintBridge({
+                          html: '<div>TEST</div>',
+                          escposBase64: btoa(b64),
+                          printerName: printForm.preferredPrinterName || undefined,
+                          bridgeUrl: printForm.localBridgeUrl || DEFAULT_LOCAL_BRIDGE_URL
+                        });
+                        if (res.success) {
+                          onToast('success', 'Silent Test Sent!', `Printed directly to ${printForm.preferredPrinterName || 'Default Printer'}.`);
+                        } else {
+                          onToast('error', 'Bridge Test Failed', res.error || 'Start scripts/install-windows-silent-print.bat on Windows first.');
+                        }
+                      }}
+                      className="px-3.5 py-2 bg-white hover:bg-emerald-50 text-emerald-800 border border-emerald-300 rounded-xl text-xs font-bold cursor-pointer"
+                    >
+                      Test Silent Print
+                    </button>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-[11px] font-bold text-[#5E554A] mb-1">
+                      Windows Printer Name (e.g. BILLING)
+                    </label>
+                    {bridgeStatus.printers.length > 0 ? (
+                      <select
+                        value={printForm.preferredPrinterName || ''}
+                        onChange={(e) => setPrintForm({ ...printForm, preferredPrinterName: e.target.value })}
+                        className="w-full h-9 px-2.5 bg-white border border-emerald-200 rounded-lg text-xs font-bold text-[#1F1B16]"
+                      >
+                        <option value="">System Default Printer</option>
+                        {bridgeStatus.printers.map((p) => (
+                          <option key={p} value={p}>{p}</option>
+                        ))}
+                      </select>
+                    ) : (
+                      <input
+                        type="text"
+                        value={printForm.preferredPrinterName ?? ''}
+                        onChange={(e) => setPrintForm({ ...printForm, preferredPrinterName: e.target.value })}
+                        placeholder="BILLING (or leave blank for default)"
+                        className="w-full h-9 px-2.5 bg-white border border-emerald-200 rounded-lg text-xs font-bold text-[#1F1B16]"
+                      />
+                    )}
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-bold text-[#5E554A] mb-1">
+                      Bridge URL
+                    </label>
+                    <input
+                      type="text"
+                      value={printForm.localBridgeUrl ?? DEFAULT_LOCAL_BRIDGE_URL}
+                      onChange={(e) => setPrintForm({ ...printForm, localBridgeUrl: e.target.value })}
+                      className="w-full h-9 px-2.5 bg-white border border-emerald-200 rounded-lg text-xs font-mono text-[#1F1B16]"
+                    />
+                  </div>
                 </div>
               </div>
 

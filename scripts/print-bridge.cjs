@@ -60,11 +60,51 @@ function printSilentFile({ html, escposBase64, printerName }) {
       const cleanup = () => { try { fs.unlinkSync(binPath); } catch {} };
 
       if (process.platform === 'win32') {
-        const target = printerName || '';
-        const ps = target
-          ? `Get-Content -Path '${binPath}' -Encoding Byte -Raw | Out-Printer -Name '${target.replace(/'/g, "''")}'`
-          : `Get-Content -Path '${binPath}' -Encoding Byte -Raw | Out-Printer`;
-        execFile('powershell.exe', ['-NoProfile', '-Command', ps], { timeout: 10000 }, (err) => {
+        const escapedPrinter = (printerName || '').replace(/'/g, "''");
+        const escapedPath = binPath.replace(/'/g, "''");
+        const ps = [
+          "$ErrorActionPreference = 'Stop';",
+          `$printer = '${escapedPrinter}';`,
+          "if (-not $printer) { $printer = (Get-CimInstance Win32_Printer | Where-Object { $_.Default -eq $true } | Select-Object -First 1 -ExpandProperty Name); }",
+          "if (-not $printer) { throw 'No default Windows printer found'; }",
+          "Add-Type -TypeDefinition @'",
+          "using System;",
+          "using System.Runtime.InteropServices;",
+          "public class RawPrinterHelper {",
+          "  [StructLayout(LayoutKind.Sequential, CharSet=CharSet.Ansi)]",
+          "  public class DOCINFOA { [MarshalAs(UnmanagedType.LPStr)] public string pDocName; [MarshalAs(UnmanagedType.LPStr)] public string pOutputFile; [MarshalAs(UnmanagedType.LPStr)] public string pDataType; }",
+          "  [DllImport(\"winspool.Drv\", EntryPoint=\"OpenPrinterA\", SetLastError=true, CharSet=CharSet.Ansi)] public static extern bool OpenPrinter(string szPrinter, out IntPtr hPrinter, IntPtr pd);",
+          "  [DllImport(\"winspool.Drv\", EntryPoint=\"ClosePrinter\", SetLastError=true)] public static extern bool ClosePrinter(IntPtr hPrinter);",
+          "  [DllImport(\"winspool.Drv\", EntryPoint=\"StartDocPrinterA\", SetLastError=true, CharSet=CharSet.Ansi)] public static extern bool StartDocPrinter(IntPtr hPrinter, Int32 level, [In, MarshalAs(UnmanagedType.LPStruct)] DOCINFOA di);",
+          "  [DllImport(\"winspool.Drv\", EntryPoint=\"EndDocPrinter\", SetLastError=true)] public static extern bool EndDocPrinter(IntPtr hPrinter);",
+          "  [DllImport(\"winspool.Drv\", EntryPoint=\"StartPagePrinter\", SetLastError=true)] public static extern bool StartPagePrinter(IntPtr hPrinter);",
+          "  [DllImport(\"winspool.Drv\", EntryPoint=\"EndPagePrinter\", SetLastError=true)] public static extern bool EndPagePrinter(IntPtr hPrinter);",
+          "  [DllImport(\"winspool.Drv\", EntryPoint=\"WritePrinter\", SetLastError=true)] public static extern bool WritePrinter(IntPtr hPrinter, IntPtr pBytes, Int32 dwCount, out Int32 dwWritten);",
+          "  public static bool SendBytesToPrinter(string szPrinterName, byte[] bytes) {",
+          "    IntPtr hPrinter = IntPtr.Zero;",
+          "    DOCINFOA di = new DOCINFOA { pDocName = \"WebRajyaPOS\", pDataType = \"RAW\" };",
+          "    if (!OpenPrinter(szPrinterName.Normalize(), out hPrinter, IntPtr.Zero)) return false;",
+          "    bool ok = false;",
+          "    if (StartDocPrinter(hPrinter, 1, di)) {",
+          "      if (StartPagePrinter(hPrinter)) {",
+          "        IntPtr pUnmanagedBytes = Marshal.AllocCoTaskMem(bytes.Length);",
+          "        Marshal.Copy(bytes, 0, pUnmanagedBytes, bytes.Length);",
+          "        int written = 0;",
+          "        ok = WritePrinter(hPrinter, pUnmanagedBytes, bytes.Length, out written);",
+          "        Marshal.FreeCoTaskMem(pUnmanagedBytes);",
+          "        EndPagePrinter(hPrinter);",
+          "      }",
+          "      EndDocPrinter(hPrinter);",
+          "    }",
+          "    ClosePrinter(hPrinter);",
+          "    return ok;",
+          "  }",
+          "}",
+          "'@;",
+          `$bytes = [System.IO.File]::ReadAllBytes('${escapedPath}');`,
+          "if (-not [RawPrinterHelper]::SendBytesToPrinter($printer, $bytes)) { throw ('RawPrinterHelper failed for printer: ' + $printer); }"
+        ].join(' ');
+        execFile('powershell.exe', ['-NoProfile', '-Command', ps], { timeout: 12000 }, (err) => {
           cleanup();
           if (err) return reject(err);
           resolve();
