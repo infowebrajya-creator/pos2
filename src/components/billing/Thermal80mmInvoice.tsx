@@ -28,11 +28,19 @@ export const Thermal80mmInvoice: React.FC<Thermal80mmInvoiceProps> = ({
 }) => {
   const isGstInvoice = invoice.invoiceType === 'gst';
   const isQuotation = invoice.invoiceType === 'quotation';
-  const docTitle = isQuotation ? 'QUOTATION / ESTIMATE' : isGstInvoice ? 'TAX INVOICE' : 'RETAIL CASH MEMO';
+  const docTitle = isQuotation ? 'QUOTATION / ESTIMATE' : isGstInvoice ? 'TAX INVOICE' : (printSettings?.billHeaderTitle || '').trim();
+  const showCopyLabel = printSettings?.billShowCopyLabel === true;
   const copyLabel = 
     copyType === 'duplicate' ? 'DUPLICATE FOR TRANSPORTER' :
     copyType === 'triplicate' ? 'TRIPLICATE FOR SUPPLIER' :
     'ORIGINAL FOR RECIPIENT';
+
+  const effShopName = (printSettings?.billShopNameOverride || '').trim() || shopProfile.shopName || 'Restaurant';
+  const effTagline = (printSettings?.billTaglineOverride || '').trim() || shopProfile.tagline;
+  const effAddress = (printSettings?.billAddressOverride || '').trim() || shopProfile.address;
+  const effPhone = (printSettings?.billPhoneOverride || '').trim() || shopProfile.phone;
+  const effGstin = (printSettings?.billGstinOverride || '').trim() || shopProfile.gstin;
+  const baseFontPx = printSettings?.billFontSize === 'compact' ? '10px' : printSettings?.billFontSize === 'large' ? '12.5px' : '11px';
 
   const formattedDate = formatDateDDMMYYYY(invoice.date);
   const items = invoice.items || [];
@@ -41,20 +49,20 @@ export const Thermal80mmInvoice: React.FC<Thermal80mmInvoiceProps> = ({
   const showTerms = printSettings?.showTerms ?? true;
 
   const grossSubtotal = invoice.subtotal + (invoice.totalDiscount || 0);
-  const termsList = shopProfile.termsAndConditions
-    ? shopProfile.termsAndConditions.split('\n').filter(t => t.trim() !== '')
-    : ['Goods once sold will not be taken back without bill.', 'Subject to local jurisdiction.'];
+  const termsList = (printSettings?.billFooterText || shopProfile.termsAndConditions)
+    ? (printSettings?.billFooterText || shopProfile.termsAndConditions || '').split('\n').filter(t => t.trim() !== '')
+    : ['Thank you! Visit Again.'];
 
   const placeOfSupplyText = invoice.placeOfSupply || (invoice.isInterstate ? 'Inter-State' : (shopProfile.state || 'Madhya Pradesh (23)'));
 
   return (
     <div
       style={{
-        width: '300px',
+        width: printSettings?.paperSize === '58mm' ? '220px' : '300px',
         backgroundColor: '#ffffff',
         color: '#000000',
         fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Courier New", Courier, monospace, Arial, sans-serif',
-        fontSize: '11px',
+        fontSize: baseFontPx,
         fontWeight: 700,
         lineHeight: 1.25,
         padding: '12px 10px',
@@ -68,29 +76,35 @@ export const Thermal80mmInvoice: React.FC<Thermal80mmInvoiceProps> = ({
       {/* 1. Header Details */}
       <div style={{ textAlign: 'center' }}>
         <div style={{ fontSize: '15px', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '0.3px', lineHeight: 1.15 }}>
-          {shopProfile.shopName || 'Retail Store'}
+          {effShopName}
         </div>
-        {shopProfile.tagline && (
+        {effTagline && (
           <div style={{ fontSize: '10px', fontWeight: 700, color: '#333', marginTop: '1px' }}>
-            {shopProfile.tagline}
+            {effTagline}
           </div>
         )}
         <div style={{ fontSize: '9px', color: '#222', lineHeight: 1.25, marginTop: '2px' }}>
-          {shopProfile.address && <div>{shopProfile.address}</div>}
+          {effAddress && <div>{effAddress}</div>}
           <div>
-            {shopProfile.phone && <span>Ph: {shopProfile.phone} </span>}
-            {shopProfile.gstin && <span>| GSTIN: <strong>{shopProfile.gstin}</strong></span>}
+            {effPhone && <span>Ph: {effPhone} </span>}
+            {effGstin && <span>| GSTIN: <strong>{effGstin}</strong></span>}
           </div>
           {shopProfile.state && <div>State: {shopProfile.state}</div>}
         </div>
-        <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '4px', margin: '4px 0 2px 0' }}>
-          <span style={{ fontSize: '10px', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '0.5px', padding: '1px 6px', border: '1px solid #000' }}>
-            {docTitle}
-          </span>
-          <span style={{ fontSize: '8px', fontWeight: 800, textTransform: 'uppercase', padding: '1px 4px', border: '1px solid #64748b', color: '#334155' }}>
-            {copyLabel}
-          </span>
-        </div>
+        {(docTitle || showCopyLabel) && (
+          <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '4px', margin: '4px 0 2px 0' }}>
+            {docTitle && (
+              <span style={{ fontSize: '10px', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '0.5px', padding: '1px 6px', border: '1px solid #000' }}>
+                {docTitle}
+              </span>
+            )}
+            {showCopyLabel && (
+              <span style={{ fontSize: '8px', fontWeight: 800, textTransform: 'uppercase', padding: '1px 4px', border: '1px solid #64748b', color: '#334155' }}>
+                {copyLabel}
+              </span>
+            )}
+          </div>
+        )}
       </div>
 
       <div style={{ borderTop: '1px dashed #000', margin: '4px 0' }}></div>

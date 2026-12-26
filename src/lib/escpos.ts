@@ -149,29 +149,37 @@ export function build80mmEscPos(
   }
 
   const isGstInvoice = invoice.invoiceType === 'gst';
-  const docTitle = isGstInvoice ? 'TAX INVOICE' : 'RETAIL CASH MEMO';
+  const docTitle = isGstInvoice ? 'TAX INVOICE' : (printSettings?.billHeaderTitle || '').trim();
   const showGst = printSettings?.showGstBreakdown ?? true;
   const showBank = printSettings?.showBankDetails ?? true;
   const showTerms = printSettings?.showTerms ?? true;
   const autoCut = printSettings?.autoCutPaper ?? true;
 
+  const effShopName = (printSettings?.billShopNameOverride || '').trim() || shop.shopName || 'Restaurant';
+  const effTagline = (printSettings?.billTaglineOverride || '').trim() || shop.tagline;
+  const effAddress = (printSettings?.billAddressOverride || '').trim() || shop.address;
+  const effPhone = (printSettings?.billPhoneOverride || '').trim() || shop.phone;
+  const effGstin = (printSettings?.billGstinOverride || '').trim() || shop.gstin;
+
   // 1. Header
   p.alignCenter();
-  p.doubleSize(true).bold(true).line(shop.shopName || 'Retail Store').doubleSize(false).bold(false);
-  if (shop.tagline) {
-    p.line(shop.tagline);
+  p.doubleSize(true).bold(true).line(effShopName).doubleSize(false).bold(false);
+  if (effTagline) {
+    p.line(effTagline);
   }
-  if (shop.address) {
-    p.line(shop.address);
+  if (effAddress) {
+    p.line(effAddress);
   }
   const contactParts = [
-    shop.phone ? `Ph: ${shop.phone}` : '',
-    shop.gstin ? `GSTIN: ${shop.gstin}` : ''
+    effPhone ? `Ph: ${effPhone}` : '',
+    effGstin ? `GSTIN: ${effGstin}` : ''
   ].filter(Boolean);
   if (contactParts.length > 0) {
     p.line(contactParts.join(' | '));
   }
-  p.bold(true).line(`[ ${docTitle} ]`).bold(false);
+  if (docTitle) {
+    p.bold(true).line(`[ ${docTitle} ]`).bold(false);
+  }
   p.dashedLine();
 
   // 2. Bill Meta

@@ -344,6 +344,20 @@ export interface PrintSettings {
   showTerms: boolean;
   autoPrintOnSave: boolean;
   // Restaurant Bill, KOT & Token Customization
+  billHeaderTitle?: string;
+  billShopNameOverride?: string;
+  billTaglineOverride?: string;
+  billAddressOverride?: string;
+  billPhoneOverride?: string;
+  billGstinOverride?: string;
+  billFooterText?: string;
+  billShowCopyLabel?: boolean;
+  billShowDateTime?: boolean;
+  billShowPaymentMode?: boolean;
+  billShowUpiQr?: boolean;
+  billShowDiscount?: boolean;
+  billShowParcelCharge?: boolean;
+  billFontSize?: 'compact' | 'normal' | 'large';
   autoPrintKotOnBill?: 'off' | 'unsent_only' | 'full_order';
   billShowOrderTypeTable?: boolean;
   billShowWaiterName?: boolean;

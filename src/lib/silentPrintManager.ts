@@ -89,7 +89,8 @@ export async function ensureSilentPrintersReady(): Promise<{
  */
 export async function tryLocalBridgePrint(
   html: string,
-  printSettings?: PrintSettings
+  printSettings?: PrintSettings,
+  escposBase64?: string
 ): Promise<boolean> {
   const mode = printSettings?.silentPrintMode || 'auto';
   if (mode !== 'auto' && mode !== 'local_bridge') return false;
@@ -100,6 +101,7 @@ export async function tryLocalBridgePrint(
 
   const res = await sendToLocalPrintBridge({
     html,
+    escposBase64,
     printerName: printSettings?.preferredPrinterName,
     bridgeUrl
   });

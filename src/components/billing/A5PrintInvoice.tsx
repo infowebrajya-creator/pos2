@@ -31,7 +31,7 @@ export const A5PrintInvoice: React.FC<A5PrintInvoiceProps> = ({ invoice, shopPro
     isChallan ? 'DELIVERY CHALLAN' :
     isBillOfSupply ? 'BILL OF SUPPLY' :
     isQuotation ? 'QUOTATION / PROFORMA' :
-    isGstInvoice ? 'TAX INVOICE' : 'RETAIL CASH MEMO';
+    isGstInvoice ? 'TAX INVOICE' : 'BILL / INVOICE';
 
   const docNoLabel = 
     isCreditNote ? 'Credit Note No.' :

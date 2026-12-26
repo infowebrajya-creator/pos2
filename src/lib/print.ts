@@ -3,6 +3,15 @@ import { numberToWordsIndian } from '../utils/numberToWords';
 import { printInvoiceSilentUsb, printBillAndKotSilentUsb, isUsbPrinterConnected } from './usbPrinter';
 import { printInvoiceSilentBluetooth, isBluetoothPrinterConnected } from './bluetoothPrinter';
 import { ensureSilentPrintersReady, tryLocalBridgePrint } from './silentPrintManager';
+import { build80mmEscPos } from './escpos';
+
+function uint8ToBase64(bytes: Uint8Array): string {
+  let binary = '';
+  for (let i = 0; i < bytes.length; i++) {
+    binary += String.fromCharCode(bytes[i]);
+  }
+  return btoa(binary);
+}
 
 export { numberToWordsIndian };
 
@@ -144,7 +153,7 @@ export function generateA5ReceiptHtml(invoice: Invoice, shop: ShopProfile, print
     isChallan ? 'DELIVERY CHALLAN' :
     isBillOfSupply ? 'BILL OF SUPPLY' :
     isQuotation ? 'QUOTATION / PROFORMA' :
-    isGstInvoice ? 'TAX INVOICE' : 'RETAIL CASH MEMO';
+    isGstInvoice ? 'TAX INVOICE' : ((printSettings?.billHeaderTitle || '').trim() || 'BILL / INVOICE');
 
   const docNoLabel = 
     isCreditNote ? 'Credit Note No.' :
@@ -785,7 +794,14 @@ function executeBrowserPrint(html: string, popupWidth = 800, popupHeight = 950, 
 export function generate80mmReceiptHtml(invoice: Invoice, shop: ShopProfile, printSettings?: PrintSettings, copyType?: PrintCopyType): string {
   const isGstInvoice = invoice.invoiceType === 'gst';
   const isQuotation = invoice.invoiceType === 'quotation';
-  const docTitle = isQuotation ? 'QUOTATION / ESTIMATE' : isGstInvoice ? 'TAX INVOICE' : 'RETAIL CASH MEMO';
+  const docTitle = isQuotation ? 'QUOTATION / ESTIMATE' : isGstInvoice ? 'TAX INVOICE' : (printSettings?.billHeaderTitle || '').trim();
+  const showCopyLabel = printSettings?.billShowCopyLabel === true;
+  const effShopName = (printSettings?.billShopNameOverride || '').trim() || shop.shopName || 'Restaurant';
+  const effTagline = (printSettings?.billTaglineOverride || '').trim() || shop.tagline;
+  const effAddress = (printSettings?.billAddressOverride || '').trim() || shop.address;
+  const effPhone = (printSettings?.billPhoneOverride || '').trim() || shop.phone;
+  const effGstin = (printSettings?.billGstinOverride || '').trim() || shop.gstin;
+  const effFooter = (printSettings?.billFooterText || '').trim();
   const activeCopy: PrintCopyType = copyType || invoice.copyType || 'original';
   const copyLabel = 
     activeCopy === 'duplicate' ? 'DUPLICATE FOR TRANSPORTER' :
@@ -934,18 +950,19 @@ export function generate80mmReceiptHtml(invoice: Invoice, shop: ShopProfile, pri
         <div class="receipt-container">
           <!-- 1. Header Details -->
           <div class="center">
-            <div class="shop-title">${shop.shopName || 'Retail Store'}</div>
-            ${shop.tagline ? `<div class="shop-sub">${shop.tagline}</div>` : ''}
+            <div class="shop-title">${effShopName}</div>
+            ${effTagline ? `<div class="shop-sub">${effTagline}</div>` : ''}
             <div class="shop-meta">
-              ${shop.address ? `${shop.address}<br />` : ''}
-              ${shop.phone ? `Ph: ${shop.phone} ` : ''}
-              ${shop.gstin ? `| GSTIN: <strong>${shop.gstin}</strong>` : ''}
+              ${effAddress ? `${effAddress}<br />` : ''}
+              ${effPhone ? `Ph: ${effPhone} ` : ''}
+              ${effGstin ? `| GSTIN: <strong>${effGstin}</strong>` : ''}
               ${shop.state ? `<br />State: ${shop.state}` : ''}
             </div>
+            ${(docTitle || showCopyLabel) ? `
             <div style="display: flex; justify-content: center; align-items: center; gap: 4px; margin: 3px 0 1px 0;">
-              <span class="doc-type-badge" style="margin: 0;">${docTitle}</span>
-              <span style="font-size: 8px; font-weight: 800; text-transform: uppercase; border: 1px solid #64748b; padding: 1px 4px; color: #334155;">${copyLabel}</span>
-            </div>
+              ${docTitle ? `<span class="doc-type-badge" style="margin: 0;">${docTitle}</span>` : ''}
+              ${showCopyLabel ? `<span style="font-size: 8px; font-weight: 800; text-transform: uppercase; border: 1px solid #64748b; padding: 1px 4px; color: #334155;">${copyLabel}</span>` : ''}
+            </div>` : ''}
           </div>
 
           <div class="dashed-divider"></div>
@@ -954,12 +971,13 @@ export function generate80mmReceiptHtml(invoice: Invoice, shop: ShopProfile, pri
           ${printSettings?.billShowToken !== false && typeof invoice.tokenNumber === 'number' ? `<div style="text-align: center; border: 2px solid #000; padding: 3px 6px; margin: 4px 0; font-size: 15px; font-weight: 900; letter-spacing: 0.05em;">${formatTokenDisplay(invoice.tokenNumber, printSettings)}</div>` : ''}
           <div class="meta-row">
             <span>Bill No: <strong>#${invoice.invoiceNumber}</strong></span>
-            <span>Date: <strong>${formattedDate}</strong></span>
+            ${printSettings?.billShowDateTime !== false ? `<span>Date: <strong>${formattedDate}</strong></span>` : ''}
           </div>
+          ${(printSettings?.billShowDateTime !== false || printSettings?.billShowPaymentMode !== false) ? `
           <div class="meta-row">
-            <span>Time: ${invoice.time || ''}</span>
-            <span>Mode: <strong>${invoice.paymentMode.toUpperCase()}</strong></span>
-          </div>
+            <span>${printSettings?.billShowDateTime !== false ? `Time: ${invoice.time || ''}` : ''}</span>
+            <span>${printSettings?.billShowPaymentMode !== false ? `Mode: <strong>${invoice.paymentMode.toUpperCase()}</strong>` : ''}</span>
+          </div>` : ''}
           <div class="meta-row" style="font-size: 8.5px; color: #444;">
             <span>POS: <strong>${invoice.placeOfSupply || (invoice.isInterstate ? 'Inter-State' : (shop.state || 'Madhya Pradesh (23)'))}</strong></span>
             <span>RCM: <strong>${invoice.reverseCharge ? 'YES' : 'NO'}</strong></span>
@@ -1099,7 +1117,7 @@ export function generate80mmReceiptHtml(invoice: Invoice, shop: ShopProfile, pri
 
           <div class="dashed-divider"></div>
           <div class="center" style="font-size: 8.5px; margin-top: 3px;">
-            <div style="font-weight: 900; letter-spacing: 0.3px;">*** THANK YOU! VISIT AGAIN ***</div>
+            <div style="font-weight: 900; letter-spacing: 0.3px;">${effFooter || '*** THANK YOU! VISIT AGAIN ***'}</div>
             <div style="font-size: 7px; color: #666; margin-top: 1px;">
               Powered by WebRajya Invoice
             </div>
@@ -1150,9 +1168,10 @@ export async function trigger80mmPrint(invoice: Invoice, shop: ShopProfile, prin
     }
   }
 
-  // Try Local Silent Print Bridge if running on counter PC
+  // Try Local Silent Print Bridge if running on counter PC (raw ESC/POS for zero dialog on Windows)
   const html = generate80mmReceiptHtml(invoice, shop, printSettings, copyType);
-  if (await tryLocalBridgePrint(html, printSettings)) {
+  const escposB64 = uint8ToBase64(build80mmEscPos(invoice, shop, printSettings));
+  if (await tryLocalBridgePrint(html, printSettings, escposB64)) {
     return { success: true, method: 'local_bridge' as const };
   }
 
@@ -1164,7 +1183,12 @@ export async function trigger80mmPrint(invoice: Invoice, shop: ShopProfile, prin
 export function generate58mmReceiptHtml(invoice: Invoice, shop: ShopProfile, printSettings?: PrintSettings): string {
   const isGstInvoice = invoice.invoiceType === 'gst';
   const isQuotation = invoice.invoiceType === 'quotation';
-  const docTitle = isQuotation ? 'QUOTATION' : isGstInvoice ? 'TAX INVOICE' : 'CASH MEMO';
+  const docTitle = isQuotation ? 'QUOTATION' : isGstInvoice ? 'TAX INVOICE' : (printSettings?.billHeaderTitle || '').trim();
+  const effShopName = (printSettings?.billShopNameOverride || '').trim() || shop.shopName || 'Restaurant';
+  const effAddress = (printSettings?.billAddressOverride || '').trim() || shop.address;
+  const effPhone = (printSettings?.billPhoneOverride || '').trim() || shop.phone;
+  const effGstin = (printSettings?.billGstinOverride || '').trim() || shop.gstin;
+  const effFooter = (printSettings?.billFooterText || '').trim() || 'Thank you! Visit again.';
   const formattedDate = formatDateDDMMYYYY(invoice.date);
   const items = invoice.items || [];
 
@@ -1206,13 +1230,13 @@ export function generate58mmReceiptHtml(invoice: Invoice, shop: ShopProfile, pri
         </style>
       </head>
       <body>
-        <div class="c b" style="font-size: 11px;">${shop.shopName || 'Retail Store'}</div>
+        <div class="c b" style="font-size: 11px;">${effShopName}</div>
         <div class="c" style="font-size: 7.5px;">
-          ${shop.address ? `<div>${shop.address}</div>` : ''}
-          ${shop.phone ? `<div>Ph: ${shop.phone}</div>` : ''}
-          ${shop.gstin ? `<div>GSTIN: ${shop.gstin}</div>` : ''}
+          ${effAddress ? `<div>${effAddress}</div>` : ''}
+          ${effPhone ? `<div>Ph: ${effPhone}</div>` : ''}
+          ${effGstin ? `<div>GSTIN: ${effGstin}</div>` : ''}
         </div>
-        <div class="c" style="margin: 2px 0;"><span style="border: 1px solid #000; padding: 0 3px; font-weight: 800; font-size: 8px;">${docTitle}</span></div>
+        ${docTitle ? `<div class="c" style="margin: 2px 0;"><span style="border: 1px solid #000; padding: 0 3px; font-weight: 800; font-size: 8px;">${docTitle}</span></div>` : ''}
         ${printSettings?.billShowToken !== false && typeof invoice.tokenNumber === 'number' ? `<div class="c b" style="font-size: 13px; border: 1.5px solid #000; padding: 2px 4px; margin: 3px 0;">${formatTokenDisplay(invoice.tokenNumber, printSettings)}</div>` : ''}
         <div class="d"></div>
         <div class="r"><span>Bill: #${invoice.invoiceNumber}</span><span>${formattedDate}</span></div>
@@ -1232,7 +1256,7 @@ export function generate58mmReceiptHtml(invoice: Invoice, shop: ShopProfile, pri
         <div class="d"></div>
         <div class="c" style="font-size: 7.5px; margin-top: 3px;">
           ${shop.upiId ? `<div>Pay UPI: ${shop.upiId}</div>` : ''}
-          <div>Thank you! Visit again.</div>
+          <div>${effFooter}</div>
         </div>
         <script>
           window.onload = function() { setTimeout(function() { window.print(); }, 200); };
@@ -1275,7 +1299,8 @@ export async function trigger58mmPrint(invoice: Invoice, shop: ShopProfile, prin
   }
 
   const html = generate58mmReceiptHtml(invoice, shop, printSettings);
-  if (await tryLocalBridgePrint(html, printSettings)) {
+  const escposB64 = uint8ToBase64(build80mmEscPos(invoice, shop, printSettings));
+  if (await tryLocalBridgePrint(html, printSettings, escposB64)) {
     return { success: true, method: 'local_bridge' as const };
   }
   executeBrowserPrint(html, 320, 600, true);

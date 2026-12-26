@@ -2374,9 +2374,86 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
                 </div>
               </div>
 
+              {/* Full Bill Customisation (Header, Shop Info Overrides, Font Size & Footer) */}
+              <div className="p-3 bg-[#FDFBF7] border border-[#1F1B16]/12 rounded-xl space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <div>
+                    <div className="text-xs font-semibold text-[#1F1B16]">Bill Customisation (Header, Details &amp; Footer)</div>
+                    <p className="text-[11px] text-[#7B7266]">Leave Shop fields blank to use your Shop Profile automatically. Leave Header Title blank to hide "RETAIL CASH MEMO".</p>
+                  </div>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                  <div>
+                    <label className="block text-[11px] font-bold text-[#5E554A] mb-1">Bill Header Title</label>
+                    <input
+                      type="text"
+                      value={printForm.billHeaderTitle ?? ''}
+                      onChange={(e) => setPrintForm({ ...printForm, billHeaderTitle: e.target.value })}
+                      placeholder="Blank = hidden (or e.g. BILL)"
+                      className="w-full h-8 px-2.5 bg-[#F7F4EE] border border-[#1F1B16]/15 rounded-lg text-xs font-bold text-[#1F1B16]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-bold text-[#5E554A] mb-1">Bill Shop Name (Override)</label>
+                    <input
+                      type="text"
+                      value={printForm.billShopNameOverride ?? ''}
+                      onChange={(e) => setPrintForm({ ...printForm, billShopNameOverride: e.target.value })}
+                      placeholder={shopProfile.shopName || 'Shop Name'}
+                      className="w-full h-8 px-2.5 bg-[#F7F4EE] border border-[#1F1B16]/15 rounded-lg text-xs font-bold text-[#1F1B16]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-bold text-[#5E554A] mb-1">Bill Phone (Override)</label>
+                    <input
+                      type="text"
+                      value={printForm.billPhoneOverride ?? ''}
+                      onChange={(e) => setPrintForm({ ...printForm, billPhoneOverride: e.target.value })}
+                      placeholder={shopProfile.phone || 'Phone Number'}
+                      className="w-full h-8 px-2.5 bg-[#F7F4EE] border border-[#1F1B16]/15 rounded-lg text-xs font-bold text-[#1F1B16]"
+                    />
+                  </div>
+                  <div className="sm:col-span-2">
+                    <label className="block text-[11px] font-bold text-[#5E554A] mb-1">Bill Address (Override)</label>
+                    <input
+                      type="text"
+                      value={printForm.billAddressOverride ?? ''}
+                      onChange={(e) => setPrintForm({ ...printForm, billAddressOverride: e.target.value })}
+                      placeholder={shopProfile.address || 'Shop Address'}
+                      className="w-full h-8 px-2.5 bg-[#F7F4EE] border border-[#1F1B16]/15 rounded-lg text-xs font-bold text-[#1F1B16]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-bold text-[#5E554A] mb-1">Receipt Font Size</label>
+                    <select
+                      value={printForm.billFontSize ?? 'normal'}
+                      onChange={(e) => setPrintForm({ ...printForm, billFontSize: e.target.value as 'compact' | 'normal' | 'large' })}
+                      className="w-full h-8 px-2.5 bg-[#F7F4EE] border border-[#1F1B16]/15 rounded-lg text-xs font-bold text-[#1F1B16]"
+                    >
+                      <option value="compact">Compact (10px)</option>
+                      <option value="normal">Normal (11px)</option>
+                      <option value="large">Large (12.5px)</option>
+                    </select>
+                  </div>
+                  <div className="sm:col-span-2 lg:col-span-3">
+                    <label className="block text-[11px] font-bold text-[#5E554A] mb-1">Bill Footer / Thank You Text</label>
+                    <input
+                      type="text"
+                      value={printForm.billFooterText ?? 'Thank you! Visit Again.'}
+                      onChange={(e) => setPrintForm({ ...printForm, billFooterText: e.target.value })}
+                      placeholder="Thank you! Visit Again."
+                      className="w-full h-8 px-2.5 bg-[#F7F4EE] border border-[#1F1B16]/15 rounded-lg text-xs font-bold text-[#1F1B16]"
+                    />
+                  </div>
+                </div>
+              </div>
+
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 pt-1">
                 {[
                   { key: 'billShowToken' as const, label: 'Bill: Show Token Number' },
+                  { key: 'billShowDateTime' as const, label: 'Bill: Show Date & Time' },
+                  { key: 'billShowPaymentMode' as const, label: 'Bill: Show Payment Mode' },
+                  { key: 'billShowCopyLabel' as const, label: 'Bill: Show Copy Label' },
                   { key: 'billShowOrderTypeTable' as const, label: 'Bill: Show Table / Order Type' },
                   { key: 'billShowWaiterName' as const, label: 'Bill: Show Waiter Name' },
                   { key: 'billShowCustomerInfo' as const, label: 'Bill: Show Customer Details' },
@@ -2427,13 +2504,20 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
                         </div>
                         <div className={`w-full ${previewWidthClass} bg-[#FDFBF7] border border-slate-300 shadow-sm p-3 font-mono text-[10px] text-black leading-snug space-y-1.5`}>
                           <div className="text-center font-bold text-[12px] uppercase">
-                            {shopProfile.shopName || 'WebRajya Kitchen'}
+                            {(printForm.billShopNameOverride || '').trim() || shopProfile.shopName || 'WebRajya Kitchen'}
                           </div>
-                          {shopProfile.address && (
-                            <div className="text-center text-[9px] text-slate-600">{shopProfile.address}</div>
+                          {((printForm.billAddressOverride || '').trim() || shopProfile.address) && (
+                            <div className="text-center text-[9px] text-slate-600">{(printForm.billAddressOverride || '').trim() || shopProfile.address}</div>
                           )}
-                          {shopProfile.phone && (
-                            <div className="text-center text-[9px] text-slate-600">Ph: {shopProfile.phone}</div>
+                          {((printForm.billPhoneOverride || '').trim() || shopProfile.phone) && (
+                            <div className="text-center text-[9px] text-slate-600">Ph: {(printForm.billPhoneOverride || '').trim() || shopProfile.phone}</div>
+                          )}
+                          {(printForm.billHeaderTitle || '').trim() && (
+                            <div className="text-center">
+                              <span className="inline-block border border-black px-1.5 py-0.5 text-[9px] font-bold uppercase">
+                                {printForm.billHeaderTitle?.trim()}
+                              </span>
+                            </div>
                           )}
 
                           {printForm.billShowToken !== false && (
@@ -2444,7 +2528,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
 
                           <div className="border-t border-dashed border-slate-400 pt-1 flex justify-between text-[9px]">
                             <span>Bill: #{shopProfile.invoicePrefix || 'INV-'}001</span>
-                            <span>12:45 PM</span>
+                            {printForm.billShowDateTime !== false && <span>12:45 PM</span>}
                           </div>
                           {printForm.billShowOrderTypeTable !== false && (
                             <div className="flex justify-between text-[9px]">
