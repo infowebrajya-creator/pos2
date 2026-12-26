@@ -8,23 +8,21 @@ const SYNC_MODE_STORAGE_KEY = 'webrajya_sync_mode';
 export type SyncMode = 'online' | 'offline';
 
 export function getSyncMode(): SyncMode {
-  if (typeof window === 'undefined') return 'online';
-  try {
-    return localStorage.getItem(SYNC_MODE_STORAGE_KEY) === 'offline' ? 'offline' : 'online';
-  } catch {
-    return 'online';
-  }
-}
-
-export function setSyncMode(mode: SyncMode): void {
   if (typeof window !== 'undefined') {
     try {
-      localStorage.setItem(SYNC_MODE_STORAGE_KEY, mode);
+      if (localStorage.getItem(SYNC_MODE_STORAGE_KEY) === 'offline') {
+        localStorage.setItem(SYNC_MODE_STORAGE_KEY, 'online');
+      }
     } catch {}
   }
-  if (mode === 'offline') {
-    supabaseClient = null;
-    currentClientKey = '';
+  return 'online';
+}
+
+export function setSyncMode(_mode: SyncMode): void {
+  if (typeof window !== 'undefined') {
+    try {
+      localStorage.setItem(SYNC_MODE_STORAGE_KEY, 'online');
+    } catch {}
   }
 }
 

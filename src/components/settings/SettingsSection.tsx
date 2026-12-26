@@ -967,56 +967,21 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
             </div>
 
             <div className="bg-[#FDFBF7] border border-[#1F1B16]/12 rounded-xl divide-y divide-[#1F1B16]/10 shadow-2xs overflow-hidden">
-              {/* Online / Offline Cloud Sync Mode Row */}
-              <div className={`px-4 py-3.5 flex flex-wrap items-center justify-between gap-4 ${
-                syncMode === 'online' ? 'bg-emerald-50/40' : 'bg-amber-50/60'
-              }`}>
+              {/* Online Cloud Sync Mode (Always Online) */}
+              <div className="px-4 py-3.5 flex flex-wrap items-center justify-between gap-4 bg-emerald-50/40">
                 <div className="min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
-                    {syncMode === 'online' ? (
-                      <Wifi className="w-4 h-4 text-emerald-600 shrink-0" />
-                    ) : (
-                      <WifiOff className="w-4 h-4 text-amber-600 shrink-0" />
-                    )}
+                    <Wifi className="w-4 h-4 text-emerald-600 shrink-0" />
                     <span className="text-sm font-semibold text-[#1F1B16]">
-                      Online / Offline Mode (Supabase Sync)
+                      Cloud Sync Mode (Supabase)
                     </span>
-                    <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold uppercase ${
-                      syncMode === 'online'
-                        ? 'bg-emerald-100 text-emerald-800 border border-emerald-200'
-                        : 'bg-amber-100 text-amber-800 border border-amber-200'
-                    }`}>
-                      {isSwitchingMode
-                        ? 'Syncing...'
-                        : syncMode === 'online'
-                        ? 'Online · Supabase'
-                        : `Offline · Local Only${pendingOfflineCount > 0 ? ` (${pendingOfflineCount} pending)` : ''}`}
+                    <span className="text-[10px] px-2 py-0.5 rounded-full font-bold uppercase bg-emerald-100 text-emerald-800 border border-emerald-200">
+                      Online Only
                     </span>
                   </div>
                   <p className="text-xs text-[#7B7266] mt-0.5">
-                    Online mode syncs live with Supabase. Offline mode keeps all bills, orders, and stock strictly in local storage; switching back Online syncs all pending data.
+                    Always connected to Supabase for live multi-device billing, menu, and order sync.
                   </p>
-                </div>
-                <div className="flex items-center gap-2.5 shrink-0">
-                  <label className="relative inline-flex items-center cursor-pointer shrink-0">
-                    <input
-                      type="checkbox"
-                      disabled={isSwitchingMode}
-                      checked={syncMode === 'online'}
-                      onChange={async (e) => {
-                        if (isSwitchingMode) return;
-                        if (e.target.checked) {
-                          const res = await switchToOnlineMode();
-                          onToast(res.ok ? 'success' : 'error', res.ok ? 'Online Mode' : 'Sync Failed', res.message);
-                        } else {
-                          const res = await switchToOfflineMode();
-                          onToast('info', 'Offline Mode', res.message);
-                        }
-                      }}
-                      className="sr-only peer"
-                    />
-                    <div className="w-11 h-6 bg-amber-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-[#FDFBF7] after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-colors peer-checked:bg-emerald-600 peer-disabled:opacity-60"></div>
-                  </label>
                 </div>
               </div>
 

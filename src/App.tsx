@@ -547,54 +547,15 @@ export function App() {
           })}
         </nav>
 
-        {/* RIGHT: Online/Offline Toggle, Tools Dropdown, Settings, Fullscreen & Logout */}
+        {/* RIGHT: Online Status, Tools Dropdown, Settings, Fullscreen & Logout */}
         <div className="flex items-center gap-1.5 lg:gap-2 shrink-0">
-          {(() => {
-            const isOnlineMode = syncMode === 'online';
-
-            const handleToggleSyncMode = async () => {
-              if (isSwitchingMode) return;
-              if (isOnlineMode) {
-                const res = await switchToOfflineMode();
-                addToast('info', 'Offline Mode', res.message);
-              } else {
-                const res = await switchToOnlineMode();
-                addToast(res.ok ? 'success' : 'error', res.ok ? 'Online Mode' : 'Sync Failed', res.message);
-              }
-            };
-
-            return (
-              <button
-                type="button"
-                disabled={isSwitchingMode}
-                onClick={() => void handleToggleSyncMode()}
-                className={`text-[12px] font-semibold px-2.5 py-1.5 rounded-[8px] border flex items-center gap-1.5 whitespace-nowrap transition-colors cursor-pointer disabled:opacity-60 ${
-                  isOnlineMode
-                    ? 'bg-emerald-600/25 hover:bg-emerald-600/35 text-emerald-200 border-emerald-400/40'
-                    : 'bg-amber-500/25 hover:bg-amber-500/35 text-amber-200 border-amber-400/45'
-                }`}
-                title={
-                  isOnlineMode
-                    ? 'Online Mode (Supabase). Click to switch to Offline Mode (local only).'
-                    : 'Offline Mode (Local IndexedDB). Click to connect to Supabase and sync.'
-                }
-              >
-                {isSwitchingMode ? (
-                  <RefreshCw className="w-3.5 h-3.5 animate-spin shrink-0" />
-                ) : isOnlineMode ? (
-                  <Wifi className="w-3.5 h-3.5 shrink-0" />
-                ) : (
-                  <WifiOff className="w-3.5 h-3.5 shrink-0" />
-                )}
-                <span>{isSwitchingMode ? 'Syncing...' : isOnlineMode ? 'Online' : 'Offline'}</span>
-                {!isOnlineMode && pendingOfflineCount > 0 && (
-                  <span className="px-1.5 py-0.2 rounded-full bg-amber-400 text-[#1F1B16] text-[10px] font-mono font-bold tabular-nums">
-                    {pendingOfflineCount}
-                  </span>
-                )}
-              </button>
-            );
-          })()}
+          <div
+            className="text-[12px] font-semibold px-2.5 py-1.5 rounded-[8px] border flex items-center gap-1.5 whitespace-nowrap bg-emerald-600/25 text-emerald-200 border-emerald-400/40"
+            title="Online Mode (Supabase Sync Active)"
+          >
+            <Wifi className="w-3.5 h-3.5 shrink-0" />
+            <span>Online</span>
+          </div>
 
           <div
             className="hidden sm:flex md:hidden items-center gap-1 px-2 py-1 rounded-md bg-[#2E2821] border border-white/15 text-[#F7F4EE] text-[10px] font-bold max-w-[90px]"
