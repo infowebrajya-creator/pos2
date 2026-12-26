@@ -341,6 +341,7 @@ export const BillingSection: React.FC<BillingSectionProps> = ({ isActiveTab = tr
   const parcelCharge1 = Math.max(0, Number(billingSettings?.parcelCharge1Plate ?? 5));
   const parcelCharge2 = Math.max(0, Number(billingSettings?.parcelCharge2Plates ?? 10));
   const autoPrintOnPay = billingSettings?.autoPrintOnPaymentSelect === true;
+  const isKotEnabled = billingSettings?.enableKotSystem === true;
 
   const isGstEnabled = invoiceType === 'gst';
   const selectedParcelFee = items.length > 0
@@ -1079,7 +1080,7 @@ export const BillingSection: React.FC<BillingSectionProps> = ({ isActiveTab = tr
       // Build KOT to print after Bill + Auto-Cut according to PrintSettings
       let kotToPrint = null;
     const kotMode = printSettings?.autoPrintKotOnBill || 'unsent_only';
-    if (shouldPrint && kotMode !== 'off') {
+    if (isKotEnabled && shouldPrint && kotMode !== 'off') {
       const kotSourceItems = kotMode === 'full_order'
         ? items
         : items.filter((it) => it.qty - (it.kotSentQty || 0) > 0);
@@ -2701,7 +2702,7 @@ const renderOrderPanel = (isSheet: boolean) => (
 
       {/* Primary Action: KOT (when tables enabled) + Print Bill */}
       <div className="flex items-center gap-2">
-        {billingSettings?.enableTableManagement !== false && (
+        {isKotEnabled && (
           <button
             type="button"
             disabled={items.length === 0}
@@ -3252,14 +3253,14 @@ return (
         >
           <div className="text-[12px] text-[#6B7280] tabular-nums truncate">
             {items.reduce((s, it) => s + it.qty, 0)} items
-            {pendingKotCount > 0 ? ` · ${pendingKotCount} not sent` : ''}
+            {isKotEnabled && pendingKotCount > 0 ? ` · ${pendingKotCount} not sent` : ''}
           </div>
           <div className="text-[20px] font-bold text-[#111827] tabular-nums leading-tight">
             {formatCurrency(finalPayableAfterWallet)}
           </div>
         </button>
 
-        {pendingKotCount > 0 && billingSettings?.enableTableManagement !== false ? (
+        {isKotEnabled && pendingKotCount > 0 ? (
           <button
             type="button"
             onClick={() => void handleHoldAndKot(orderType === 'dine_in' && Boolean(tableId))}

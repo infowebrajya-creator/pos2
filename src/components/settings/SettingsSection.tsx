@@ -1086,6 +1086,14 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
                   offLabel: 'OFF'
                 },
                 {
+                  key: 'enableKotSystem' as const,
+                  title: 'KOT System (Kitchen Order Tickets)',
+                  desc: 'Enable KOT button, Send to kitchen, Kitchen Display, and KOT printing.',
+                  checked: billingForm.enableKotSystem === true,
+                  onLabel: 'ON',
+                  offLabel: 'OFF'
+                },
+                {
                   key: 'enableTokenSystem' as const,
                   title: 'Daily Token System (Starts from 1 Each Day)',
                   desc: 'Assigns a sequential token number (#1, #2, #3...) to orders & bills and prints it on receipts & KOTs. Resets to 1 automatically every day.',

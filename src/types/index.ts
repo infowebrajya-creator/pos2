@@ -387,6 +387,7 @@ export interface BillingSettings {
   showQuickSettleButton?: boolean;
   enableMultipleBillingCarts?: boolean;
   enableTableManagement?: boolean;
+  enableKotSystem?: boolean;
   enableTokenSystem?: boolean;
   deliveryPackingCharge?: number;
   parcelCharge1Plate?: number;

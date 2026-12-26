@@ -789,7 +789,9 @@ export function App() {
 
               <div className="bg-white rounded-2xl border border-slate-200/80 divide-y divide-slate-100 overflow-hidden shadow-2xs">
                 {[
-                  { label: 'Kitchen', sub: 'Open KOTs & kitchen display', action: () => navigateToSection('kitchen') },
+                  ...(billingSettings?.enableKotSystem === true
+                    ? [{ label: 'Kitchen', sub: 'Open KOTs & kitchen display', action: () => navigateToSection('kitchen') }]
+                    : []),
                   { label: 'Customers', sub: 'Directory, dues & wallet', action: () => navigateToSection('customers') },
                   { label: 'Offers', sub: 'Promotions & promo codes', action: () => navigateToSection('promotions') },
                   { label: 'Stock take', sub: 'Inventory & stock adjustments', action: () => navigateToSection('inventory') },

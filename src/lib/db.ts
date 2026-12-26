@@ -204,6 +204,7 @@ export const DEFAULT_BILLING_SETTINGS: BillingSettings = {
   showQuickSettleButton: false,
   enableMultipleBillingCarts: true,
   enableTableManagement: true,
+  enableKotSystem: false,
   enableTokenSystem: false,
   deliveryPackingCharge: 10,
   parcelCharge1Plate: 5,
