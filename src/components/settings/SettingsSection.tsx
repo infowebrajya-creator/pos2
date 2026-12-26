@@ -48,7 +48,7 @@ import {
 } from '../../lib/bluetoothPrinter';
 
 interface SettingsSectionProps {
-  onToast: (type: 'success' | 'error' | 'info', title: string, desc?: string) => void;
+  onToast: (type: 'success' | 'error' | 'info', title: string, desc?: string, force?: boolean) => void;
 }
 
 export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => {
@@ -108,7 +108,8 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
   const [supaForm, setSupaForm] = useState(supabaseConfig);
   const [profileErrors, setProfileErrors] = useState<Record<string, string>>({});
   const [isDirty, setIsDirty] = useState(false);
-  const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved'>('idle');
+  const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
+  const [printSaveStatus, setPrintSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
   const saveTimeoutRef = React.useRef<NodeJS.Timeout | null>(null);
   const [bridgeStatus, setBridgeStatus] = useState<{
     checking: boolean;
@@ -444,23 +445,36 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
     }
     setProfileErrors({});
     setSaveStatus('saving');
-    await saveShopProfile(profileForm);
-    setIsDirty(false);
-    setSaveStatus('saved');
-    onToast('success', 'Shop Profile Saved', 'Updated invoice header and shop details');
-    setTimeout(() => setSaveStatus('idle'), 2500);
+    try {
+      await saveShopProfile(profileForm);
+      setIsDirty(false);
+      setSaveStatus('saved');
+      onToast('success', 'Shop Profile Saved', 'Saved to database.', true);
+      setTimeout(() => setSaveStatus('idle'), 3000);
+    } catch (err: any) {
+      setSaveStatus('error');
+      onToast('error', 'Not Saved', err?.message || 'Failed to save Shop Profile to database.');
+    }
   };
 
   const handleSavePrintSettings = async (e: React.FormEvent) => {
     e.preventDefault();
-    await savePrintSettings(printForm);
-    const sizeName = printForm.paperSize === '80mm' || printForm.paperSize === 'Thermal'
-      ? '80mm Receipt Roll'
-      : printForm.paperSize === 'A4'
-      ? 'A4 Full Page'
-      : 'A5 Standard';
-    const engineName = printForm.printEngine === 'usb' ? 'Direct USB' : printForm.printEngine === 'bluetooth' ? 'Wireless Bluetooth' : printForm.printEngine === 'browser' ? 'Browser Kiosk' : 'Auto Dual-Mode';
-    onToast('success', 'Print Settings Saved', `Paper: ${sizeName} | Mode: ${engineName}`);
+    setPrintSaveStatus('saving');
+    try {
+      await savePrintSettings(printForm);
+      setPrintSaveStatus('saved');
+      const sizeName = printForm.paperSize === '80mm' || printForm.paperSize === 'Thermal'
+        ? '80mm Receipt Roll'
+        : printForm.paperSize === 'A4'
+        ? 'A4 Full Page'
+        : 'A5 Standard';
+      const engineName = printForm.printEngine === 'usb' ? 'Direct USB' : printForm.printEngine === 'bluetooth' ? 'Wireless Bluetooth' : printForm.printEngine === 'browser' ? 'Browser Kiosk' : 'Auto Dual-Mode';
+      onToast('success', 'Print Settings Saved', `Saved to database (${sizeName} • ${engineName})`, true);
+      setTimeout(() => setPrintSaveStatus('idle'), 3000);
+    } catch (err: any) {
+      setPrintSaveStatus('error');
+      onToast('error', 'Not Saved', err?.message || 'Failed to save Print Settings to database.');
+    }
   };
 
   const handleSelectPaperSize = async (size: PaperSize) => {
@@ -1590,12 +1604,39 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
             <div className="pt-4 border-t border-[#1F1B16]/12 flex items-center justify-between">
               <button
                 type="submit"
-                className="px-5 py-2.5 bg-[#B45309] hover:bg-[#92400E] text-white rounded-lg text-xs font-bold flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer"
+                disabled={saveStatus === 'saving'}
+                className={`px-5 py-2.5 text-white rounded-lg text-xs font-bold flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer disabled:opacity-60 ${
+                  saveStatus === 'saved'
+                    ? 'bg-[#15803D] hover:bg-[#166534]'
+                    : saveStatus === 'error'
+                    ? 'bg-red-600 hover:bg-red-700'
+                    : 'bg-[#B45309] hover:bg-[#92400E]'
+                }`}
               >
-                <Save className="w-4 h-4" /> Save Shop Profile
+                {saveStatus === 'saved' ? (
+                  <>
+                    <CheckCircle2 className="w-4 h-4" /> Saved to Database
+                  </>
+                ) : saveStatus === 'saving' ? (
+                  <>
+                    <RefreshCw className="w-4 h-4 animate-spin" /> Saving...
+                  </>
+                ) : saveStatus === 'error' ? (
+                  <>
+                    <Save className="w-4 h-4" /> Not Saved — Retry
+                  </>
+                ) : (
+                  <>
+                    <Save className="w-4 h-4" /> Save Shop Profile
+                  </>
+                )}
               </button>
               <span className="text-[11px] text-[#7B7266]">
-                Changes auto-save automatically as you type
+                {saveStatus === 'saved'
+                  ? 'All shop profile changes are saved in Supabase.'
+                  : saveStatus === 'error'
+                  ? 'Save failed — check internet/Supabase connection.'
+                  : 'Tap Save Shop Profile to save changes to database.'}
               </span>
             </div>
           </form>
@@ -3100,12 +3141,43 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
             </div>
             )}
 
-              <button
-                type="submit"
-                className="px-5 py-2.5 bg-[#B45309] hover:bg-[#92400E] text-white rounded-lg text-xs font-bold flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer"
-              >
-                <Save className="w-4 h-4" /> Save Print Settings
-              </button>
+              <div className="flex flex-wrap items-center gap-3">
+                <button
+                  type="submit"
+                  disabled={printSaveStatus === 'saving'}
+                  className={`px-5 py-2.5 text-white rounded-lg text-xs font-bold flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer disabled:opacity-60 ${
+                    printSaveStatus === 'saved'
+                      ? 'bg-[#15803D] hover:bg-[#166534]'
+                      : printSaveStatus === 'error'
+                      ? 'bg-red-600 hover:bg-red-700'
+                      : 'bg-[#B45309] hover:bg-[#92400E]'
+                  }`}
+                >
+                  {printSaveStatus === 'saved' ? (
+                    <>
+                      <CheckCircle2 className="w-4 h-4" /> Saved to Database
+                    </>
+                  ) : printSaveStatus === 'saving' ? (
+                    <>
+                      <RefreshCw className="w-4 h-4 animate-spin" /> Saving...
+                    </>
+                  ) : printSaveStatus === 'error' ? (
+                    <>
+                      <Save className="w-4 h-4" /> Not Saved — Retry
+                    </>
+                  ) : (
+                    <>
+                      <Save className="w-4 h-4" /> Save Print Settings
+                    </>
+                  )}
+                </button>
+                {printSaveStatus === 'saved' && (
+                  <span className="text-xs font-semibold text-[#15803D]">✓ Print settings saved to Supabase</span>
+                )}
+                {printSaveStatus === 'error' && (
+                  <span className="text-xs font-semibold text-red-600">Not saved — check Supabase connection</span>
+                )}
+              </div>
           </form>
         )}
 

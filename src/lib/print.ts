@@ -95,9 +95,7 @@ export async function triggerKotPrint(kot: KOT, shop: ShopProfile, printSettings
       paperSize: printSettings?.paperSize === '58mm' ? '58mm' : '80mm',
       printerName: printSettings?.preferredPrinterName
     });
-    if (remoteRes.success) {
-      return { success: true, method: 'remote_server' as const };
-    }
+    return { success: remoteRes.success, method: 'remote_server' as const, error: remoteRes.error };
   }
   if (await tryLocalBridgePrint(html, printSettings)) {
     return { success: true, method: 'local_bridge' as const };
@@ -156,9 +154,7 @@ export async function triggerA5Print(invoice: Invoice, shop: ShopProfile, printS
       paperSize: 'A5',
       printerName: printSettings?.preferredPrinterName
     });
-    if (remoteRes.success) {
-      return { success: true, method: 'remote_server' as const };
-    }
+    return { success: remoteRes.success, method: 'remote_server' as const, error: remoteRes.error };
   }
   if (await tryLocalBridgePrint(html, printSettings)) {
     return { success: true, method: 'local_bridge' as const };
@@ -852,7 +848,7 @@ export function generate80mmReceiptHtml(invoice: Invoice, shop: ShopProfile, pri
 
     if (!showMrp && !showRate) {
       return `
-        <tr style="border-bottom: 1px dashed #000;">
+        <tr>
           <td style="padding: 3px 0; vertical-align: top;">
             <div style="font-weight: 800; font-size: 11.5px; color: #000; line-height: 1.25;">
               ${item.productName} × ${item.qty}
@@ -867,7 +863,7 @@ export function generate80mmReceiptHtml(invoice: Invoice, shop: ShopProfile, pri
     }
 
     return `
-      <tr style="border-bottom: 1px dashed #000;">
+      <tr>
         <td style="padding: 2.5px 0; vertical-align: top;">
           <div style="font-weight: 800; font-size: 11px; color: #000; text-transform: uppercase; line-height: 1.2;">
             ${idx + 1}. ${item.productName}
@@ -1193,9 +1189,7 @@ export async function trigger80mmPrint(invoice: Invoice, shop: ShopProfile, prin
       paperSize: '80mm',
       printerName: printSettings?.preferredPrinterName
     });
-    if (remoteRes.success) {
-      return { success: true, method: 'remote_server' as const };
-    }
+    return { success: remoteRes.success, method: 'remote_server' as const, error: remoteRes.error };
   }
 
   // Check if Web Bluetooth printing should be attempted (mobile / wireless)
@@ -1341,9 +1335,7 @@ export async function trigger58mmPrint(invoice: Invoice, shop: ShopProfile, prin
       paperSize: '58mm',
       printerName: printSettings?.preferredPrinterName
     });
-    if (remoteRes.success) {
-      return { success: true, method: 'remote_server' as const };
-    }
+    return { success: remoteRes.success, method: 'remote_server' as const, error: remoteRes.error };
   }
 
   // Check if Web Bluetooth printing should be attempted (portable mini 58mm POS printers)

@@ -185,6 +185,7 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
         }
       } catch (e) {
         console.warn('[useSettingsStore] Cloud store_settings sync note:', e);
+        throw e;
       }
     }
   },
@@ -208,6 +209,7 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
         }
       } catch (e) {
         console.warn('[useSettingsStore] Cloud print_settings sync note:', e);
+        throw e;
       }
     }
   },

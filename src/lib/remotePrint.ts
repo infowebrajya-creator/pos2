@@ -45,7 +45,13 @@ export function setPrintServerEnabled(enabled: boolean): void {
 export function isSendToPrintServerEnabled(): boolean {
   if (typeof window === 'undefined') return false;
   try {
-    return localStorage.getItem(SEND_TO_PRINT_SERVER_KEY) === 'true';
+    if (localStorage.getItem(PRINT_SERVER_KEY) === 'true') return false;
+    const saved = localStorage.getItem(SEND_TO_PRINT_SERVER_KEY);
+    if (saved === 'true') return true;
+    if (saved === 'false') return false;
+    // Default ON on mobile devices so iOS/Android never pops up AirPrint/mobile print dialog
+    const ua = typeof navigator !== 'undefined' ? navigator.userAgent || '' : '';
+    return /iPhone|iPad|iPod|Android/i.test(ua) || window.innerWidth < 768;
   } catch {
     return false;
   }
@@ -140,7 +146,8 @@ async function printHtmlOnCounterPc(
   html: string,
   paperSize: '80mm' | '58mm' | 'A5' = '80mm',
   printSettings?: PrintSettings,
-  escposBase64?: string | null
+  escposBase64?: string | null,
+  allowBrowserDialog = false
 ): Promise<{ success: boolean; error?: string }> {
   // 1. Try Local Silent Print Bridge (raw ESC/POS or HTML -> zero dialog on Windows/Mac)
   if (await tryLocalBridgePrint(html, printSettings, escposBase64 || undefined)) {
@@ -169,7 +176,14 @@ async function printHtmlOnCounterPc(
     }
   }
 
-  // 3. Browser hidden iframe print (works silently with Chrome --kiosk-printing)
+  // 3. Browser hidden iframe print (only when explicitly allowed or manual Reprint)
+  if (!allowBrowserDialog) {
+    return {
+      success: false,
+      error: 'Silent Print Bridge offline. Start Print Bridge (127.0.0.1:9191) or use the Windows .exe app.'
+    };
+  }
+
   if (typeof document !== 'undefined') {
     return new Promise((resolve) => {
       try {
@@ -374,7 +388,8 @@ export async function reprintRemoteJobOnPc(
     row.html_payload,
     row.paper_size || '80mm',
     printSettings,
-    row.escpos_base64
+    row.escpos_base64,
+    true
   );
   const client = getSupabaseClient();
   if (client && row.id) {
