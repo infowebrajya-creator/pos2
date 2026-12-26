@@ -6,11 +6,14 @@ import {
   CheckCircle2,
   Clock,
   AlertTriangle,
-  Wifi
+  Wifi,
+  Trash2
 } from 'lucide-react';
 import {
   fetchRecentRemotePrintJobs,
   reprintRemoteJobOnPc,
+  flushPendingRemotePrintJobs,
+  clearRemotePrintJobs,
   isPrintServerEnabled,
   setPrintServerEnabled,
   type RemotePrintJobRow
@@ -135,6 +138,9 @@ export const PhoneOrdersSection: React.FC<PhoneOrdersSectionProps> = ({ onToast 
                 const next = e.target.checked;
                 setPrintServerEnabled(next);
                 setIsPrintServer(next);
+                if (next) {
+                  void flushPendingRemotePrintJobs(printSettings).then(() => loadJobs(true));
+                }
                 onToast(
                   next ? 'success' : 'info',
                   next ? 'Print Server ON' : 'Print Server OFF',
@@ -154,6 +160,26 @@ export const PhoneOrdersSection: React.FC<PhoneOrdersSectionProps> = ({ onToast 
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
             <span>Refresh</span>
           </button>
+
+          {jobs.length > 0 && (
+            <button
+              type="button"
+              onClick={async () => {
+                const hasTest = jobs.some((j) => j.invoice_number === 'TEST-REMOTE');
+                const res = await clearRemotePrintJobs(hasTest ? 'test' : 'all');
+                if (res.success) {
+                  onToast('success', hasTest ? 'Cleared Test Jobs' : 'Cleared Print Queue', 'Phone Orders queue updated.', true);
+                  await loadJobs(true);
+                } else {
+                  onToast('error', 'Clear Failed', res.error || 'Could not clear print queue.');
+                }
+              }}
+              className="px-3 py-2 bg-[#FDFBF7] hover:bg-red-50 border border-[#1F1B16]/15 hover:border-red-200 text-[#5E554A] hover:text-red-700 rounded-xl text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+            >
+              <Trash2 className="w-3.5 h-3.5" />
+              <span>{jobs.some((j) => j.invoice_number === 'TEST-REMOTE') ? 'Clear Test Jobs' : 'Clear Queue'}</span>
+            </button>
+          )}
         </div>
       </div>
 

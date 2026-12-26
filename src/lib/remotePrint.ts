@@ -389,3 +389,21 @@ export async function reprintRemoteJobOnPc(
   }
   return res;
 }
+
+/**
+ * Clear test jobs or all jobs from the Counter PC Phone Orders queue.
+ */
+export async function clearRemotePrintJobs(mode: 'test' | 'all'): Promise<{ success: boolean; error?: string }> {
+  const client = getSupabaseClient();
+  if (!client) return { success: false, error: 'Cloud sync is not connected' };
+  try {
+    const query = client.from('print_jobs').delete();
+    const { error } = mode === 'test'
+      ? await query.eq('invoice_number', 'TEST-REMOTE')
+      : await query.neq('id', '00000000-0000-0000-0000-000000000000');
+    if (error) return { success: false, error: error.message };
+    return { success: true };
+  } catch (err: any) {
+    return { success: false, error: err?.message || 'Failed to clear print jobs' };
+  }
+}
