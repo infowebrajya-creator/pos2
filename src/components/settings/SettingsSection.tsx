@@ -2448,8 +2448,27 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
                         </span>
                       </div>
                       <p className="text-[11px] text-[#5E554A] mt-0.5">
-                        Run <code className="bg-emerald-100 px-1 rounded font-mono">scripts/install-windows-silent-print.bat</code> on Windows to print raw ESC/POS directly to <strong>{printForm.preferredPrinterName || 'BILLING'}</strong> with zero Chrome dialog.
+                        Step 1: Install Node.js. Step 2: Download &amp; double-click <strong>WebRajya-Silent-Print-Setup.bat</strong> on Windows to print directly to <strong>{printForm.preferredPrinterName || 'BILLING'}</strong> with zero Chrome dialog.
                       </p>
+                      <div className="flex flex-wrap items-center gap-2 mt-2">
+                        <a
+                          href="https://nodejs.org/en/download"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="px-3 py-1.5 bg-white hover:bg-emerald-50 border border-emerald-300 text-[#1F1B16] rounded-lg text-[11px] font-semibold inline-flex items-center gap-1.5"
+                        >
+                          <ExternalLink className="w-3.5 h-3.5 text-emerald-700" />
+                          <span>1. Download Node.js (Windows)</span>
+                        </a>
+                        <a
+                          href="/downloads/WebRajya-Silent-Print-Setup.bat"
+                          download="WebRajya-Silent-Print-Setup.bat"
+                          className="px-3 py-1.5 bg-[#1F1B16] hover:bg-[#2E2821] text-white rounded-lg text-[11px] font-semibold inline-flex items-center gap-1.5"
+                        >
+                          <Download className="w-3.5 h-3.5 text-[#E5AD45]" />
+                          <span>2. Download Silent Print (.bat)</span>
+                        </a>
+                      </div>
                     </div>
                   </div>
 
