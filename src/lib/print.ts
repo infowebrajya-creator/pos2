@@ -728,7 +728,7 @@ export function generateA5ReceiptHtml(invoice: Invoice, shop: ShopProfile, print
   return html;
 }
 
-function executeBrowserPrint(html: string, popupWidth = 800, popupHeight = 950, is80mm = false) {
+function executeBrowserPrint(html: string, _popupWidth = 800, _popupHeight = 950, is80mm = false) {
   // If running inside native Windows Electron App: use 100% native silent printing
   if (typeof window !== 'undefined' && window.electronAPI?.isElectron) {
     const savedPrinter = localStorage.getItem('webrajya_electron_printer') || '';
@@ -739,24 +739,12 @@ function executeBrowserPrint(html: string, popupWidth = 800, popupHeight = 950, 
       printerName: savedPrinter || undefined,
       pageSize: is80mm ? { width: 80000, height: 297000 } : 'A5'
     }).catch(err => {
-      console.warn('[Electron Native Print] Error, falling back to browser window:', err);
+      console.warn('[Electron Native Print] Error:', err);
     });
     return;
   }
 
-  try {
-    const printWindow = window.open('', '_blank', `width=${popupWidth},height=${popupHeight}`);
-    if (printWindow && !printWindow.closed) {
-      printWindow.document.open();
-      printWindow.document.write(html);
-      printWindow.document.close();
-      return;
-    }
-  } catch (e) {
-    console.warn('Popup blocked, falling back to hidden iframe printing:', e);
-  }
-
-  // Fallback: Invisible iframe printing so popups never block printing
+  // Invisible iframe printing (never opens a separate bill preview popup window)
   try {
     const iframe = document.createElement('iframe');
     iframe.style.position = 'fixed';
@@ -773,15 +761,18 @@ function executeBrowserPrint(html: string, popupWidth = 800, popupHeight = 950, 
       doc.open();
       doc.write(html);
       doc.close();
+      const hasAutoPrintScript = html.includes('window.print()');
       setTimeout(() => {
-        iframe.contentWindow?.focus();
-        iframe.contentWindow?.print();
+        if (!hasAutoPrintScript) {
+          iframe.contentWindow?.focus();
+          iframe.contentWindow?.print();
+        }
         setTimeout(() => {
           if (document.body.contains(iframe)) {
             document.body.removeChild(iframe);
           }
-        }, 3000);
-      }, 400);
+        }, 4000);
+      }, 300);
     }
   } catch (err) {
     console.error('All printing methods failed:', err);

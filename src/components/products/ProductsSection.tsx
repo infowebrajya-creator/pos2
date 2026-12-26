@@ -148,16 +148,16 @@ export const ProductsSection: React.FC<ProductsSectionProps> = ({
       sku: generatedSku,
       barcode: '',
       name: '',
-      category: allCategories.find((c) => c !== 'All Categories') || 'Uncategorized',
-      packInfo: 'Size L',
-      unit: 'Pcs',
-      mrp: 699,
-      purchaseRate: 350,
-      saleRate: 599,
-      hsnCode: '6205',
-      gstRate: 12,
+      category: allCategories.find((c) => c !== 'All Categories') || 'Dosa',
+      packInfo: '1*1',
+      unit: 'Plate',
+      mrp: 0,
+      purchaseRate: 0,
+      saleRate: 0,
+      hsnCode: '9963',
+      gstRate: 5,
       taxType: 'inclusive',
-      stockQty: 25,
+      stockQty: 999,
       minStockLevel: 5,
       isActive: true
     });
@@ -1004,72 +1004,17 @@ export const ProductsSection: React.FC<ProductsSectionProps> = ({
         onToast={onToast}
       />
 
-      {/* Add / Edit Product Modal */}
+      {/* Add / Edit Product Modal (Simplified: Product Name, Category, MRP) */}
       <Modal
         isOpen={isModalOpen}
         onClose={() => { setIsModalOpen(false); onCloseExternalModal?.(); }}
-        title={editingProduct ? 'Edit Product Details' : 'Add New Product'}
-        subtitle="Specify SKU, barcode, MRP, rates, GST tax slab & stock alert level"
-        maxWidth="2xl"
+        title={editingProduct ? 'Edit Product' : 'Add New Product'}
+        subtitle="Enter product name, category, and MRP"
+        maxWidth="md"
       >
         <form onSubmit={handleSubmit} className="space-y-4 text-xs font-sans">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+          <div className="space-y-3.5">
             <div>
-              <label className="block text-xs font-bold text-[#1F1B16] mb-1">
-                Internal Code <span className="text-[#7B7266] text-[11px] font-normal">(Auto if blank)</span>
-              </label>
-              <input
-                type="text"
-                value={formData.sku}
-                onChange={(e) => setFormData({ ...formData, sku: e.target.value })}
-                className="w-full px-3 py-2 bg-[#FDFBF7] border border-[#1F1B16]/12 rounded-lg text-xs font-mono text-[#B45309] font-bold focus:outline-none focus:border-[#B45309]"
-                placeholder="Auto-generated"
-              />
-              {formErrors.sku && <p className="text-[11px] text-[#B91C1C] font-mono mt-0.5">{formErrors.sku}</p>}
-            </div>
-
-            <div>
-              <div className="flex items-center justify-between mb-1">
-                <label className="block text-xs font-bold text-[#1F1B16]">
-                  Item Barcode <span className="text-[#7B7266] text-[11px] font-normal">(Auto 200... if blank)</span>
-                </label>
-                <span className="text-[10px] text-[#7B7266] font-medium hidden sm:inline">
-                  EAN / UPC / Box code
-                </span>
-              </div>
-              <div className="relative flex items-center">
-                <input
-                  ref={barcodeInputRef}
-                  type="text"
-                  value={formData.barcode}
-                  onChange={(e) => setFormData({ ...formData, barcode: e.target.value })}
-                  onKeyDown={handleBarcodeInputKeyDown}
-                  className="w-full pl-3 pr-20 py-2 bg-[#FDFBF7] border border-[#1F1B16]/12 rounded-lg text-xs font-mono text-[#1F1B16] focus:outline-none focus:border-[#B45309] transition-colors"
-                  placeholder="e.g. 8901030678901"
-                />
-                <button
-                  type="button"
-                  onClick={() => {
-                    setScannerMode('form');
-                    setIsBarcodeScannerOpen(true);
-                  }}
-                  className="absolute right-1 px-2.5 py-1 bg-blue-50 hover:bg-blue-100 text-[#B45309] border border-blue-200 rounded-md text-[11px] font-bold flex items-center gap-1 transition-colors active:scale-95 cursor-pointer shadow-2xs"
-                  title="Scan company barcode on item using camera"
-                >
-                  <Camera className="w-3.5 h-3.5 text-[#B45309]" />
-                  <span>Scan</span>
-                </button>
-              </div>
-              {formErrors.barcode ? (
-                <p className="text-[11px] text-[#B91C1C] font-mono mt-0.5">{formErrors.barcode}</p>
-              ) : (
-                <p className="text-[10px] text-[#7B7266] mt-0.5">
-                  Point camera or zap with USB scanner to capture
-                </p>
-              )}
-            </div>
-
-            <div className="col-span-1 sm:col-span-2">
               <label className="block text-xs font-bold text-[#1F1B16] mb-1">
                 Product Name <span className="text-red-600 font-semibold">*</span>
               </label>
@@ -1078,9 +1023,9 @@ export const ProductsSection: React.FC<ProductsSectionProps> = ({
                 type="text"
                 required
                 value={formData.name}
-                onChange={(e) => setFormData({ ...formData, name: e.target.value.toUpperCase() })}
-                className="w-full px-3 py-2 bg-[#FDFBF7] border border-[#1F1B16]/12 rounded-lg text-xs text-[#1F1B16] focus:outline-none focus:border-[#B45309] font-bold uppercase"
-                placeholder="e.g. Cotton Casual Shirt Slim Fit (Size 40)"
+                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                className="w-full min-h-[44px] px-3 py-2 bg-[#FDFBF7] border border-[#1F1B16]/15 rounded-lg text-sm text-[#1F1B16] focus:outline-none focus:border-[#B45309] font-semibold"
+                placeholder="e.g. Masala Dosa"
               />
               {formErrors.name && <p className="text-[11px] text-[#B91C1C] font-mono mt-0.5">{formErrors.name}</p>}
             </div>
@@ -1109,7 +1054,7 @@ export const ProductsSection: React.FC<ProductsSectionProps> = ({
                     onChange={(e) => setNewCategoryInput(e.target.value)}
                     placeholder="Enter new category name..."
                     autoFocus
-                    className="flex-1 px-3 py-2 bg-[#FDFBF7] border border-[#B45309] rounded-lg text-xs text-[#1F1B16] focus:outline-none"
+                    className="flex-1 min-h-[44px] px-3 py-2 bg-[#FDFBF7] border border-[#B45309] rounded-lg text-sm text-[#1F1B16] focus:outline-none"
                   />
                   <button
                     type="button"
@@ -1122,7 +1067,7 @@ export const ProductsSection: React.FC<ProductsSectionProps> = ({
                       setIsAddingCategory(false);
                       setNewCategoryInput('');
                     }}
-                    className="px-3 py-2 bg-[#B45309] text-white rounded-lg text-xs font-bold cursor-pointer"
+                    className="min-h-[44px] px-3.5 py-2 bg-[#B45309] text-white rounded-lg text-xs font-bold cursor-pointer"
                   >
                     Add
                   </button>
@@ -1132,7 +1077,7 @@ export const ProductsSection: React.FC<ProductsSectionProps> = ({
                   required
                   value={formData.category}
                   onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                  className="w-full px-3 py-2 bg-[#FDFBF7] border border-[#1F1B16]/12 rounded-lg text-xs text-[#1F1B16] focus:outline-none focus:border-[#B45309]"
+                  className="w-full min-h-[44px] px-3 py-2 bg-[#FDFBF7] border border-[#1F1B16]/15 rounded-lg text-sm text-[#1F1B16] focus:outline-none focus:border-[#B45309]"
                 >
                   {allCategories.filter(c => c !== 'All Categories').map(c => (
                     <option key={c} value={c}>{c}</option>
@@ -1143,126 +1088,20 @@ export const ProductsSection: React.FC<ProductsSectionProps> = ({
 
             <div>
               <label className="block text-xs font-bold text-[#1F1B16] mb-1">
-                Pack / Size Info <span className="text-[#7B7266] text-[11px] font-normal">(Optional)</span>
-              </label>
-              <input
-                type="text"
-                value={formData.packInfo}
-                onChange={(e) => setFormData({ ...formData, packInfo: e.target.value })}
-                className="w-full px-3 py-2 bg-[#FDFBF7] border border-[#1F1B16]/12 rounded-lg text-xs text-[#1F1B16] focus:outline-none focus:border-[#B45309]"
-                placeholder="e.g. Size 32, Size L, Pack of 3"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-bold text-[#1F1B16] mb-1">
-                Measurement Unit <span className="text-red-600 font-semibold">*</span>
-              </label>
-              <select
-                required
-                value={formData.unit}
-                onChange={(e) => setFormData({ ...formData, unit: e.target.value as UnitType })}
-                className="w-full px-3 py-2 bg-[#FDFBF7] border border-[#1F1B16]/12 rounded-lg text-xs text-[#1F1B16] focus:outline-none focus:border-[#B45309]"
-              >
-                {['Pcs', 'Pkt', 'Box', 'Dozen', 'Ream', 'Set', 'Roll', 'Pad', 'Kg', 'Gm'].map(u => (
-                  <option key={u} value={u}>{u}</option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label className="block text-xs font-bold text-[#1F1B16] mb-1">
-                MRP (Maximum Retail Price) ₹ <span className="text-[#7B7266] text-[11px] font-normal">(Optional)</span>
+                MRP (₹) <span className="text-red-600 font-semibold">*</span>
               </label>
               <input
                 type="number"
                 step="0.01"
-                value={formData.mrp}
-                onChange={(e) => setFormData({ ...formData, mrp: parseFloat(e.target.value) || 0 })}
-                className="w-full px-3 py-2 bg-[#FDFBF7] border border-[#1F1B16]/12 rounded-lg text-xs font-mono text-[#1F1B16] focus:outline-none focus:border-[#B45309]"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-bold text-[#1F1B16] mb-1">
-                Purchase Price ₹ <span className="text-[#7B7266] text-[11px] font-normal">(Optional)</span>
-              </label>
-              <input
-                type="number"
-                step="0.01"
-                value={formData.purchaseRate}
-                onChange={(e) => setFormData({ ...formData, purchaseRate: parseFloat(e.target.value) || 0 })}
-                className="w-full px-3 py-2 bg-[#FDFBF7] border border-[#1F1B16]/12 rounded-lg text-xs font-mono text-[#1F1B16] focus:outline-none focus:border-[#B45309]"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-bold text-[#1F1B16] mb-1">
-                Selling Rate ₹ <span className="text-red-600 font-semibold">*</span>
-              </label>
-              <input
-                type="number"
-                step="0.01"
-                required
-                value={formData.saleRate}
-                onChange={(e) => setFormData({ ...formData, saleRate: parseFloat(e.target.value) || 0 })}
-                className="w-full px-3 py-2 bg-[#FDFBF7] border border-[#1F1B16]/12 rounded-lg text-xs font-mono text-[#15803D] font-bold focus:outline-none focus:border-[#B45309]"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-bold text-[#1F1B16] mb-1">
-                HSN Code <span className="text-[#7B7266] text-[11px] font-normal">(Optional)</span>
-              </label>
-              <input
-                type="text"
-                value={formData.hsnCode}
-                onChange={(e) => setFormData({ ...formData, hsnCode: e.target.value })}
-                className="w-full px-3 py-2 bg-[#FDFBF7] border border-[#1F1B16]/12 rounded-lg text-xs font-mono text-[#1F1B16] focus:outline-none focus:border-[#B45309]"
-                placeholder="e.g. 4820"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-bold text-[#1F1B16] mb-1">
-                GST Tax Slab <span className="text-red-600 font-semibold">*</span>
-              </label>
-              <select
-                required
-                value={formData.gstRate}
-                onChange={(e) => setFormData({ ...formData, gstRate: parseInt(e.target.value) as GstRate })}
-                className="w-full px-3 py-2 bg-[#FDFBF7] border border-[#1F1B16]/12 rounded-lg text-xs font-mono text-[#1F1B16] focus:outline-none focus:border-[#B45309]"
-              >
-                {[0, 5, 12, 18, 28].map(g => (
-                  <option key={g} value={g}>{g}% GST</option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label className="block text-xs font-bold text-[#1F1B16] mb-1">
-                {editingProduct ? 'Current Stock Qty' : 'Initial Stock Qty'}{' '}
-                <span className="text-[#7B7266] text-[11px] font-normal">(Optional)</span>
-              </label>
-              <input
-                type="number"
-                step="any"
                 min="0"
-                value={formData.stockQty}
-                onChange={(e) => setFormData({ ...formData, stockQty: parseFloat(e.target.value) || 0 })}
-                className="w-full px-3 py-2 bg-[#FDFBF7] border border-[#1F1B16]/12 rounded-lg text-xs font-mono text-[#1F1B16] focus:outline-none focus:border-[#B45309]"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-bold text-[#1F1B16] mb-1">
-                Low Stock Threshold <span className="text-[#7B7266] text-[11px] font-normal">(Optional)</span>
-              </label>
-              <input
-                type="number"
-                value={formData.minStockLevel}
-                onChange={(e) => setFormData({ ...formData, minStockLevel: parseInt(e.target.value) || 0 })}
-                className="w-full px-3 py-2 bg-[#FDFBF7] border border-[#1F1B16]/12 rounded-lg text-xs font-mono text-[#1F1B16] focus:outline-none focus:border-[#B45309]"
+                required
+                value={formData.saleRate || formData.mrp || ''}
+                onChange={(e) => {
+                  const val = parseFloat(e.target.value) || 0;
+                  setFormData({ ...formData, mrp: val, saleRate: val });
+                }}
+                placeholder="0"
+                className="w-full min-h-[44px] px-3 py-2 bg-[#FDFBF7] border border-[#1F1B16]/15 rounded-lg text-sm font-mono text-[#15803D] font-bold focus:outline-none focus:border-[#B45309]"
               />
             </div>
           </div>
