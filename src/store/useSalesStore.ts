@@ -424,21 +424,42 @@ export const useSalesStore = create<SalesState>((set, get) => ({
             Math.max(0, new Date(lastSyncCursor).getTime() - 5 * 60 * 1000)
           ).toISOString();
           const deltaInvoices = await fetchAllRemoteInvoices(client, overlapIso).catch(() => null);
+          const { data: remoteIdRows, error: idFetchErr } = await client
+            .from('invoices')
+            .select('id');
 
           if (deltaInvoices) {
-            if (deltaInvoices.length > 0) {
-              const mappedDelta = deltaInvoices.map(mapRemoteInvoiceToLocal);
+            const mappedDelta = deltaInvoices.map(mapRemoteInvoiceToLocal);
+            if (mappedDelta.length > 0) {
               await db.invoices.bulkPut(mappedDelta).catch(() => {});
+            }
 
-              const mergedMap = new Map(initialLocal.map((inv) => [inv.id, inv]));
-              for (const inv of mappedDelta) {
-                mergedMap.set(inv.id, inv);
+            const mergedMap = new Map(initialLocal.map((inv) => [inv.id, inv]));
+            for (const inv of mappedDelta) {
+              mergedMap.set(inv.id, inv);
+            }
+
+            // Prune synced invoices that were deleted directly in Supabase
+            if (!idFetchErr && Array.isArray(remoteIdRows)) {
+              const aliveIds = new Set(remoteIdRows.map((r: any) => String(r.id)));
+              const deletedIds: string[] = [];
+              for (const [id, inv] of mergedMap.entries()) {
+                if (inv.synced !== false && !aliveIds.has(id)) {
+                  mergedMap.delete(id);
+                  deletedIds.push(id);
+                }
               }
-              const mergedList = Array.from(mergedMap.values())
-                .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+              if (deletedIds.length > 0) {
+                await db.invoices.bulkDelete(deletedIds).catch(() => {});
+              }
+            }
 
-              set({ invoices: mergedList, isLoading: false, error: null });
+            const mergedList = Array.from(mergedMap.values())
+              .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
 
+            set({ invoices: mergedList, isLoading: false, error: null });
+
+            if (deltaInvoices.length > 0) {
               const latestCursor = deltaInvoices[deltaInvoices.length - 1]?.created_at;
               if (latestCursor) {
                 await db.keyValueSettings
@@ -446,7 +467,6 @@ export const useSalesStore = create<SalesState>((set, get) => ({
                   .catch(() => {});
               }
             }
-            set({ isLoading: false, error: null });
             return;
           }
         }
