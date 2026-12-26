@@ -2932,7 +2932,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
                             </div>
                           )}
 
-                          <div className="border-t border-dashed border-black pt-1 flex justify-between text-[9px]">
+                          <div className="pt-1 flex justify-between text-[9px]">
                             <span>Bill: #{shopProfile.invoicePrefix || 'INV-'}001</span>
                             {printForm.billShowDateTime !== false && <span>12:45 PM</span>}
                           </div>
@@ -2946,12 +2946,12 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
                             <div className="text-[9px]">Waiter: Rahul</div>
                           )}
                           {printForm.billShowCustomerInfo === true && (
-                            <div className="border-t border-dashed border-black pt-1 text-[9px]">
+                            <div className="pt-1 text-[9px]">
                               Party: <strong>AMIT SHARMA</strong> (9876543210)
                             </div>
                           )}
 
-                          <div className="border-t border-b border-dashed border-black py-1 space-y-0.5 text-[9.5px]">
+                          <div className="py-1 space-y-0.5 text-[9.5px]">
                             <div className="flex justify-between font-bold">
                               <span>Item</span>
                               <span>Amt</span>
@@ -2977,19 +2977,19 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
                                 <span>17.50</span>
                               </div>
                             )}
-                            <div className="flex justify-between font-semibold text-[11px] border-t border-black pt-1">
+                            <div className="flex justify-between font-semibold text-[11px] pt-1">
                               <span>NET PAYABLE</span>
                               <span>₹{printForm.showGstBreakdown ? '368.00' : '350.00'}</span>
                             </div>
                           </div>
 
                           {printForm.showBankDetails === true && (
-                            <div className="border-t border-dashed border-black pt-1 text-center text-[8.5px]">
+                            <div className="pt-1 text-center text-[8.5px]">
                               UPI: {shopProfile.upiId || 'merchant@upi'} • Scan &amp; Pay
                             </div>
                           )}
                           {(printForm.billFooterText ?? 'Thank you! Visit Again.').trim() && (
-                            <div className="border-t border-dashed border-black pt-1 text-center text-[9px] font-bold">
+                            <div className="pt-1 text-center text-[9px] font-bold">
                               {(printForm.billFooterText ?? 'Thank you! Visit Again.').trim()}
                             </div>
                           )}

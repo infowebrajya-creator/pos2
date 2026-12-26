@@ -926,8 +926,7 @@ export function generate80mmReceiptHtml(invoice: Invoice, shop: ShopProfile, pri
             padding: 1mm 1mm;
           }
           .dashed-divider {
-            border-top: 1px dashed #000000;
-            margin: 3.5px 0;
+            margin: 4px 0;
           }
           .center {
             text-align: center;
@@ -979,8 +978,6 @@ export function generate80mmReceiptHtml(invoice: Invoice, shop: ShopProfile, pri
             font-size: 13.5px;
             font-weight: 900;
             padding: 3px 0;
-            border-top: 1.5px solid #000;
-            border-bottom: 1.5px solid #000;
             margin: 3.5px 0;
           }
         </style>
@@ -1039,11 +1036,11 @@ export function generate80mmReceiptHtml(invoice: Invoice, shop: ShopProfile, pri
           <table style="width: 100%; border-collapse: collapse; margin: 2px 0;">
             <thead>
               ${!showMrp && !showRate ? `
-              <tr style="border-bottom: 1px dashed #000; font-size: 10.5px; font-weight: 800; color: #000;">
+              <tr style="font-size: 10.5px; font-weight: 800; color: #000;">
                 <th style="text-align: left; padding-bottom: 3px;">Item</th>
                 <th style="text-align: right; padding-bottom: 3px;">Amt</th>
               </tr>` : `
-              <tr style="border-bottom: 1px dashed #000; font-size: 10px; font-weight: 800; color: #000;">
+              <tr style="font-size: 10px; font-weight: 800; color: #000;">
                 <th style="width: 40%; text-align: left; padding-bottom: 2px;">Item</th>
                 <th style="width: 12%; text-align: right; padding-bottom: 2px;">Qty</th>
                 ${showMrp ? `<th style="width: 16%; text-align: right; padding-bottom: 2px;">MRP</th>` : ''}
