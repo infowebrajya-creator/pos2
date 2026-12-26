@@ -1826,6 +1826,48 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
 
             {printSubTab === 'paper' && (
             <div className="space-y-6">
+              {/* Live Silent Print Status Banner */}
+              {(() => {
+                const isSilentReady = isInsideElectron || bridgeStatus.online || usbStatus.isConnected || bluetoothConnected || sendToPrintServer;
+                const activeMethod = isInsideElectron
+                  ? 'Windows Native App (.exe) — Zero Print Dialog'
+                  : bridgeStatus.online
+                  ? `Local Print Bridge Online (${bridgeStatus.printers.length} printer${bridgeStatus.printers.length === 1 ? '' : 's'})`
+                  : usbStatus.isConnected
+                  ? `WebUSB Paired (${usbStatus.deviceName || 'Thermal Printer'})`
+                  : bluetoothConnected
+                  ? `Bluetooth Paired (${bluetoothDeviceName || 'Printer'})`
+                  : sendToPrintServer
+                  ? 'Phone-to-PC Remote Print Active'
+                  : 'Browser Print Dialog Mode (Chrome popup will appear unless Print Bridge, --kiosk-printing, or .exe is active)';
+                return (
+                  <div className={`p-3.5 rounded-2xl border flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 ${
+                    isSilentReady
+                      ? 'bg-emerald-50/70 border-emerald-200'
+                      : 'bg-amber-50/80 border-amber-200'
+                  }`}>
+                    <div className="flex items-center gap-2.5">
+                      <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${isSilentReady ? 'bg-emerald-600' : 'bg-amber-500'}`} />
+                      <div>
+                        <div className="text-xs font-semibold text-[#1F1B16]">
+                          Silent Print Status: {isSilentReady ? 'Ready (0-Click)' : 'Dialog Mode'}
+                        </div>
+                        <div className="text-[11px] text-[#5E554A]">{activeMethod}</div>
+                      </div>
+                    </div>
+                    {!isSilentReady && (
+                      <button
+                        type="button"
+                        onClick={handleCheckLocalBridge}
+                        disabled={bridgeStatus.checking}
+                        className="px-3 py-1.5 bg-[#1F1B16] text-white rounded-xl text-[11px] font-semibold shrink-0 cursor-pointer"
+                      >
+                        {bridgeStatus.checking ? 'Checking...' : 'Check Print Bridge'}
+                      </button>
+                    )}
+                  </div>
+                );
+              })()}
             <div>
               <h3 className="text-sm font-semibold text-[#1F1B16] uppercase tracking-wider border-b border-[#1F1B16]/12 pb-2 mb-3">
                 Default Invoice Paper Size & Format
