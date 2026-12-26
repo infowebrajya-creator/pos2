@@ -334,7 +334,7 @@ export function App() {
 
       // One-time wipe of any previously seeded demo data
       try {
-        if (!localStorage.getItem('webrajya_clean_slate_v1')) {
+        if (!localStorage.getItem('webrajya_clean_slate_v2')) {
           await Promise.allSettled([
             db.products.clear(),
             db.invoices.clear(),
@@ -352,7 +352,7 @@ export function App() {
             db.keyValueSettings.delete('shopProfile')
           ]);
           useBillingStore.getState().clearBill();
-          localStorage.setItem('webrajya_clean_slate_v1', '1');
+          localStorage.setItem('webrajya_clean_slate_v2', '1');
         }
       } catch {}
 

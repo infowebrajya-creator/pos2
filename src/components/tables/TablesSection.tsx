@@ -13,7 +13,7 @@ interface TablesSectionProps {
 }
 
 export const TablesSection: React.FC<TablesSectionProps> = ({ onOpenOrderScreen }) => {
-  const { tables, loadTables, seedDemoTables, addTable, deleteTable, setActiveTable, transferTable } = useTableStore();
+  const { tables, loadTables, addTable, deleteTable, setActiveTable, transferTable } = useTableStore();
   const { kots, loadKots } = useKotStore();
   const { openTableOrder, setOrderContext, switchCart } = useBillingStore();
 
@@ -263,14 +263,7 @@ export const TablesSection: React.FC<TablesSectionProps> = ({ onOpenOrderScreen 
         <div className="bg-[var(--wr-surface)] rounded-xl border border-[var(--wr-border)] p-10 text-center space-y-3">
           <UtensilsCrossed className="w-6 h-6 text-[var(--wr-text-muted)] mx-auto" strokeWidth={1.5} />
           <div className="text-[14px] font-medium text-[var(--wr-text)]">No dining tables configured</div>
-          <p className="text-[13px] text-[var(--wr-text-muted)]">Add a table above or load 8 demo tables</p>
-          <button
-            type="button"
-            onClick={() => void seedDemoTables()}
-            className="min-h-[44px] px-4 py-2 rounded-lg bg-[var(--wr-primary)] hover:bg-[var(--wr-primary-hover)] text-white text-[14px] font-medium cursor-pointer transition-colors"
-          >
-            Load demo tables
-          </button>
+          <p className="text-[13px] text-[var(--wr-text-muted)]">Use Add table above to create your dining tables</p>
         </div>
       ) : (
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">

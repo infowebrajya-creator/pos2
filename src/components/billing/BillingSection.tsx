@@ -2960,22 +2960,9 @@ export const BillingSection: React.FC<BillingSectionProps> = ({ isActiveTab = tr
                 <div className="text-[14px] font-medium text-[var(--wr-text)]">No dishes found</div>
                 <div className="text-[12px] text-[var(--wr-text-muted)] mt-0.5">
                   {products.length === 0
-                    ? 'Your menu is empty. Load the demo restaurant menu and tables to get started.'
+                    ? 'Your menu is empty. Add dishes in the Menu tab to get started.'
                     : 'Try another category or clear search'}
                 </div>
-                {products.length === 0 && (
-                  <button
-                    type="button"
-                    onClick={async () => {
-                      const dishCount = await useProductStore.getState().seedDefaultProducts();
-                      const tableCount = await useTableStore.getState().seedDemoTables();
-                      onToast('success', 'Demo Data Deployed', `Loaded ${dishCount} dishes and ${tableCount} dining tables.`);
-                    }}
-                    className="mt-4 min-h-[44px] px-4 py-2 rounded-lg bg-[var(--wr-primary)] hover:bg-[var(--wr-primary-hover)] text-white text-[13px] font-medium cursor-pointer transition-colors"
-                  >
-                    Load Demo Menu & Tables
-                  </button>
-                )}
               </div>
             ) : (
               <div className={`grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-2.5 sm:gap-3 ${items.length > 0 ? 'pb-24 lg:pb-2' : 'pb-24 md:pb-2'}`}>

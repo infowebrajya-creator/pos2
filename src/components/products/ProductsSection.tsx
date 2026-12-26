@@ -35,7 +35,7 @@ export const ProductsSection: React.FC<ProductsSectionProps> = ({
   const { 
     products, customCategories, hiddenCategories, isLoading, searchQuery, selectedCategory, statusFilter,
     setSearchQuery, setSelectedCategory, setStatusFilter, addCustomCategory, renameCategory, deleteCategory, loadProducts, addProduct, updateProduct, 
-    toggleProductActiveStatus, deleteProduct, adjustStock, seedDefaultProducts, commitBatchImport 
+    toggleProductActiveStatus, deleteProduct, adjustStock, commitBatchImport 
   } = useProductStore();
 
   const allCategories = useMemo(() => {
@@ -368,11 +368,6 @@ export const ProductsSection: React.FC<ProductsSectionProps> = ({
       await deleteProduct(id);
       onToast('info', 'Product Deleted', `${name} removed.`);
     }
-  };
-
-  const handleSeed = async () => {
-    const count = await seedDefaultProducts();
-    onToast('success', 'Catalog Seeded', `Added ${count} popular retail products to catalog.`);
   };
 
   const handleStockAdjustSubmit = async (e: React.FormEvent) => {
