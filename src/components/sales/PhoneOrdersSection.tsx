@@ -26,8 +26,40 @@ interface PhoneOrdersSectionProps {
   onToast: (type: 'success' | 'error' | 'info' | 'warning', title: string, description?: string, force?: boolean) => void;
 }
 
+function parseReceiptFallback(html?: string | null): {
+  items: { name: string; amount: string }[];
+  total: number | null;
+} {
+  if (!html || typeof DOMParser === 'undefined') return { items: [], total: null };
+  try {
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    const items: { name: string; amount: string }[] = [];
+    const rows = Array.from(doc.querySelectorAll('tbody tr'));
+    for (const tr of rows) {
+      const tds = tr.querySelectorAll('td');
+      if (tds.length >= 2) {
+        const name = (tds[0].textContent || '').replace(/\s+/g, ' ').trim();
+        const amount = (tds[tds.length - 1].textContent || '').replace(/\s+/g, ' ').trim();
+        if (name) items.push({ name, amount });
+      }
+    }
+    let total: number | null = null;
+    const grand = doc.querySelector('.tot-grand');
+    if (grand) {
+      const m = (grand.textContent || '').match(/([\d,.]+)\s*$/);
+      if (m) {
+        const parsed = Number(m[1].replace(/,/g, ''));
+        if (Number.isFinite(parsed)) total = parsed;
+      }
+    }
+    return { items, total };
+  } catch {
+    return { items: [], total: null };
+  }
+}
+
 export const PhoneOrdersSection: React.FC<PhoneOrdersSectionProps> = ({ onToast }) => {
-  const { invoices } = useSalesStore();
+  const { invoices, loadInvoices } = useSalesStore();
   const { printSettings } = useSettingsStore();
   const [jobs, setJobs] = useState<RemotePrintJobRow[]>([]);
   const [loading, setLoading] = useState(true);
@@ -55,6 +87,7 @@ export const PhoneOrdersSection: React.FC<PhoneOrdersSectionProps> = ({ onToast 
     }, 4000);
     const onRemoteStatus = () => {
       void loadJobs(true);
+      void loadInvoices(true);
     };
     window.addEventListener('webrajya:remote-print-status', onRemoteStatus);
     return () => {
@@ -90,7 +123,12 @@ export const PhoneOrdersSection: React.FC<PhoneOrdersSectionProps> = ({ onToast 
       if (j.invoice_number && !seenInv.has(j.invoice_number)) {
         seenInv.add(j.invoice_number);
         const inv = invoiceByNumber.get(j.invoice_number);
-        if (inv) totalAmount += Number(inv.netPayable || 0);
+        if (inv) {
+          totalAmount += Number(inv.netPayable || 0);
+        } else {
+          const fb = parseReceiptFallback(j.html_payload);
+          if (fb.total !== null) totalAmount += fb.total;
+        }
       }
     }
     return { total: jobs.length, pending, printed, totalAmount };
@@ -251,6 +289,18 @@ export const PhoneOrdersSection: React.FC<PhoneOrdersSectionProps> = ({ onToast 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           {filteredJobs.map((job) => {
             const matchedInv = job.invoice_number ? invoiceByNumber.get(job.invoice_number) : undefined;
+            const fallback = !matchedInv || !matchedInv.items?.length ? parseReceiptFallback(job.html_payload) : null;
+            const displayItems = matchedInv && matchedInv.items?.length > 0
+              ? matchedInv.items.map((it) => ({
+                  name: `${it.productName} × ${it.qty}`,
+                  amount: formatCurrency(it.qty * it.unitRate)
+                }))
+              : (fallback?.items || []);
+            const displayTotal = matchedInv
+              ? formatCurrency(matchedInv.netPayable)
+              : fallback?.total !== null && fallback?.total !== undefined
+              ? formatCurrency(fallback.total)
+              : '';
             const timeLabel = job.created_at
               ? new Date(job.created_at).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })
               : '';
@@ -306,21 +356,21 @@ export const PhoneOrdersSection: React.FC<PhoneOrdersSectionProps> = ({ onToast 
                     </span>
                   </div>
 
-                  {matchedInv && matchedInv.items?.length > 0 && (
+                  {displayItems.length > 0 && (
                     <div className="bg-[#F7F4EE] rounded-xl p-2.5 text-xs space-y-1">
-                      {matchedInv.items.slice(0, 5).map((it, idx) => (
+                      {displayItems.slice(0, 5).map((it, idx) => (
                         <div key={idx} className="flex justify-between gap-2 text-[#1F1B16]">
                           <span className="truncate font-medium">
-                            {it.productName} × {it.qty}
+                            {it.name}
                           </span>
                           <span className="font-mono font-semibold shrink-0">
-                            {formatCurrency(it.qty * it.unitRate)}
+                            {it.amount}
                           </span>
                         </div>
                       ))}
-                      {matchedInv.items.length > 5 && (
+                      {displayItems.length > 5 && (
                         <div className="text-[11px] text-[#7B7266]">
-                          +{matchedInv.items.length - 5} more item(s)
+                          +{displayItems.length - 5} more item(s)
                         </div>
                       )}
                     </div>
@@ -335,7 +385,7 @@ export const PhoneOrdersSection: React.FC<PhoneOrdersSectionProps> = ({ onToast 
 
                 <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#1F1B16]/10">
                   <div className="text-sm font-bold text-[#1F1B16]">
-                    {matchedInv ? formatCurrency(matchedInv.netPayable) : ''}
+                    {displayTotal}
                   </div>
                   <button
                     type="button"
