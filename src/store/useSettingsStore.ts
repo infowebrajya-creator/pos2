@@ -174,11 +174,14 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
           terms_and_conditions: shopProfile.termsAndConditions || '',
           updated_at: new Date().toISOString()
         };
-        const { data: existing } = await client.from('store_settings').select('id').limit(1).maybeSingle();
+        const { data: existing, error: selErr } = await client.from('store_settings').select('id').limit(1).maybeSingle();
+        if (selErr) throw selErr;
         if (existing?.id) {
-          await client.from('store_settings').update(payload).eq('id', existing.id);
+          const { error: updErr } = await client.from('store_settings').update(payload).eq('id', existing.id);
+          if (updErr) throw updErr;
         } else {
-          await client.from('store_settings').insert(payload);
+          const { error: insErr } = await client.from('store_settings').insert(payload);
+          if (insErr) throw insErr;
         }
       } catch (e) {
         console.warn('[useSettingsStore] Cloud store_settings sync note:', e);
@@ -194,11 +197,14 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
     if (client) {
       try {
         const payload = { print_settings: printSettings, updated_at: new Date().toISOString() };
-        const { data: existing } = await client.from('store_settings').select('id').limit(1).maybeSingle();
+        const { data: existing, error: selErr } = await client.from('store_settings').select('id').limit(1).maybeSingle();
+        if (selErr) throw selErr;
         if (existing?.id) {
-          await client.from('store_settings').update(payload).eq('id', existing.id);
+          const { error: updErr } = await client.from('store_settings').update(payload).eq('id', existing.id);
+          if (updErr) throw updErr;
         } else {
-          await client.from('store_settings').insert(payload);
+          const { error: insErr } = await client.from('store_settings').insert(payload);
+          if (insErr) throw insErr;
         }
       } catch (e) {
         console.warn('[useSettingsStore] Cloud print_settings sync note:', e);
