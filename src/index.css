@@ -166,3 +166,69 @@
     text-transform: none;
   }
 }
+
+/* Mobile-Only Dark Mode (strictly scoped to < 768px; Desktop & Print stay untouched) */
+@media screen and (max-width: 767px) {
+  html.mobile-dark,
+  html.mobile-dark body {
+    background-color: #12100E !important;
+    color: #F5F2EB !important;
+    color-scheme: dark;
+  }
+
+  html.mobile-dark .bg-\[\#F7F4EE\],
+  html.mobile-dark .bg-\[\#F2F2F7\],
+  html.mobile-dark .bg-\[\#FAF8F5\],
+  html.mobile-dark .bg-slate-50,
+  html.mobile-dark .bg-gray-50 {
+    background-color: #12100E !important;
+  }
+
+  html.mobile-dark .bg-\[\#FDFBF7\],
+  html.mobile-dark .bg-white:not([data-receipt-preview="true"]) {
+    background-color: #1C1916 !important;
+  }
+
+  html.mobile-dark .bg-slate-100,
+  html.mobile-dark .bg-gray-100,
+  html.mobile-dark .bg-gray-200 {
+    background-color: #26221E !important;
+  }
+
+  html.mobile-dark .text-\[\#1F1B16\],
+  html.mobile-dark .text-\[\#172B4D\],
+  html.mobile-dark .text-slate-900,
+  html.mobile-dark .text-slate-800 {
+    color: #F5F2EB !important;
+  }
+
+  html.mobile-dark .text-\[\#5E554A\],
+  html.mobile-dark .text-\[\#7B7266\],
+  html.mobile-dark .text-\[\#6B6256\],
+  html.mobile-dark .text-slate-600,
+  html.mobile-dark .text-slate-500 {
+    color: #A89F91 !important;
+  }
+
+  html.mobile-dark .border-slate-200,
+  html.mobile-dark .border-slate-200\/80,
+  html.mobile-dark .border-slate-200\/90,
+  html.mobile-dark .border-\[\#1F1B16\]\/10,
+  html.mobile-dark .border-\[\#1F1B16\]\/12,
+  html.mobile-dark .border-\[\#1F1B16\]\/15 {
+    border-color: rgba(255, 255, 255, 0.12) !important;
+  }
+
+  html.mobile-dark input:not([type="checkbox"]):not([type="radio"]),
+  html.mobile-dark textarea,
+  html.mobile-dark select {
+    background-color: #26221E !important;
+    color: #F5F2EB !important;
+    border-color: rgba(255, 255, 255, 0.15) !important;
+  }
+
+  html.mobile-dark input::placeholder,
+  html.mobile-dark textarea::placeholder {
+    color: #8E8578 !important;
+  }
+}

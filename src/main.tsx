@@ -3,6 +3,9 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import { App } from './App.tsx'
 import { ErrorBoundary } from './components/common/ErrorBoundary.tsx'
+import { applyMobileDarkModeClass } from './lib/mobileTheme.ts'
+
+applyMobileDarkModeClass();
 
 // Guarantee offline local database persistence against browser auto-eviction
 if (typeof navigator !== 'undefined' && navigator.storage && navigator.storage.persist) {

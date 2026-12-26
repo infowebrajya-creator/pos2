@@ -29,6 +29,7 @@ import {
   setSendToPrintServerEnabled,
   sendTestRemotePrintJob
 } from '../../lib/remotePrint';
+import { isMobileDarkModeEnabled, setMobileDarkModeEnabled } from '../../lib/mobileTheme';
 import { buildTestReceiptEscPos } from '../../lib/escpos';
 import { PwaInstallModal } from '../common/PwaInstallModal';
 import { WINDOWS_EXE_URL } from '../../utils/constants';
@@ -119,6 +120,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
   }>({ checking: false, checked: false, online: false, printers: [] });
   const [isPrintServer, setIsPrintServer] = useState<boolean>(() => isPrintServerEnabled());
   const [sendToPrintServer, setSendToPrintServer] = useState<boolean>(() => isSendToPrintServerEnabled());
+  const [mobileDark, setMobileDark] = useState<boolean>(() => isMobileDarkModeEnabled());
 
   const handleCheckLocalBridge = async () => {
     setBridgeStatus((prev) => ({ ...prev, checking: true }));
@@ -1363,6 +1365,44 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
                       void handleToggleBillingSetting('soundEnabled', nextState);
                       if (nextState) playBeep();
                       onToast('info', 'Sound Settings', nextState ? 'Audio feedback enabled' : 'Audio muted');
+                    }}
+                    className="sr-only peer"
+                  />
+                  <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-[#FDFBF7] after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-colors peer-checked:bg-[#B45309]"></div>
+                </label>
+              </div>
+
+              {/* Mobile-Only Dark Mode Row */}
+              <div className="px-4 py-3.5 flex items-center justify-between gap-4 hover:bg-[#F7F4EE] transition-colors">
+                <div>
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="text-sm font-semibold text-[#1F1B16]">Mobile Dark Mode (Phone Only)</span>
+                    <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold uppercase ${
+                      mobileDark
+                        ? 'bg-amber-100 text-[#B45309] border border-amber-300'
+                        : 'bg-slate-100 text-slate-600 border border-slate-200'
+                    }`}>
+                      {mobileDark ? 'DARK ON' : 'LIGHT'}
+                    </span>
+                  </div>
+                  <p className="text-xs text-[#7B7266] mt-0.5">
+                    Applies dark theme only on mobile phones (&lt; 768px). Desktop Counter PC stays light.
+                  </p>
+                </div>
+                <label className="relative inline-flex items-center cursor-pointer shrink-0">
+                  <input
+                    type="checkbox"
+                    checked={mobileDark}
+                    onChange={(e) => {
+                      const next = e.target.checked;
+                      setMobileDarkModeEnabled(next);
+                      setMobileDark(next);
+                      onToast(
+                        'success',
+                        next ? 'Mobile Dark Mode ON' : 'Mobile Dark Mode OFF',
+                        next ? 'Dark theme enabled on phone screens.' : 'Light theme restored on phone screens.',
+                        true
+                      );
                     }}
                     className="sr-only peer"
                   />
@@ -2968,7 +3008,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
                         <div className="text-[10px] font-semibold uppercase tracking-wider text-[#5E554A] mb-2">
                           Customer Bill Preview
                         </div>
-                        <div className={`w-full ${previewWidthClass} bg-white border border-slate-300 shadow-sm p-3 font-mono text-[10px] text-black leading-snug space-y-1.5`}>
+                        <div data-receipt-preview="true" className={`w-full ${previewWidthClass} bg-white border border-slate-300 shadow-sm p-3 font-mono text-[10px] text-black leading-snug space-y-1.5`}>
                           <div className="text-center font-bold text-[12px] uppercase">
                             {(printForm.billShopNameOverride || '').trim() || shopProfile.shopName || 'WebRajya Kitchen'}
                           </div>
