@@ -155,4 +155,14 @@
   .print-only {
     display: none !important;
   }
+
+  input:not([type="password"]):not([type="number"]):not([type="url"]):not([type="date"]):not([type="time"]):not([type="datetime-local"]):not([type="file"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not(#pos-login-password):not([data-no-uppercase="true"]),
+  textarea:not([data-no-uppercase="true"]) {
+    text-transform: uppercase;
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    text-transform: none;
+  }
 }

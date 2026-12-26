@@ -53,6 +53,47 @@ if (typeof document !== 'undefined') {
       }, 0);
     }
   });
+
+  // Global auto-uppercase for all text inputs & textareas (from Login to Settings),
+  // excluding passwords, URLs, numbers, and date/time pickers.
+  const SKIP_UPPERCASE_TYPES = new Set([
+    'password',
+    'number',
+    'url',
+    'date',
+    'time',
+    'datetime-local',
+    'file',
+    'checkbox',
+    'radio',
+    'range',
+    'color'
+  ]);
+
+  document.addEventListener(
+    'input',
+    (e) => {
+      const target = e.target;
+      if (!(target instanceof HTMLInputElement) && !(target instanceof HTMLTextAreaElement)) return;
+      if (target.readOnly || target.disabled) return;
+      if (target instanceof HTMLInputElement && SKIP_UPPERCASE_TYPES.has(target.type)) return;
+      if (target.id === 'pos-login-password' || target.dataset.noUppercase === 'true') return;
+      const val = target.value;
+      if (!val || /^https?:\/\//i.test(val)) return;
+      const upper = val.toUpperCase();
+      if (val !== upper) {
+        const start = target.selectionStart;
+        const end = target.selectionEnd;
+        target.value = upper;
+        if (start !== null && end !== null) {
+          try {
+            target.setSelectionRange(start, end);
+          } catch { /* ignore */ }
+        }
+      }
+    },
+    true
+  );
 }
 
 createRoot(document.getElementById('root')!).render(
