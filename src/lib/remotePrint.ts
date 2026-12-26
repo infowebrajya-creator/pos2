@@ -336,3 +336,56 @@ export async function sendTestRemotePrintJob(shopName = 'WEBRAJYA POS', printerN
     printerName
   });
 }
+
+/**
+ * Fetch recent phone/remote print jobs for the dedicated Phone Orders screen on Counter PC.
+ */
+export async function fetchRecentRemotePrintJobs(limit = 60): Promise<{
+  jobs: RemotePrintJobRow[];
+  error?: string;
+}> {
+  const client = getSupabaseClient();
+  if (!client) {
+    return { jobs: [], error: 'Cloud sync is not connected' };
+  }
+  try {
+    const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+    const { data, error } = await client
+      .from('print_jobs')
+      .select('*')
+      .gte('created_at', since)
+      .order('created_at', { ascending: false })
+      .limit(limit);
+    if (error) return { jobs: [], error: error.message };
+    return { jobs: (Array.isArray(data) ? data : []) as RemotePrintJobRow[] };
+  } catch (err: any) {
+    return { jobs: [], error: err?.message || 'Failed to load phone orders' };
+  }
+}
+
+/**
+ * Reprint or retry a specific remote print job directly on the Counter PC.
+ */
+export async function reprintRemoteJobOnPc(
+  row: RemotePrintJobRow,
+  printSettings?: PrintSettings
+): Promise<{ success: boolean; error?: string }> {
+  const res = await printHtmlOnCounterPc(
+    row.html_payload,
+    row.paper_size || '80mm',
+    printSettings,
+    row.escpos_base64
+  );
+  const client = getSupabaseClient();
+  if (client && row.id) {
+    await client
+      .from('print_jobs')
+      .update(
+        res.success
+          ? { status: 'printed', printed_at: new Date().toISOString(), error_message: null }
+          : { status: 'failed', error_message: res.error || 'Reprint failed' }
+      )
+      .eq('id', row.id);
+  }
+  return res;
+}

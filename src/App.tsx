@@ -45,6 +45,7 @@ const ProductsSection = lazy(() => import('./components/products/ProductsSection
 const InventorySection = lazy(() => import('./components/inventory/InventorySection').then(m => ({ default: m.InventorySection })));
 const CustomersSection = lazy(() => import('./components/customers/CustomersSection').then(m => ({ default: m.CustomersSection })));
 const SalesSection = lazy(() => import('./components/sales/SalesSection').then(m => ({ default: m.SalesSection })));
+const PhoneOrdersSection = lazy(() => import('./components/sales/PhoneOrdersSection').then(m => ({ default: m.PhoneOrdersSection })));
 const PromotionsSection = lazy(() => import('./components/promotions/PromotionsSection').then(m => ({ default: m.PromotionsSection })));
 const SettingsSection = lazy(() => import('./components/settings/SettingsSection').then(m => ({ default: m.SettingsSection })));
 
@@ -95,7 +96,7 @@ const InventoryChangeLogModal = lazy(() => import('./components/inventory/Invent
 const NotificationBoxModal = lazy(() => import('./components/common/NotificationBoxModal').then(m => ({ default: m.NotificationBoxModal })));
 import { APP_NOTIFICATIONS, LATEST_NOTIFICATION_ID } from './data/notifications';
 
-export type MainSection = 'tables' | 'billing' | 'kitchen' | 'products' | 'inventory' | 'customers' | 'sales' | 'promotions' | 'settings';
+export type MainSection = 'tables' | 'billing' | 'kitchen' | 'products' | 'inventory' | 'customers' | 'sales' | 'phone_orders' | 'promotions' | 'settings';
 
 const VALID_SECTIONS: MainSection[] = ['tables', 'billing', 'kitchen', 'products', 'sales', 'promotions', 'settings'];
 
@@ -503,10 +504,15 @@ export function App() {
     { id: 'billing', label: 'Order / POS', icon: <ShoppingCart className="w-4 h-4 text-current" />, shortcut: 'F2' },
     { id: 'products', label: 'Menu', icon: <Package className="w-4 h-4 text-current" />, shortcut: '' },
     { id: 'sales', label: 'Sales', icon: <Receipt className="w-4 h-4 text-current" />, shortcut: '' },
+    { id: 'phone_orders', label: 'Phone Orders', icon: <Smartphone className="w-4 h-4 text-current" />, shortcut: '' },
     { id: 'promotions', label: 'Offers', icon: <Tag className="w-4 h-4 text-current" />, shortcut: '' },
     { id: 'settings', label: 'Settings', icon: <Settings className="w-4 h-4 text-current" />, shortcut: '', adminOnly: true },
   ];
-  const navItems = allNavItems.filter((item) => effectivePermissions[item.id] !== false);
+  const navItems = allNavItems.filter((item) =>
+    item.id === 'phone_orders'
+      ? effectivePermissions['sales'] !== false
+      : effectivePermissions[item.id] !== false
+  );
   const desktopNavItems = navItems.filter((item) => item.id !== 'settings');
   const canAccessSettings = effectivePermissions['settings'] !== false;
 
@@ -965,6 +971,7 @@ export function App() {
                 {activeSection === 'inventory' && <InventorySection onToast={addToast} />}
                 {activeSection === 'customers' && <CustomersSection onToast={addToast} />}
                 {activeSection === 'sales' && <SalesSection onToast={addToast} onNavigateToBilling={() => navigateToSection('billing')} onOpenCashRegister={() => setIsCashRegisterOpen(true)} />}
+                {activeSection === 'phone_orders' && <PhoneOrdersSection onToast={addToast} />}
                 {activeSection === 'promotions' && <PromotionsSection onToast={addToast} />}
                 {activeSection === 'settings' && (isAdmin ? (
                   <SettingsSection onToast={addToast} />
