@@ -8,7 +8,7 @@ import { usePurchaseStore } from '../store/usePurchaseStore';
 import { useTableStore, mapRemoteTableToLocal, toSupabaseTablePayload } from '../store/useTableStore';
 import { useKotStore, mapRemoteKotToLocal, toSupabaseKotPayload } from '../store/useKotStore';
 import { useSettingsStore } from '../store/useSettingsStore';
-import { processRemotePrintJob, flushPendingRemotePrintJobs, type RemotePrintJobRow } from './remotePrint';
+import { processRemotePrintJob, flushPendingRemotePrintJobs, isPrintServerEnabled, type RemotePrintJobRow } from './remotePrint';
 import { useAuthStore } from '../store/useAuthStore';
 import { ROLE_PERMISSION_PRESETS } from '../store/useStaffStore';
 import type { Product, Customer, Invoice, UnitType, GstRate, TaxType, StockMovement, PurchaseInvoice } from '../types';
@@ -189,6 +189,7 @@ export const useRealtimeStore = create<RealtimeStoreState>((set) => ({
 let activeChannel: any = null;
 let isInitializing = false;
 let heartbeatInterval: any = null;
+let remotePrintPollInterval: any = null;
 let isFlushingBuffer = false;
 let hasRegisteredNetworkListeners = false;
 
@@ -816,6 +817,14 @@ export function initializeRealtimeLiveSync() {
       }
     }, 60_000);
 
+    // 3-second polling fallback for Counter PC Print Server (guarantees delivery even if WebSocket drops)
+    if (remotePrintPollInterval) clearInterval(remotePrintPollInterval);
+    remotePrintPollInterval = setInterval(() => {
+      if (isPrintServerEnabled() && (typeof navigator === 'undefined' || navigator.onLine)) {
+        flushPendingRemotePrintJobs(useSettingsStore.getState().printSettings).catch(() => {});
+      }
+    }, 3_000);
+
     // Register browser online/offline listeners once
     if (!hasRegisteredNetworkListeners && typeof window !== 'undefined') {
       hasRegisteredNetworkListeners = true;
@@ -845,6 +854,10 @@ export async function switchToOfflineMode(): Promise<{ ok: boolean; message: str
   if (heartbeatInterval) {
     clearInterval(heartbeatInterval);
     heartbeatInterval = null;
+  }
+  if (remotePrintPollInterval) {
+    clearInterval(remotePrintPollInterval);
+    remotePrintPollInterval = null;
   }
   const existingClient = getSupabaseClient();
   if (existingClient && activeChannel) {

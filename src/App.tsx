@@ -414,8 +414,8 @@ export function App() {
 
   const [showBackupAlert, setShowBackupAlert] = useState<boolean>(false);
 
-  const addToast = (type: 'success' | 'error' | 'info' | 'warning', title: string, description?: string) => {
-    if (type !== 'error' && type !== 'warning') return;
+  const addToast = (type: 'success' | 'error' | 'info' | 'warning', title: string, description?: string, force = false) => {
+    if (!force && type !== 'error' && type !== 'warning') return;
     const id = 'toast_' + Date.now() + '_' + Math.random().toString(36).substring(2, 6);
     setToasts((prev) => {
       // Avoid stacking duplicate toast messages
@@ -461,17 +461,40 @@ export function App() {
   }, [isTableManagementEnabled, activeSection]);
 
   useEffect(() => {
-    const handler = (e: Event) => {
+    const statusHandler = (e: Event) => {
       const detail = (e as CustomEvent)?.detail;
-      if (!detail || detail.ok) return;
+      if (!detail) return;
+      if (detail.ok) {
+        addToast(
+          'success',
+          `Printed Phone ${detail.jobType === 'kot' ? 'KOT' : 'Bill'}${detail.invoiceNumber ? ` #${detail.invoiceNumber}` : ''}`,
+          `${detail.sourceDevice || 'Phone'}${detail.tokenNumber ? ` • Token #${detail.tokenNumber}` : ''}`,
+          true
+        );
+      } else {
+        addToast(
+          'error',
+          `Remote ${detail.jobType === 'kot' ? 'KOT' : 'Bill'} Print Failed`,
+          detail.error || 'Check Counter PC printer connection.'
+        );
+      }
+    };
+    const enqueueErrHandler = (e: Event) => {
+      const detail = (e as CustomEvent)?.detail;
       addToast(
         'error',
-        `Remote ${detail.jobType === 'kot' ? 'KOT' : 'Bill'} Print Failed`,
-        detail.error || 'Check Counter PC printer connection.'
+        'Counter Print Failed',
+        detail?.error?.includes('print_jobs')
+          ? 'Run setupsql/18_print_jobs.sql in Supabase SQL Editor first.'
+          : detail?.error || 'Could not send print job to Counter PC.'
       );
     };
-    window.addEventListener('webrajya:remote-print-status', handler);
-    return () => window.removeEventListener('webrajya:remote-print-status', handler);
+    window.addEventListener('webrajya:remote-print-status', statusHandler);
+    window.addEventListener('webrajya:remote-print-enqueue-error', enqueueErrHandler);
+    return () => {
+      window.removeEventListener('webrajya:remote-print-status', statusHandler);
+      window.removeEventListener('webrajya:remote-print-enqueue-error', enqueueErrHandler);
+    };
   }, []);
   const allNavItems: { id: MainSection; label: string; icon: React.ReactNode; shortcut: string; adminOnly?: boolean }[] = [
     ...(isTableManagementEnabled

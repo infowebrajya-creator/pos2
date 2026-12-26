@@ -37,6 +37,7 @@ import { NumericCellInput } from '../common/NumericCellInput';
 import type { Product, ProductBatch, Invoice, InvoiceType, Customer } from '../../types';
 import { formatCurrency, matchesProductFreeText, scoreProductSearchMatch } from '../../utils/formatters';
 import { triggerA5Print, triggerInvoicePrint, triggerBillAndKotPrint, openWhatsAppReceipt } from '../../lib/print';
+import { isSendToPrintServerEnabled } from '../../lib/remotePrint';
 import { dispatchWhatsAppReceipt } from '../../lib/whatsappDispatcher';
 import { getSupabaseClient } from '../../lib/supabase';
 import { useRealtimeStore } from '../../lib/realtimeSync';
@@ -1128,7 +1129,13 @@ export const BillingSection: React.FC<BillingSectionProps> = ({ isActiveTab = tr
 
     if (shouldPrint) {
       const printRes = await triggerBillAndKotPrint(inv, kotToPrint, shopProfile, printSettings);
-      if (printRes?.method === 'usb') {
+      if ((printRes as any)?.method === 'remote_server') {
+        onToast(
+          'success',
+          'Sent to Counter Printer',
+          `Order #${inv.invoiceNumber}${inv.tokenNumber ? ` (Token #${inv.tokenNumber})` : ''} sent to Counter PC.`
+        );
+      } else if (printRes?.method === 'usb') {
         onToast(
           'info',
           'Silent USB Print',
@@ -2021,7 +2028,7 @@ const renderMobileTakePayment = () => {
           disabled={items.length === 0 || isSubmitting}
           onClick={() => {
             setIsMobileOrderSheetOpen(false);
-            handleConfirmSaveBill(totals.netPayable, false);
+            handleConfirmSaveBill(totals.netPayable, isSendToPrintServerEnabled() || autoPrintOnPay);
           }}
           className="w-full min-h-[50px] rounded-full bg-[#0066FF] hover:bg-[#0052CC] disabled:opacity-45 text-white text-[15px] font-semibold flex items-center justify-center shadow-sm cursor-pointer"
         >

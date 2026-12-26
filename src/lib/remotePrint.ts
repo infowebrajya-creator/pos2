@@ -121,11 +121,18 @@ export async function enqueueRemotePrintJob(params: {
       .single();
 
     if (error) {
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('webrajya:remote-print-enqueue-error', { detail: { error: error.message } }));
+      }
       return { success: false, error: error.message };
     }
     return { success: true, id: data?.id };
   } catch (err: any) {
-    return { success: false, error: err?.message || 'Failed to enqueue print job' };
+    const msg = err?.message || 'Failed to enqueue print job';
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('webrajya:remote-print-enqueue-error', { detail: { error: msg } }));
+    }
+    return { success: false, error: msg };
   }
 }
 
@@ -308,4 +315,24 @@ export async function flushPendingRemotePrintJobs(printSettings?: PrintSettings)
   for (const row of data) {
     await processRemotePrintJob(row as RemotePrintJobRow, printSettings);
   }
+}
+
+/**
+ * Send a quick test receipt from Phone -> Supabase -> Counter PC USB printer.
+ */
+export async function sendTestRemotePrintJob(shopName = 'WEBRAJYA POS', printerName?: string): Promise<{ success: boolean; error?: string }> {
+  const html = `<!doctype html><html><body style="font-family:monospace;font-size:12px;color:#000;width:72mm;margin:0;padding:4mm;">
+    <div style="text-align:center;font-weight:bold;font-size:15px;">${shopName}</div>
+    <div style="text-align:center;margin:4px 0;border-top:1px dashed #000;border-bottom:1px dashed #000;padding:4px 0;font-weight:bold;">REMOTE PRINT TEST OK</div>
+    <div>From: ${getSourceDeviceLabel()}</div>
+    <div>Time: ${new Date().toLocaleTimeString('en-IN')}</div>
+    <div style="margin-top:6px;text-align:center;">Phone-to-PC Printing Connected!</div>
+  </body></html>`;
+  return enqueueRemotePrintJob({
+    jobType: 'bill',
+    invoiceNumber: 'TEST-REMOTE',
+    htmlPayload: html,
+    paperSize: '80mm',
+    printerName
+  });
 }

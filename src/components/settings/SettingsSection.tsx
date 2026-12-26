@@ -26,7 +26,8 @@ import {
   isPrintServerEnabled,
   setPrintServerEnabled,
   isSendToPrintServerEnabled,
-  setSendToPrintServerEnabled
+  setSendToPrintServerEnabled,
+  sendTestRemotePrintJob
 } from '../../lib/remotePrint';
 import { buildTestReceiptEscPos } from '../../lib/escpos';
 import { PwaInstallModal } from '../common/PwaInstallModal';
@@ -2316,6 +2317,36 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
                       className="w-5 h-5 accent-[#B45309] rounded cursor-pointer shrink-0"
                     />
                   </label>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                  <span className="text-[11px] text-[#7B7266]">
+                    Requires <code className="bg-amber-100 px-1 rounded font-mono">setupsql/18_print_jobs.sql</code> run once in Supabase.
+                  </span>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      const res = await sendTestRemotePrintJob(
+                        shopProfile.shopName || 'WEBRAJYA POS',
+                        printForm.preferredPrinterName
+                      );
+                      if (res.success) {
+                        onToast('success', 'Test Job Sent', 'Check your Counter PC USB printer.');
+                      } else {
+                        onToast(
+                          'error',
+                          'Remote Print Test Failed',
+                          res.error?.includes('print_jobs')
+                            ? 'Run setupsql/18_print_jobs.sql in Supabase SQL Editor first.'
+                            : res.error || 'Could not reach Supabase.'
+                        );
+                      }
+                    }}
+                    className="px-3 py-1.5 bg-[#B45309] hover:bg-[#92400E] text-white rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <Printer className="w-3.5 h-3.5" />
+                    <span>Test Remote Print to Counter PC</span>
+                  </button>
                 </div>
               </div>
 
