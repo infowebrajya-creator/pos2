@@ -531,7 +531,7 @@ export function App() {
   // Render Login Page if user is not authenticated
   if (!isAuthenticated) {
     return (
-      <Suspense fallback={<div className="min-h-screen bg-[#F7F4EC] flex items-center justify-center font-bold text-[#0F172A]">Loading WebRajya...</div>}>
+      <Suspense fallback={<div className="min-h-screen bg-[#F7F4EC] flex items-center justify-center font-bold text-[#0F172A]">Loading PRO POS...</div>}>
         <LoginPage onOpenSupport={() => setIsSupportOpen(true)} />
         {isSupportOpen && <SupportModal isOpen={isSupportOpen} onClose={() => setIsSupportOpen(false)} />}
       </Suspense>
@@ -547,10 +547,10 @@ export function App() {
           <div className="w-9 h-9 rounded-[8px] bg-white/10 shrink-0 border border-white/15" aria-hidden="true" />
           <div className="flex flex-col leading-none">
             <h1 className="text-[15px] font-semibold text-white tracking-wide uppercase leading-tight">
-              WEBRAJYA
+              PRO POS
             </h1>
             <span className="text-[11px] font-medium text-[var(--wr-gold)] tracking-[0.14em] uppercase leading-tight">
-              INVOICE
+              RESTAURANT
             </span>
           </div>
           <div className="hidden md:block h-8 w-px bg-white/15 ml-2 mr-1" />

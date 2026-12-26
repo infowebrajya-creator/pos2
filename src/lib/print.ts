@@ -1158,7 +1158,7 @@ export function generate80mmReceiptHtml(invoice: Invoice, shop: ShopProfile, pri
           <div class="center" style="font-size: 8.5px; margin-top: 3px;">
             <div style="font-weight: 900; letter-spacing: 0.3px;">${effFooter || '*** THANK YOU! VISIT AGAIN ***'}</div>
             <div style="font-size: 7px; color: #666; margin-top: 1px;">
-              Powered by WebRajya Invoice
+              Powered by PRO POS
             </div>
           </div>
         </div>
@@ -1527,7 +1527,7 @@ export async function triggerDaySummaryPrint(
         </style>
       </head>
       <body>
-        <div class="c b" style="font-size: 14px;">${shop.shopName || 'WebRajya POS'}</div>
+        <div class="c b" style="font-size: 14px;">${shop.shopName || 'PRO POS'}</div>
         <div class="c b" style="font-size: 12px; margin-top: 2px;">END-OF-DAY SUMMARY</div>
         <div class="c" style="font-size: 10px;">${summary.dateLabel} • ${new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}</div>
         ${summary.generatedBy ? `<div class="c" style="font-size: 10px;">By: ${summary.generatedBy}</div>` : ''}
@@ -1550,7 +1550,7 @@ export async function triggerDaySummaryPrint(
         <div class="r"><span>Card:</span><span class="b">₹${summary.cardTotal.toFixed(2)}</span></div>
         <div class="r"><span>Khata (Credit):</span><span class="b">₹${summary.creditTotal.toFixed(2)}</span></div>
         <div class="d"></div>
-        <div class="c" style="font-size: 9.5px;">Printed via WebRajya POS</div>
+        <div class="c" style="font-size: 9.5px;">Printed via PRO POS</div>
       </body>
     </html>
   `;
