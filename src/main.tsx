@@ -70,6 +70,9 @@ if (typeof document !== 'undefined') {
     'color'
   ]);
 
+  const nativeInputSetter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set;
+  const nativeTextAreaSetter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')?.set;
+
   document.addEventListener(
     'input',
     (e) => {
@@ -84,7 +87,13 @@ if (typeof document !== 'undefined') {
       if (val !== upper) {
         const start = target.selectionStart;
         const end = target.selectionEnd;
-        target.value = upper;
+        // Use the native prototype setter so React's _valueTracker still detects the change and fires onChange
+        const setter = target instanceof HTMLTextAreaElement ? nativeTextAreaSetter : nativeInputSetter;
+        if (setter) {
+          setter.call(target, upper);
+        } else {
+          target.value = upper;
+        }
         if (start !== null && end !== null) {
           try {
             target.setSelectionRange(start, end);
