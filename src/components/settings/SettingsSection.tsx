@@ -404,24 +404,17 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
     const next = { ...profileForm, [field]: value };
     setProfileForm(next);
     setIsDirty(true);
-    setSaveStatus('saving');
-    if (saveTimeoutRef.current) clearTimeout(saveTimeoutRef.current);
-
-    saveTimeoutRef.current = setTimeout(async () => {
-      await saveShopProfile(next);
-      setIsDirty(false);
-      setSaveStatus('saved');
-      setTimeout(() => setSaveStatus('idle'), 2500);
-    }, 350);
+    if (profileErrors[field]) {
+      setProfileErrors((prev) => {
+        const copy = { ...prev };
+        delete copy[field];
+        return copy;
+      });
+    }
   };
 
-  const handleProfileBlur = async () => {
-    if (saveTimeoutRef.current) clearTimeout(saveTimeoutRef.current);
-    setSaveStatus('saving');
-    await saveShopProfile(profileForm);
-    setIsDirty(false);
-    setSaveStatus('saved');
-    setTimeout(() => setSaveStatus('idle'), 2500);
+  const handleProfileBlur = () => {
+    // Save happens only when the user clicks the Save button
   };
 
   const handleSaveShopProfile = async (e: React.FormEvent) => {
