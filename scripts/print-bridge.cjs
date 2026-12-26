@@ -12,7 +12,8 @@ const path = require('path');
 const { execFile } = require('child_process');
 
 const PORT = Number(process.env.PRINT_BRIDGE_PORT || 9191);
-const HOST = '127.0.0.1';
+const LAN_MODE = process.env.PRINT_BRIDGE_LAN === '1';
+const HOST = LAN_MODE ? '0.0.0.0' : '127.0.0.1';
 
 function setCorsHeaders(res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -196,4 +197,14 @@ const server = http.createServer(async (req, res) => {
 
 server.listen(PORT, HOST, () => {
   console.log(`[WebRajya Print Bridge] Listening on http://${HOST}:${PORT}`);
+  if (LAN_MODE) {
+    const nets = os.networkInterfaces();
+    for (const iface of Object.values(nets)) {
+      for (const addr of iface || []) {
+        if (addr.family === 'IPv4' && !addr.internal) {
+          console.log(`[WebRajya Print Bridge] Wi-Fi LAN URL: http://${addr.address}:${PORT}`);
+        }
+      }
+    }
+  }
 });

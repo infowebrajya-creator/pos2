@@ -22,6 +22,12 @@ import { usePurchaseStore } from '../../store/usePurchaseStore';
 import { ShopProfileSchema } from '../../utils/validation';
 import { PaperSize, PrintEngine, BillingSettings, SilentPrintMode } from '../../types';
 import { checkLocalBridgeHealth, sendToLocalPrintBridge, DEFAULT_LOCAL_BRIDGE_URL } from '../../lib/silentPrintManager';
+import {
+  isPrintServerEnabled,
+  setPrintServerEnabled,
+  isSendToPrintServerEnabled,
+  setSendToPrintServerEnabled
+} from '../../lib/remotePrint';
 import { buildTestReceiptEscPos } from '../../lib/escpos';
 import { PwaInstallModal } from '../common/PwaInstallModal';
 import { WINDOWS_EXE_URL } from '../../utils/constants';
@@ -108,6 +114,8 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
     online: boolean;
     printers: string[];
   }>({ checking: false, checked: false, online: false, printers: [] });
+  const [isPrintServer, setIsPrintServer] = useState<boolean>(() => isPrintServerEnabled());
+  const [sendToPrintServer, setSendToPrintServer] = useState<boolean>(() => isSendToPrintServerEnabled());
 
   const handleCheckLocalBridge = async () => {
     setBridgeStatus((prev) => ({ ...prev, checking: true }));
@@ -2193,6 +2201,75 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
                     <Printer className="w-3.5 h-3.5 text-[#7C3AED]" />
                     <span>{isTestingBluetooth ? 'Sending...' : 'Test Bluetooth Print'}</span>
                   </button>
+                </div>
+              </div>
+
+              {/* Phone-to-PC Remote Silent Printing (Cloud Relay over Wi-Fi / Internet) */}
+              <div className="p-4 bg-[#FFFBEB] border border-[#E5AD45]/40 rounded-2xl space-y-3 mt-3 shadow-xs">
+                <div className="flex items-start gap-2.5 pb-2 border-b border-[#E5AD45]/25">
+                  <div className="p-2 rounded-xl bg-[#B45309] text-white shrink-0">
+                    <Wifi className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <div className="font-semibold text-xs text-[#1F1B16]">
+                      Phone-to-PC Remote Printing (USB Printer Shared Over Wi-Fi)
+                    </div>
+                    <p className="text-[11px] text-[#5E554A] mt-0.5">
+                      Order from any phone on the same Wi-Fi (even if your printer has no Wi-Fi) and print automatically on the Counter PC&apos;s USB printer.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <label className="flex items-center justify-between gap-3 p-3 bg-white border border-[#E5AD45]/30 rounded-xl cursor-pointer">
+                    <div>
+                      <div className="text-xs font-semibold text-[#1F1B16]">This PC is the Print Server</div>
+                      <div className="text-[11px] text-[#5E554A]">Turn ON only on the Counter PC connected to the USB printer</div>
+                    </div>
+                    <input
+                      type="checkbox"
+                      checked={isPrintServer}
+                      onChange={(e) => {
+                        const next = e.target.checked;
+                        setPrintServerEnabled(next);
+                        setIsPrintServer(next);
+                        if (next) setSendToPrintServer(false);
+                        onToast(
+                          'success',
+                          next ? 'Print Server Enabled' : 'Print Server Disabled',
+                          next
+                            ? 'This PC will automatically print orders sent from phones.'
+                            : 'This PC will no longer auto-print remote phone orders.'
+                        );
+                      }}
+                      className="w-5 h-5 accent-[#B45309] rounded cursor-pointer shrink-0"
+                    />
+                  </label>
+
+                  <label className="flex items-center justify-between gap-3 p-3 bg-white border border-[#E5AD45]/30 rounded-xl cursor-pointer">
+                    <div>
+                      <div className="text-xs font-semibold text-[#1F1B16]">Send Prints to Counter PC</div>
+                      <div className="text-[11px] text-[#5E554A]">Turn ON on phones so bills &amp; KOTs print on the Counter PC</div>
+                    </div>
+                    <input
+                      type="checkbox"
+                      checked={sendToPrintServer}
+                      onChange={(e) => {
+                        const next = e.target.checked;
+                        setSendToPrintServerEnabled(next);
+                        setSendToPrintServer(next);
+                        if (next) setIsPrintServer(false);
+                        onToast(
+                          'success',
+                          next ? 'Phone Remote Print Enabled' : 'Phone Remote Print Disabled',
+                          next
+                            ? 'Orders placed on this device will print automatically on the Counter PC.'
+                            : 'This device will use its own local print dialog.'
+                        );
+                      }}
+                      className="w-5 h-5 accent-[#B45309] rounded cursor-pointer shrink-0"
+                    />
+                  </label>
                 </div>
               </div>
 

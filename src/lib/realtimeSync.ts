@@ -8,6 +8,7 @@ import { usePurchaseStore } from '../store/usePurchaseStore';
 import { useTableStore, mapRemoteTableToLocal, toSupabaseTablePayload } from '../store/useTableStore';
 import { useKotStore, mapRemoteKotToLocal, toSupabaseKotPayload } from '../store/useKotStore';
 import { useSettingsStore } from '../store/useSettingsStore';
+import { processRemotePrintJob, flushPendingRemotePrintJobs, type RemotePrintJobRow } from './remotePrint';
 import { useAuthStore } from '../store/useAuthStore';
 import { ROLE_PERMISSION_PRESETS } from '../store/useStaffStore';
 import type { Product, Customer, Invoice, UnitType, GstRate, TaxType, StockMovement, PurchaseInvoice } from '../types';
@@ -714,6 +715,24 @@ export function initializeRealtimeLiveSync() {
       }
     );
 
+    // 8b. REMOTE PRINT JOBS QUEUE (Counter PC Print Server prints phone orders silently)
+    channel.on(
+      'postgres_changes',
+      { event: 'INSERT', schema: 'public', table: 'print_jobs' },
+      async (payload: any) => {
+        try {
+          if (payload.new?.id) {
+            await processRemotePrintJob(
+              payload.new as RemotePrintJobRow,
+              useSettingsStore.getState().printSettings
+            );
+          }
+        } catch (err) {
+          console.error('[Realtime Remote Print Error]:', err);
+        }
+      }
+    );
+
     // 9. MULTI-DEVICE PRESENCE (Tracks active counter devices, users & permissions)
     channel.on('presence', { event: 'sync' }, () => {
       const state = channel.presenceState();
@@ -763,6 +782,9 @@ export function initializeRealtimeLiveSync() {
 
         // Flush any pending offline transactions buffered locally
         flushOfflineBuffer().catch(() => {});
+
+        // If this device is the Counter PC Print Server, flush any missed pending print jobs
+        flushPendingRemotePrintJobs(useSettingsStore.getState().printSettings).catch(() => {});
 
         // Measure initial latency
         measureRealtimeLatency().catch(() => {});

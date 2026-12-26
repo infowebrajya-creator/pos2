@@ -459,6 +459,20 @@ export function App() {
       setActiveSection('billing');
     }
   }, [isTableManagementEnabled, activeSection]);
+
+  useEffect(() => {
+    const handler = (e: Event) => {
+      const detail = (e as CustomEvent)?.detail;
+      if (!detail || detail.ok) return;
+      addToast(
+        'error',
+        `Remote ${detail.jobType === 'kot' ? 'KOT' : 'Bill'} Print Failed`,
+        detail.error || 'Check Counter PC printer connection.'
+      );
+    };
+    window.addEventListener('webrajya:remote-print-status', handler);
+    return () => window.removeEventListener('webrajya:remote-print-status', handler);
+  }, []);
   const allNavItems: { id: MainSection; label: string; icon: React.ReactNode; shortcut: string; adminOnly?: boolean }[] = [
     ...(isTableManagementEnabled
       ? [{ id: 'tables' as MainSection, label: 'Tables', icon: <UtensilsCrossed className="w-4 h-4 text-current" />, shortcut: '' }]

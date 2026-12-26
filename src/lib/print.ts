@@ -4,6 +4,7 @@ import { printInvoiceSilentUsb, printBillAndKotSilentUsb, isUsbPrinterConnected 
 import { printInvoiceSilentBluetooth, isBluetoothPrinterConnected } from './bluetoothPrinter';
 import { ensureSilentPrintersReady, tryLocalBridgePrint } from './silentPrintManager';
 import { build80mmEscPos } from './escpos';
+import { isSendToPrintServerEnabled, enqueueRemotePrintJob } from './remotePrint';
 
 function uint8ToBase64(bytes: Uint8Array): string {
   let binary = '';
@@ -86,6 +87,18 @@ export function generateKotHtml(kot: KOT, shop: ShopProfile, printSettings?: Pri
 
 export async function triggerKotPrint(kot: KOT, shop: ShopProfile, printSettings?: PrintSettings) {
   const html = generateKotHtml(kot, shop, printSettings);
+  if (isSendToPrintServerEnabled()) {
+    const remoteRes = await enqueueRemotePrintJob({
+      jobType: 'kot',
+      tokenNumber: kot.tokenNumber,
+      htmlPayload: html,
+      paperSize: printSettings?.paperSize === '58mm' ? '58mm' : '80mm',
+      printerName: printSettings?.preferredPrinterName
+    });
+    if (remoteRes.success) {
+      return { success: true, method: 'remote_server' as const };
+    }
+  }
   if (await tryLocalBridgePrint(html, printSettings)) {
     return { success: true, method: 'local_bridge' as const };
   }
@@ -134,6 +147,19 @@ export async function triggerA5Print(invoice: Invoice, shop: ShopProfile, printS
   }
   const isA4 = printSettings?.paperSize === 'A4';
   const html = generateA5ReceiptHtml(invoice, shop, printSettings, copyType);
+  if (isSendToPrintServerEnabled()) {
+    const remoteRes = await enqueueRemotePrintJob({
+      jobType: 'bill',
+      invoiceNumber: invoice.invoiceNumber,
+      tokenNumber: invoice.tokenNumber,
+      htmlPayload: html,
+      paperSize: 'A5',
+      printerName: printSettings?.preferredPrinterName
+    });
+    if (remoteRes.success) {
+      return { success: true, method: 'remote_server' as const };
+    }
+  }
   if (await tryLocalBridgePrint(html, printSettings)) {
     return { success: true, method: 'local_bridge' as const };
   }
@@ -1157,6 +1183,24 @@ export function generate80mmReceiptHtml(invoice: Invoice, shop: ShopProfile, pri
 }
 
 export async function trigger80mmPrint(invoice: Invoice, shop: ShopProfile, printSettings?: PrintSettings, copyType?: PrintCopyType) {
+  // Phone -> Counter PC Remote Print Queue
+  if (isSendToPrintServerEnabled()) {
+    const html = generate80mmReceiptHtml(invoice, shop, printSettings, copyType);
+    const escposB64 = uint8ToBase64(build80mmEscPos(invoice, shop, printSettings));
+    const remoteRes = await enqueueRemotePrintJob({
+      jobType: 'bill',
+      invoiceNumber: invoice.invoiceNumber,
+      tokenNumber: invoice.tokenNumber,
+      htmlPayload: html,
+      escposBase64: escposB64,
+      paperSize: '80mm',
+      printerName: printSettings?.preferredPrinterName
+    });
+    if (remoteRes.success) {
+      return { success: true, method: 'remote_server' as const };
+    }
+  }
+
   // Check if Web Bluetooth printing should be attempted (mobile / wireless)
   const shouldTryBluetooth = printSettings?.printEngine === 'bluetooth' || (printSettings?.printEngine === 'auto' && isBluetoothPrinterConnected());
   if (shouldTryBluetooth) {
@@ -1287,6 +1331,24 @@ export function generate58mmReceiptHtml(invoice: Invoice, shop: ShopProfile, pri
 }
 
 export async function trigger58mmPrint(invoice: Invoice, shop: ShopProfile, printSettings?: PrintSettings) {
+  // Phone -> Counter PC Remote Print Queue
+  if (isSendToPrintServerEnabled()) {
+    const html = generate58mmReceiptHtml(invoice, shop, printSettings);
+    const escposB64 = uint8ToBase64(build80mmEscPos(invoice, shop, printSettings));
+    const remoteRes = await enqueueRemotePrintJob({
+      jobType: 'bill',
+      invoiceNumber: invoice.invoiceNumber,
+      tokenNumber: invoice.tokenNumber,
+      htmlPayload: html,
+      escposBase64: escposB64,
+      paperSize: '58mm',
+      printerName: printSettings?.preferredPrinterName
+    });
+    if (remoteRes.success) {
+      return { success: true, method: 'remote_server' as const };
+    }
+  }
+
   // Check if Web Bluetooth printing should be attempted (portable mini 58mm POS printers)
   const shouldTryBluetooth = printSettings?.printEngine === 'bluetooth' || (printSettings?.printEngine === 'auto' && isBluetoothPrinterConnected());
   if (shouldTryBluetooth) {
