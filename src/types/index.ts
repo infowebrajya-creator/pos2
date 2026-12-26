@@ -357,6 +357,14 @@ export interface PrintSettings {
   billShowUpiQr?: boolean;
   billShowDiscount?: boolean;
   billShowParcelCharge?: boolean;
+  billShowMrpColumn?: boolean;
+  billShowRateColumn?: boolean;
+  billShowItemMeta?: boolean;
+  billShowPosRcm?: boolean;
+  billShowAmountInWords?: boolean;
+  billShowPaidLine?: boolean;
+  billShowMrpSavings?: boolean;
+  billShowStateLine?: boolean;
   billFontSize?: 'compact' | 'normal' | 'large';
   autoPrintKotOnBill?: 'off' | 'unsent_only' | 'full_order';
   billShowOrderTypeTable?: boolean;

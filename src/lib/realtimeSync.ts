@@ -7,6 +7,7 @@ import { useCustomerStore, mapRemoteCustomerToLocal, toSupabaseCustomerPayload }
 import { usePurchaseStore } from '../store/usePurchaseStore';
 import { useTableStore, mapRemoteTableToLocal, toSupabaseTablePayload } from '../store/useTableStore';
 import { useKotStore, mapRemoteKotToLocal, toSupabaseKotPayload } from '../store/useKotStore';
+import { useSettingsStore } from '../store/useSettingsStore';
 import { useAuthStore } from '../store/useAuthStore';
 import { ROLE_PERMISSION_PRESETS } from '../store/useStaffStore';
 import type { Product, Customer, Invoice, UnitType, GstRate, TaxType, StockMovement, PurchaseInvoice } from '../types';
@@ -699,7 +700,21 @@ export function initializeRealtimeLiveSync() {
       }
     );
 
-    // 8. MULTI-DEVICE PRESENCE (Tracks active counter devices, users & permissions)
+    // 8. STORE SETTINGS LIVE SYNC (Pushes bill/POS/KOT settings to all connected phones)
+    channel.on(
+      'postgres_changes',
+      { event: '*', schema: 'public', table: 'store_settings' },
+      async () => {
+        try {
+          await useSettingsStore.getState().loadSettings();
+          useRealtimeStore.getState().setLastSyncTime(new Date().toLocaleTimeString('en-IN'));
+        } catch (err) {
+          console.error('[Realtime Store Settings Error]:', err);
+        }
+      }
+    );
+
+    // 9. MULTI-DEVICE PRESENCE (Tracks active counter devices, users & permissions)
     channel.on('presence', { event: 'sync' }, () => {
       const state = channel.presenceState();
       const myId = getPersistentDeviceId();

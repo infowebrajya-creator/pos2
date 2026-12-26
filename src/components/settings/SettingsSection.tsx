@@ -2550,35 +2550,131 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 pt-1">
-                {[
-                  { key: 'billShowToken' as const, label: 'Bill: Show Token Number' },
-                  { key: 'billShowDateTime' as const, label: 'Bill: Show Date & Time' },
-                  { key: 'billShowPaymentMode' as const, label: 'Bill: Show Payment Mode' },
-                  { key: 'billShowCopyLabel' as const, label: 'Bill: Show Copy Label' },
-                  { key: 'billShowOrderTypeTable' as const, label: 'Bill: Show Table / Order Type' },
-                  { key: 'billShowWaiterName' as const, label: 'Bill: Show Waiter Name' },
-                  { key: 'billShowCustomerInfo' as const, label: 'Bill: Show Customer Details' },
-                  { key: 'kotShowToken' as const, label: 'KOT: Show Token Number' },
-                  { key: 'kotShowTableInfo' as const, label: 'KOT: Show Table / Order Type' },
-                  { key: 'kotShowWaiterName' as const, label: 'KOT: Show Waiter Name' },
-                  { key: 'kotShowTime' as const, label: 'KOT: Show Order Time' },
-                  { key: 'kotShowNotes' as const, label: 'KOT: Show Cooking Notes' },
-                  { key: 'kotAutoCut' as const, label: 'KOT: Auto-Cut Paper' }
-                ].map((opt) => (
-                  <label
-                    key={opt.key}
-                    className="flex items-center gap-2.5 p-2.5 bg-[#FDFBF7] border border-[#1F1B16]/12 rounded-lg cursor-pointer text-xs font-bold text-[#1F1B16]"
+              {/* Master Bill Controls + Sync to All Phones */}
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
+                <span className="text-xs font-bold text-[#1F1B16]">Every-Point Bill Controls</span>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setPrintForm({
+                      ...printForm,
+                      billHeaderTitle: '',
+                      billShowToken: true,
+                      billShowDateTime: true,
+                      billShowDiscount: true,
+                      billShowParcelCharge: true,
+                      showGstBreakdown: true,
+                      billShowPaymentMode: false,
+                      billShowCopyLabel: false,
+                      billShowOrderTypeTable: false,
+                      billShowWaiterName: false,
+                      billShowCustomerInfo: false,
+                      billShowMrpColumn: false,
+                      billShowRateColumn: false,
+                      billShowItemMeta: false,
+                      billShowPosRcm: false,
+                      billShowAmountInWords: false,
+                      billShowPaidLine: false,
+                      billShowMrpSavings: false,
+                      billShowStateLine: false,
+                      showBankDetails: false,
+                      showTerms: false,
+                    })}
+                    className="px-2.5 py-1.5 rounded-lg bg-[#1F1B16] text-[#F7F4EE] text-[11px] font-semibold cursor-pointer"
                   >
-                    <input
-                      type="checkbox"
-                      checked={printForm[opt.key] !== false}
-                      onChange={(e) => setPrintForm({ ...printForm, [opt.key]: e.target.checked })}
-                      className="rounded border-[#1F1B16]/12 text-[#B45309] focus:ring-[#2563EB]"
-                    />
-                    <span>{opt.label}</span>
-                  </label>
-                ))}
+                    Clean Minimal
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPrintForm({
+                      ...printForm,
+                      billShowToken: true,
+                      billShowDateTime: true,
+                      billShowPaymentMode: true,
+                      billShowCopyLabel: true,
+                      billShowOrderTypeTable: true,
+                      billShowWaiterName: true,
+                      billShowCustomerInfo: true,
+                      billShowDiscount: true,
+                      billShowParcelCharge: true,
+                      billShowMrpColumn: true,
+                      billShowRateColumn: true,
+                      billShowItemMeta: true,
+                      billShowPosRcm: true,
+                      billShowAmountInWords: true,
+                      billShowPaidLine: true,
+                      billShowMrpSavings: true,
+                      billShowStateLine: true,
+                      showGstBreakdown: true,
+                      showBankDetails: true,
+                      showTerms: true,
+                    })}
+                    className="px-2.5 py-1.5 rounded-lg bg-[#FDFBF7] border border-[#1F1B16]/20 text-[#1F1B16] text-[11px] font-semibold cursor-pointer"
+                  >
+                    Select All
+                  </button>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      await savePrintSettings(printForm);
+                      await saveBillingSettings(billingForm);
+                      onToast('success', 'Synced to All Phones', 'Bill & POS settings pushed to Supabase for all devices.');
+                    }}
+                    className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold cursor-pointer"
+                  >
+                    Save &amp; Sync All Phones
+                  </button>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 pt-1">
+                {([
+                  { key: 'billShowToken' as const, label: 'Bill: Token Number', defaultOn: true },
+                  { key: 'billShowDateTime' as const, label: 'Bill: Date & Time', defaultOn: true },
+                  { key: 'billShowPaymentMode' as const, label: 'Bill: Payment Mode', defaultOn: false },
+                  { key: 'billShowOrderTypeTable' as const, label: 'Bill: Table / Order Type', defaultOn: false },
+                  { key: 'billShowWaiterName' as const, label: 'Bill: Waiter Name', defaultOn: false },
+                  { key: 'billShowCustomerInfo' as const, label: 'Bill: Customer Details', defaultOn: false },
+                  { key: 'billShowMrpColumn' as const, label: 'Bill: MRP Column', defaultOn: false },
+                  { key: 'billShowRateColumn' as const, label: 'Bill: Rate Column', defaultOn: false },
+                  { key: 'billShowItemMeta' as const, label: 'Bill: Pack & HSN Meta', defaultOn: false },
+                  { key: 'billShowPosRcm' as const, label: 'Bill: POS & RCM Line', defaultOn: false },
+                  { key: 'billShowStateLine' as const, label: 'Bill: State Line', defaultOn: false },
+                  { key: 'billShowCopyLabel' as const, label: 'Bill: Copy Label', defaultOn: false },
+                  { key: 'billShowPaidLine' as const, label: 'Bill: Paid Amount Line', defaultOn: false },
+                  { key: 'billShowAmountInWords' as const, label: 'Bill: Amount in Words', defaultOn: false },
+                  { key: 'billShowMrpSavings' as const, label: 'Bill: You Saved on MRP', defaultOn: false },
+                  { key: 'showBankDetails' as const, label: 'Bill: UPI / Bank Details', defaultOn: false },
+                  { key: 'showTerms' as const, label: 'Bill: Terms & Conditions', defaultOn: false },
+                  ...(billingForm.enableKotSystem === true
+                    ? [
+                        { key: 'kotShowToken' as const, label: 'KOT: Token Number', defaultOn: true },
+                        { key: 'kotShowTableInfo' as const, label: 'KOT: Table / Order Type', defaultOn: true },
+                        { key: 'kotShowWaiterName' as const, label: 'KOT: Waiter Name', defaultOn: true },
+                        { key: 'kotShowTime' as const, label: 'KOT: Order Time', defaultOn: true },
+                        { key: 'kotShowNotes' as const, label: 'KOT: Cooking Notes', defaultOn: true },
+                        { key: 'kotAutoCut' as const, label: 'KOT: Auto-Cut Paper', defaultOn: true },
+                      ]
+                    : []),
+                ]).map((opt) => {
+                  const isChecked = opt.defaultOn
+                    ? printForm[opt.key] !== false
+                    : printForm[opt.key] === true;
+                  return (
+                    <label
+                      key={opt.key}
+                      className="flex items-center gap-2.5 p-2.5 bg-[#FDFBF7] border border-[#1F1B16]/12 rounded-lg cursor-pointer text-xs font-bold text-[#1F1B16]"
+                    >
+                      <input
+                        type="checkbox"
+                        checked={isChecked}
+                        onChange={(e) => setPrintForm({ ...printForm, [opt.key]: e.target.checked })}
+                        className="rounded border-[#1F1B16]/12 text-[#B45309] focus:ring-[#2563EB]"
+                      />
+                      <span>{opt.label}</span>
+                    </label>
+                  );
+                })}
               </div>
 
               {/* Live Bill & KOT Preview */}
@@ -2586,6 +2682,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
                 const tokenText = `${(printForm.tokenLabel ?? 'TOKEN').trim() || 'TOKEN'} ${printForm.tokenPrefix ?? '#'}${String(1).padStart(Math.max(1, Number(printForm.tokenZeroPad || 1)), '0')}`;
                 const is58 = printForm.paperSize === '58mm';
                 const previewWidthClass = is58 ? 'max-w-[230px]' : 'max-w-[290px]';
+                const isKotOn = billingForm.enableKotSystem === true;
 
                 return (
                   <div className="pt-3 border-t border-[#1F1B16]/12 space-y-2.5">
@@ -2594,25 +2691,25 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
                         Live Print Preview ({printForm.paperSize || '80mm'})
                       </span>
                       <span className="text-[11px] text-[#7B7266]">
-                        Updates live as you edit settings above
+                        Matches actual thermal print output
                       </span>
                     </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className={`grid grid-cols-1 ${isKotOn ? 'md:grid-cols-2' : ''} gap-4`}>
                       {/* 1. Customer Bill Preview */}
                       <div className="bg-slate-100/80 border border-[#1F1B16]/12 rounded-xl p-3 flex flex-col items-center">
                         <div className="text-[10px] font-semibold uppercase tracking-wider text-[#5E554A] mb-2">
                           Customer Bill Preview
                         </div>
-                        <div className={`w-full ${previewWidthClass} bg-[#FDFBF7] border border-slate-300 shadow-sm p-3 font-mono text-[10px] text-black leading-snug space-y-1.5`}>
+                        <div className={`w-full ${previewWidthClass} bg-white border border-slate-300 shadow-sm p-3 font-mono text-[10px] text-black leading-snug space-y-1.5`}>
                           <div className="text-center font-bold text-[12px] uppercase">
                             {(printForm.billShopNameOverride || '').trim() || shopProfile.shopName || 'WebRajya Kitchen'}
                           </div>
                           {((printForm.billAddressOverride || '').trim() || shopProfile.address) && (
-                            <div className="text-center text-[9px] text-slate-600">{(printForm.billAddressOverride || '').trim() || shopProfile.address}</div>
+                            <div className="text-center text-[9px] text-black">{(printForm.billAddressOverride || '').trim() || shopProfile.address}</div>
                           )}
                           {((printForm.billPhoneOverride || '').trim() || shopProfile.phone) && (
-                            <div className="text-center text-[9px] text-slate-600">Ph: {(printForm.billPhoneOverride || '').trim() || shopProfile.phone}</div>
+                            <div className="text-center text-[9px] text-black">Ph: {(printForm.billPhoneOverride || '').trim() || shopProfile.phone}</div>
                           )}
                           {(printForm.billHeaderTitle || '').trim() && (
                             <div className="text-center">
@@ -2628,26 +2725,26 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
                             </div>
                           )}
 
-                          <div className="border-t border-dashed border-slate-400 pt-1 flex justify-between text-[9px]">
+                          <div className="border-t border-dashed border-black pt-1 flex justify-between text-[9px]">
                             <span>Bill: #{shopProfile.invoicePrefix || 'INV-'}001</span>
                             {printForm.billShowDateTime !== false && <span>12:45 PM</span>}
                           </div>
-                          {printForm.billShowOrderTypeTable !== false && (
+                          {printForm.billShowOrderTypeTable === true && (
                             <div className="flex justify-between text-[9px]">
                               <span>Type: DINE IN</span>
                               <span>Table: T-3</span>
                             </div>
                           )}
-                          {printForm.billShowWaiterName !== false && (
+                          {printForm.billShowWaiterName === true && (
                             <div className="text-[9px]">Waiter: Rahul</div>
                           )}
-                          {printForm.billShowCustomerInfo !== false && (
-                            <div className="border-t border-dashed border-slate-400 pt-1 text-[9px]">
+                          {printForm.billShowCustomerInfo === true && (
+                            <div className="border-t border-dashed border-black pt-1 text-[9px]">
                               Party: <strong>AMIT SHARMA</strong> (9876543210)
                             </div>
                           )}
 
-                          <div className="border-t border-b border-dashed border-slate-400 py-1 space-y-0.5 text-[9.5px]">
+                          <div className="border-t border-b border-dashed border-black py-1 space-y-0.5 text-[9.5px]">
                             <div className="flex justify-between font-bold">
                               <span>Item</span>
                               <span>Amt</span>
@@ -2668,7 +2765,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
                               <span>350.00</span>
                             </div>
                             {printForm.showGstBreakdown && (
-                              <div className="flex justify-between text-[9px] text-slate-600">
+                              <div className="flex justify-between text-[9px] text-black">
                                 <span>CGST 2.5% + SGST 2.5%</span>
                                 <span>17.50</span>
                               </div>
@@ -2679,25 +2776,26 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
                             </div>
                           </div>
 
-                          {printForm.showBankDetails && (
-                            <div className="border-t border-dashed border-slate-400 pt-1 text-center text-[8.5px] text-slate-700">
+                          {printForm.showBankDetails === true && (
+                            <div className="border-t border-dashed border-black pt-1 text-center text-[8.5px]">
                               UPI: {shopProfile.upiId || 'merchant@upi'} • Scan &amp; Pay
                             </div>
                           )}
-                          {printForm.showTerms && (
-                            <div className="text-center text-[8.5px] text-slate-500">
-                              {shopProfile.termsAndConditions || 'Thank you for visiting!'}
+                          {(printForm.billFooterText ?? 'Thank you! Visit Again.').trim() && (
+                            <div className="border-t border-dashed border-black pt-1 text-center text-[9px] font-bold">
+                              {(printForm.billFooterText ?? 'Thank you! Visit Again.').trim()}
                             </div>
                           )}
                           {printForm.autoCutPaper && (
-                            <div className="text-center text-[8px] text-slate-400 pt-0.5">
+                            <div className="text-center text-[8px] text-slate-500 pt-0.5">
                               ✂ --- AUTO CUT ---
                             </div>
                           )}
                         </div>
                       </div>
 
-                      {/* 2. Kitchen KOT Preview */}
+                      {/* 2. Kitchen KOT Preview (only shown when KOT System is ON) */}
+                      {isKotOn && (
                       <div className="bg-slate-100/80 border border-[#1F1B16]/12 rounded-xl p-3 flex flex-col items-center">
                         <div className="text-[10px] font-semibold uppercase tracking-wider text-[#5E554A] mb-2">
                           Kitchen KOT Preview
@@ -2766,6 +2864,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
                           </div>
                         )}
                       </div>
+                      )}
                     </div>
                   </div>
                 );

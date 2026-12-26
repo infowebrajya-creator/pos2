@@ -801,37 +801,59 @@ export function generate80mmReceiptHtml(invoice: Invoice, shop: ShopProfile, pri
   const formattedDate = formatDateDDMMYYYY(invoice.date);
   const items = invoice.items || [];
   const showGst = printSettings?.showGstBreakdown ?? true;
-  const showBank = printSettings?.showBankDetails ?? true;
-  const showTerms = printSettings?.showTerms ?? true;
+  const showBank = printSettings?.showBankDetails === true;
+  const showTerms = printSettings?.showTerms === true;
+  const showMrp = printSettings?.billShowMrpColumn === true;
+  const showRate = printSettings?.billShowRateColumn === true;
+  const showItemMeta = printSettings?.billShowItemMeta === true;
+  const showPosRcm = printSettings?.billShowPosRcm === true;
+  const showAmountWords = printSettings?.billShowAmountInWords === true;
+  const showPaidLine = printSettings?.billShowPaidLine === true;
+  const showMrpSavings = printSettings?.billShowMrpSavings === true;
+  const showStateLine = printSettings?.billShowStateLine === true;
 
   const itemsHtml = items.map((item, idx) => {
     const itemTotal = item.totalAmount || (item.unitRate * item.qty * (1 - (item.discountPct || 0) / 100));
-    const metaDetails = [
-      item.remark ? `"${item.remark}"` : '',
-      item.pack ? item.pack : '',
-      item.hsnCode ? `HSN:${item.hsnCode}` : '',
-      item.discountPct ? `${item.discountPct}% Disc` : '',
-      item.freeQty ? `+${item.freeQty} Free` : ''
-    ].filter(Boolean).join(' | ');
+    const metaDetails = showItemMeta
+      ? [
+          item.remark ? `"${item.remark}"` : '',
+          item.pack ? item.pack : '',
+          item.hsnCode ? `HSN:${item.hsnCode}` : '',
+          item.discountPct ? `${item.discountPct}% Disc` : '',
+          item.freeQty ? `+${item.freeQty} Free` : ''
+        ].filter(Boolean).join(' | ')
+      : '';
+
+    if (!showMrp && !showRate) {
+      return `
+        <tr style="border-bottom: 1px dashed #000;">
+          <td style="padding: 3px 0; vertical-align: top;">
+            <div style="font-weight: 800; font-size: 11.5px; color: #000; line-height: 1.25;">
+              ${item.productName} × ${item.qty}
+            </div>
+            ${metaDetails ? `<div style="font-size: 9.5px; color: #000; margin-top: 1px;">${metaDetails}</div>` : ''}
+          </td>
+          <td style="padding: 3px 0; text-align: right; vertical-align: top; font-family: monospace; font-weight: 800; font-size: 11.5px; color: #000;">
+            ${itemTotal.toFixed(2)}
+          </td>
+        </tr>
+      `;
+    }
 
     return `
-      <tr style="border-bottom: 1px dashed #cbd5e1;">
+      <tr style="border-bottom: 1px dashed #000;">
         <td style="padding: 2.5px 0; vertical-align: top;">
-          <div style="font-weight: 800; font-size: 10.5px; text-transform: uppercase; line-height: 1.2;">
+          <div style="font-weight: 800; font-size: 11px; color: #000; text-transform: uppercase; line-height: 1.2;">
             ${idx + 1}. ${item.productName}
           </div>
-          ${metaDetails ? `<div style="font-size: 8.5px; color: #475569; margin-top: 1px;">${metaDetails}</div>` : ''}
+          ${metaDetails ? `<div style="font-size: 9px; color: #000; margin-top: 1px;">${metaDetails}</div>` : ''}
         </td>
-        <td style="padding: 2.5px 2px; text-align: right; vertical-align: top; font-family: monospace; font-size: 10px;">
+        <td style="padding: 2.5px 2px; text-align: right; vertical-align: top; font-family: monospace; font-size: 10.5px; font-weight: 700; color: #000;">
           ${item.qty}
         </td>
-        <td style="padding: 2.5px 2px; text-align: right; vertical-align: top; font-family: monospace; font-size: 10px; color: #475569;">
-          ${(item.mrp || item.unitRate || 0).toFixed(2)}
-        </td>
-        <td style="padding: 2.5px 2px; text-align: right; vertical-align: top; font-family: monospace; font-size: 10px;">
-          ${item.unitRate.toFixed(2)}
-        </td>
-        <td style="padding: 2.5px 0; text-align: right; vertical-align: top; font-family: monospace; font-weight: 800; font-size: 10.5px;">
+        ${showMrp ? `<td style="padding: 2.5px 2px; text-align: right; vertical-align: top; font-family: monospace; font-size: 10.5px; font-weight: 700; color: #000;">${(item.mrp || item.unitRate || 0).toFixed(2)}</td>` : ''}
+        ${showRate ? `<td style="padding: 2.5px 2px; text-align: right; vertical-align: top; font-family: monospace; font-size: 10.5px; font-weight: 700; color: #000;">${item.unitRate.toFixed(2)}</td>` : ''}
+        <td style="padding: 2.5px 0; text-align: right; vertical-align: top; font-family: monospace; font-weight: 800; font-size: 11px; color: #000;">
           ${itemTotal.toFixed(2)}
         </td>
       </tr>
@@ -947,7 +969,7 @@ export function generate80mmReceiptHtml(invoice: Invoice, shop: ShopProfile, pri
               ${effAddress ? `${effAddress}<br />` : ''}
               ${effPhone ? `Ph: ${effPhone} ` : ''}
               ${effGstin ? `| GSTIN: <strong>${effGstin}</strong>` : ''}
-              ${shop.state ? `<br />State: ${shop.state}` : ''}
+              ${showStateLine && shop.state ? `<br />State: ${shop.state}` : ''}
             </div>
             ${(docTitle || showCopyLabel) ? `
             <div style="display: flex; justify-content: center; align-items: center; gap: 4px; margin: 3px 0 1px 0;">
@@ -969,14 +991,15 @@ export function generate80mmReceiptHtml(invoice: Invoice, shop: ShopProfile, pri
             <span>${printSettings?.billShowDateTime !== false ? `Time: ${invoice.time || ''}` : ''}</span>
             <span>${printSettings?.billShowPaymentMode !== false ? `Mode: <strong>${invoice.paymentMode.toUpperCase()}</strong>` : ''}</span>
           </div>` : ''}
-          <div class="meta-row" style="font-size: 8.5px; color: #444;">
+          ${showPosRcm ? `
+          <div class="meta-row" style="font-size: 9.5px; font-weight: 700; color: #000;">
             <span>POS: <strong>${invoice.placeOfSupply || (invoice.isInterstate ? 'Inter-State' : (shop.state || 'Madhya Pradesh (23)'))}</strong></span>
             <span>RCM: <strong>${invoice.reverseCharge ? 'YES' : 'NO'}</strong></span>
-          </div>
+          </div>` : ''}
 
-          ${printSettings?.billShowCustomerInfo !== false && invoice.customerName && invoice.customerName.toLowerCase() !== 'cash customer' ? `
+          ${printSettings?.billShowCustomerInfo === true && invoice.customerName && invoice.customerName.toLowerCase() !== 'cash customer' ? `
             <div class="dashed-divider"></div>
-            <div style="font-size: 9.5px; line-height: 1.25;">
+            <div style="font-size: 10px; font-weight: 700; color: #000; line-height: 1.25;">
               <div>Party: <strong>${invoice.customerName.toUpperCase()}</strong></div>
               ${invoice.customerMobile ? `<div>Mobile: ${invoice.customerMobile}</div>` : ''}
               ${invoice.customerGstin ? `<div>GSTIN: <strong>${invoice.customerGstin}</strong></div>` : ''}
@@ -989,13 +1012,18 @@ export function generate80mmReceiptHtml(invoice: Invoice, shop: ShopProfile, pri
           <!-- 3. Items Table -->
           <table style="width: 100%; border-collapse: collapse; margin: 2px 0;">
             <thead>
-              <tr style="border-bottom: 1px dashed #000; font-size: 9.5px; font-weight: 800;">
+              ${!showMrp && !showRate ? `
+              <tr style="border-bottom: 1px dashed #000; font-size: 10.5px; font-weight: 800; color: #000;">
+                <th style="text-align: left; padding-bottom: 3px;">Item</th>
+                <th style="text-align: right; padding-bottom: 3px;">Amt</th>
+              </tr>` : `
+              <tr style="border-bottom: 1px dashed #000; font-size: 10px; font-weight: 800; color: #000;">
                 <th style="width: 40%; text-align: left; padding-bottom: 2px;">Item</th>
-                <th style="width: 10%; text-align: right; padding-bottom: 2px;">Qty</th>
-                <th style="width: 15%; text-align: right; padding-bottom: 2px;">MRP</th>
-                <th style="width: 15%; text-align: right; padding-bottom: 2px;">Rate</th>
-                <th style="width: 20%; text-align: right; padding-bottom: 2px;">Amt</th>
-              </tr>
+                <th style="width: 12%; text-align: right; padding-bottom: 2px;">Qty</th>
+                ${showMrp ? `<th style="width: 16%; text-align: right; padding-bottom: 2px;">MRP</th>` : ''}
+                ${showRate ? `<th style="width: 16%; text-align: right; padding-bottom: 2px;">Rate</th>` : ''}
+                <th style="width: 16%; text-align: right; padding-bottom: 2px;">Amt</th>
+              </tr>`}
             </thead>
             <tbody>
               ${itemsHtml}
@@ -1005,84 +1033,85 @@ export function generate80mmReceiptHtml(invoice: Invoice, shop: ShopProfile, pri
           <div class="dashed-divider"></div>
 
           <!-- 4. Totals Breakdown -->
-          <div>
-            <div class="tot-row">
-              <span>Items Total (${items.length}):</span>
-              <span style="font-family: monospace;">₹${grossSubtotal.toFixed(2)}</span>
+          <div style="color: #000; font-weight: 700;">
+            <div class="tot-row" style="font-size: 11px; color: #000;">
+              <span>Subtotal</span>
+              <span style="font-family: monospace;">${grossSubtotal.toFixed(2)}</span>
             </div>
-            ${invoice.totalDiscount > 0 ? `
-              <div class="tot-row">
+            ${printSettings?.billShowDiscount !== false && invoice.totalDiscount > 0 ? `
+              <div class="tot-row" style="font-size: 11px; color: #000;">
                 <span>Discount:</span>
-                <span style="font-family: monospace;">-₹${invoice.totalDiscount.toFixed(2)}</span>
+                <span style="font-family: monospace;">-${invoice.totalDiscount.toFixed(2)}</span>
               </div>
             ` : ''}
-            ${invoice.freightAmount > 0 ? `
-              <div class="tot-row">
-                <span>${invoice.packingCharge && invoice.packingCharge === invoice.freightAmount ? 'Packing Charge:' : 'Freight / Packing:'}</span>
-                <span style="font-family: monospace;">₹${invoice.freightAmount.toFixed(2)}</span>
+            ${printSettings?.billShowParcelCharge !== false && invoice.freightAmount > 0 ? `
+              <div class="tot-row" style="font-size: 11px; color: #000;">
+                <span>${invoice.packingCharge && invoice.packingCharge === invoice.freightAmount ? 'Parcel Charge:' : 'Freight / Packing:'}</span>
+                <span style="font-family: monospace;">${invoice.freightAmount.toFixed(2)}</span>
               </div>
             ` : ''}
             ${isGstInvoice && showGst && invoice.totalGst > 0 ? `
               ${invoice.cgstTotal > 0 ? `
-                <div class="tot-row" style="font-size: 9px; color: #333;">
+                <div class="tot-row" style="font-size: 10px; color: #000;">
                   <span>&nbsp;&nbsp;CGST:</span>
-                  <span style="font-family: monospace;">₹${invoice.cgstTotal.toFixed(2)}</span>
+                  <span style="font-family: monospace;">${invoice.cgstTotal.toFixed(2)}</span>
                 </div>
               ` : ''}
               ${invoice.sgstTotal > 0 ? `
-                <div class="tot-row" style="font-size: 9px; color: #333;">
+                <div class="tot-row" style="font-size: 10px; color: #000;">
                   <span>&nbsp;&nbsp;SGST:</span>
-                  <span style="font-family: monospace;">₹${invoice.sgstTotal.toFixed(2)}</span>
+                  <span style="font-family: monospace;">${invoice.sgstTotal.toFixed(2)}</span>
                 </div>
               ` : ''}
               ${invoice.igstTotal > 0 ? `
-                <div class="tot-row" style="font-size: 9px; color: #333;">
+                <div class="tot-row" style="font-size: 10px; color: #000;">
                   <span>&nbsp;&nbsp;IGST:</span>
-                  <span style="font-family: monospace;">₹${invoice.igstTotal.toFixed(2)}</span>
+                  <span style="font-family: monospace;">${invoice.igstTotal.toFixed(2)}</span>
                 </div>
               ` : ''}
             ` : ''}
             ${invoice.roundOff !== 0 ? `
-              <div class="tot-row" style="font-size: 9px; color: #444;">
+              <div class="tot-row" style="font-size: 10px; color: #000;">
                 <span>Round Off:</span>
                 <span style="font-family: monospace;">${invoice.roundOff > 0 ? '+' : ''}${invoice.roundOff.toFixed(2)}</span>
               </div>
             ` : ''}
 
             <!-- Grand Total Highlight -->
-            <div class="tot-grand">
-              <span>NET PAYABLE:</span>
+            <div class="tot-grand" style="color: #000;">
+              <span>NET PAYABLE</span>
               <span style="font-family: monospace;">₹${invoice.netPayable.toFixed(2)}</span>
             </div>
-            ${mrpSavings > 0.01 ? `
-              <div class="tot-row" style="font-weight: 900; border: 1px dashed #000; padding: 2px 4px; margin: 2px 0 4px 0;">
+            ${showMrpSavings && mrpSavings > 0.01 ? `
+              <div class="tot-row" style="font-weight: 900; border: 1px dashed #000; padding: 2px 4px; margin: 2px 0 4px 0; color: #000;">
                 <span>YOU SAVED ON MRP:</span>
                 <span style="font-family: monospace;">₹${mrpSavings.toFixed(2)}</span>
               </div>
             ` : ''}
 
-            <!-- Tender & Payment Details -->
-            <div class="tot-row" style="font-weight: bold;">
+            ${showPaidLine ? `
+            <div class="tot-row" style="font-weight: bold; color: #000;">
               <span>Paid (${invoice.paymentMode.toUpperCase()}):</span>
               <span style="font-family: monospace;">₹${(invoice.paidAmount || invoice.netPayable).toFixed(2)}</span>
-            </div>
+            </div>` : ''}
             ${invoice.balanceAmount > 0 ? `
-              <div class="tot-row" style="font-weight: 900; color: #b91c1c;">
+              <div class="tot-row" style="font-weight: 900; color: #000;">
                 <span>BALANCE DUE (KHATA):</span>
                 <span style="font-family: monospace;">₹${invoice.balanceAmount.toFixed(2)}</span>
               </div>
             ` : ''}
             ${invoice.transactionRef || invoice.upiReference ? `
-              <div class="tot-row" style="font-size: 8.5px; color: #333;">
+              <div class="tot-row" style="font-size: 9.5px; color: #000;">
                 <span>Ref / UTR:</span>
                 <span style="font-family: monospace;">${invoice.transactionRef || invoice.upiReference}</span>
               </div>
             ` : ''}
           </div>
 
-          <div style="font-size: 8.5px; margin-top: 1.5px; text-transform: capitalize;">
-            Rs. <span style="font-weight: bold;">${numberToWordsIndian(invoice.netPayable)}</span> only
-          </div>
+          ${showAmountWords ? `
+          <div style="font-size: 9.5px; font-weight: 700; color: #000; margin-top: 1.5px; text-transform: capitalize;">
+            ${numberToWordsIndian(invoice.netPayable)}
+          </div>` : ''}
 
           <!-- Bank & UPI Payment info if enabled -->
           ${showBank && shop.upiId ? `
