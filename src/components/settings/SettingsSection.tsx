@@ -673,69 +673,48 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
   const settingCategories = [
     {
       id: 'general' as const,
+      group: 'POS & Order Rules',
       title: 'General Settings',
-      subtitle: 'Control table management, admin PIN lock, and counter behavior.',
+      subtitle: 'Security PIN, tables, KOT, daily tokens, parcel charges, and defaults.',
       icon: <Settings className="w-5 h-5" strokeWidth={1.5} />,
       iconBg: '',
       meta: billingForm.enableTableManagement !== false ? 'Tables ON' : 'Tables OFF',
       details: [
         `PIN Lock: ${billingForm.pinLockEnabled ? 'ON' : 'OFF'}`,
-        `Tables: ${billingForm.enableTableManagement !== false ? 'ON' : 'OFF'}`
+        `KOT: ${billingForm.enableKotSystem === true ? 'ON' : 'OFF'}`,
+        `Token: ${billingForm.enableTokenSystem === true ? 'ON' : 'OFF'}`
       ]
     },
     {
-      id: 'staff' as const,
-      title: 'Staff & Roles',
-      subtitle: 'Create Waiter, Cashier, and Manager logins with custom PINs and permissions.',
-      icon: <ShieldCheck className="w-5 h-5" strokeWidth={1.5} />,
-      iconBg: '',
-      meta: 'Offline RBAC',
-      details: ['Waiter / Cashier / Manager', 'Local PIN Auth']
-    },
-    {
-      id: 'shop' as const,
-      title: 'Restaurant Profile',
-      subtitle: 'Set your restaurant name, address, phone number, UPI ID, and bill footer.',
-      icon: <Store className="w-5 h-5" strokeWidth={1.5} />,
-      iconBg: '',
-      meta: shopProfile.invoicePrefix || 'INV-',
-      details: [shopProfile.shopName || 'My Restaurant', shopProfile.phone || 'Phone not set']
-    },
-    {
       id: 'billing' as const,
+      group: 'POS & Order Rules',
       title: 'Invoice & Tax Modes',
-      subtitle: 'Switch between Simple Mode (GST OFF) and GST Mode for your bills.',
+      subtitle: 'Default GST vs Simple Cash Memo and WhatsApp receipt format.',
       icon: <Receipt className="w-5 h-5" strokeWidth={1.5} />,
       iconBg: '',
       meta: billingForm.defaultInvoiceType === 'gst' ? 'GST ON' : 'GST OFF',
       details: [
         billingForm.defaultInvoiceType === 'gst' ? 'Tax Invoice' : 'Simple Cash Memo',
-        `Token: ${billingForm.enableTokenSystem ? 'ON' : 'OFF'}`
+        `WhatsApp: ${(billingForm.whatsappFormat || 'text').toUpperCase()}`
       ]
     },
     {
       id: 'print' as const,
+      group: 'Printing & Hardware',
       title: 'Print & Paper Settings',
-      subtitle: 'Configure 80mm/58mm/A5 paper, Bill + Auto-Cut + KOT + Auto-Cut, and KOT fields.',
+      subtitle: '80mm/58mm/A5 paper, Phone-to-PC remote print, Silent Bridge & bill layout.',
       icon: <Printer className="w-5 h-5" strokeWidth={1.5} />,
       iconBg: '',
       meta: printSettings?.paperSize || '80mm',
       details: [
         `Auto-Cut: ${printSettings?.autoCutPaper !== false ? 'ON' : 'OFF'}`,
-        `Bill→KOT: ${printSettings?.autoPrintKotOnBill === 'off' ? 'OFF' : printSettings?.autoPrintKotOnBill === 'full_order' ? 'Full' : 'Unsent'}`
+        'Phone-to-PC Print',
+        'Bill & KOT Layout'
       ]
     },
     {
-      id: 'backup' as const,
-      title: 'Local Backup & Restore',
-      subtitle: 'Export or restore your full offline database as a JSON file on this PC.',
-      icon: <Download className="w-5 h-5" strokeWidth={1.5} />,
-      iconBg: '',
-      meta: 'Local Disk',
-      details: ['JSON v2.0 Export', '1-Click Restore']
-    },
-    {
       id: 'sound' as const,
+      group: 'Printing & Hardware',
       title: 'Sound & Audio Effects',
       subtitle: 'Enable or mute tap beeps and cash register chimes at the counter.',
       icon: soundOn ? <Volume2 className="w-5 h-5" strokeWidth={1.5} /> : <VolumeX className="w-5 h-5" strokeWidth={1.5} />,
@@ -744,7 +723,38 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
       details: [soundOn ? 'Tap Beep Active' : 'All Sounds Muted', 'Cash Chime']
     },
     {
+      id: 'shop' as const,
+      group: 'Shop & Staff',
+      title: 'Restaurant Profile',
+      subtitle: 'Restaurant name, address, phone, GSTIN, UPI ID, bank details & terms.',
+      icon: <Store className="w-5 h-5" strokeWidth={1.5} />,
+      iconBg: '',
+      meta: shopProfile.invoicePrefix || 'INV-',
+      details: [shopProfile.shopName || 'My Restaurant', shopProfile.phone || 'Phone not set']
+    },
+    {
+      id: 'staff' as const,
+      group: 'Shop & Staff',
+      title: 'Staff & Roles',
+      subtitle: 'Create Waiter, Cashier, and Manager logins with custom PINs and permissions.',
+      icon: <ShieldCheck className="w-5 h-5" strokeWidth={1.5} />,
+      iconBg: '',
+      meta: 'RBAC',
+      details: ['Waiter / Cashier / Manager', 'Section Permissions']
+    },
+    {
+      id: 'backup' as const,
+      group: 'System, Data & Help',
+      title: 'Local Backup & Restore',
+      subtitle: 'Export or restore your full database as a JSON file on this PC.',
+      icon: <Download className="w-5 h-5" strokeWidth={1.5} />,
+      iconBg: '',
+      meta: 'Local Disk',
+      details: ['JSON v2.0 Export', '1-Click Restore']
+    },
+    {
       id: 'shortcuts' as const,
+      group: 'System, Data & Help',
       title: 'POS Shortcuts & Hotkeys',
       subtitle: 'Quick keyboard hotkeys for searching dishes, saving, and printing bills.',
       icon: <Keyboard className="w-5 h-5" strokeWidth={1.5} />,
@@ -754,6 +764,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
     },
     {
       id: 'docs' as const,
+      group: 'System, Data & Help',
       title: 'User Manual & Installer',
       subtitle: 'Read or download all client guides, backup docs, and Windows .exe installer.',
       icon: <BookOpen className="w-5 h-5" strokeWidth={1.5} />,
@@ -762,6 +773,13 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
       details: ['5 Client Guides', 'Windows Setup']
     }
   ];
+
+  const settingGroups = [
+    'POS & Order Rules',
+    'Printing & Hardware',
+    'Shop & Staff',
+    'System, Data & Help'
+  ] as const;
 
   return (
     <div className="max-w-4xl md:max-w-6xl lg:max-w-7xl mx-auto space-y-4 font-sans text-[#1F1B16] pb-24 md:pb-6">
@@ -807,93 +825,109 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
           </div>
 
           {/* ========================================================================= */}
-          {/* MOBILE 1-COLUMN LIST (Original UX: untouched for mobile screens)         */}
+          {/* CATEGORISED SETTINGS HUB (Mobile + Desktop)                               */}
           {/* ========================================================================= */}
-          <div className="space-y-2.5 md:hidden">
-            {settingCategories.map((cat) => (
-              <div
-                key={cat.id}
-                onClick={() => {
-                  if (typeof navigator !== 'undefined' && navigator.vibrate) {
-                    try { navigator.vibrate(15); } catch (_) {}
-                  }
-                  setActiveTab(cat.id);
-                }}
-                className="p-4 bg-[#FDFBF7] hover:bg-[#F7F4EE] border border-[#1F1B16]/12 hover:border-[#B45309]/40 rounded-2xl cursor-pointer transition-colors shadow-2xs hover:shadow-xs active:scale-[0.99] flex items-center justify-between gap-3 group"
-              >
-                <div className="flex items-center gap-3.5 min-w-0">
-                  <div className={`w-11 h-11 rounded-xl border flex items-center justify-center shrink-0 shadow-2xs ${cat.iconBg} group-hover:scale-105 transition-transform`}>
-                    {cat.icon}
-                  </div>
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2">
-                      <h3 className="text-sm font-semibold text-[#1F1B16] group-hover:text-[#B45309] transition-colors truncate">
-                        {cat.title}
-                      </h3>
-                      {cat.meta && (
-                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#F7F4EE] text-[#5E554A] border border-[#1F1B16]/15 shrink-0 hidden sm:inline-block">
-                          {cat.meta}
-                        </span>
-                      )}
-                    </div>
-                    <p className="text-xs text-[#7B7266] mt-0.5 leading-relaxed line-clamp-1">
-                      {cat.subtitle}
-                    </p>
-                  </div>
-                </div>
-                <div className="w-8 h-8 rounded-lg flex items-center justify-center text-[#7B7266] group-hover:text-[#B45309] group-hover:translate-x-1 transition-colors shrink-0">
-                  <ChevronRight className="w-5 h-5" />
-                </div>
-              </div>
-            ))}
-          </div>
-
-          {/* ========================================================================= */}
-          {/* DESKTOP LARGE USEFUL TILES */}
-          <div className="hidden md:grid md:grid-cols-2 lg:grid-cols-4 gap-4">
-            {settingCategories.map((cat) => (
-              <div
-                key={cat.id}
-                onClick={() => setActiveTab(cat.id)}
-                className="p-5 min-h-[168px] bg-[#FDFBF7] hover:bg-[#FDFBF7] border border-[#1F1B16]/10 hover:border-[#1F1B16]/25 rounded-2xl cursor-pointer transition-colors shadow-[0_1px_2px_rgba(0,0,0,0.03)] flex flex-col justify-between gap-4"
-              >
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="w-10 h-10 rounded-xl bg-[#F7F4EE] border border-[#1F1B16]/10 flex items-center justify-center shrink-0 text-[#5E554A]">
-                      {cat.icon}
-                    </div>
-                    {cat.meta && (
-                      <span className="px-2.5 py-1 rounded-lg bg-[#F7F4EE] border border-[#1F1B16]/10 text-[11px] font-mono font-medium text-[#5E554A]">
-                        {cat.meta}
-                      </span>
-                    )}
+          <div className="space-y-6">
+            {settingGroups.map((groupName) => {
+              const items = settingCategories.filter((c) => c.group === groupName);
+              return (
+                <div key={groupName} className="space-y-2.5">
+                  <div className="flex items-center gap-2 px-1">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-[#7B7266]">
+                      {groupName}
+                    </span>
+                    <div className="h-px flex-1 bg-[#1F1B16]/10" />
                   </div>
 
-                  <div>
-                    <h3 className="text-[15px] font-semibold text-[#1F1B16]">
-                      {cat.title}
-                    </h3>
-                    <p className="text-[12px] text-[#7B7266] leading-relaxed mt-1">
-                      {cat.subtitle}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-center justify-between gap-2 pt-3 border-t border-[#1F1B16]/8">
-                  <div className="flex flex-wrap items-center gap-1.5 min-w-0">
-                    {cat.details?.slice(0, 2).map((d) => (
-                      <span
-                        key={d}
-                        className="text-[11px] text-[#5E554A] bg-[#F7F4EE] px-2 py-0.5 rounded truncate max-w-[140px]"
+                  {/* Mobile 1-Column List */}
+                  <div className="space-y-2.5 md:hidden">
+                    {items.map((cat) => (
+                      <div
+                        key={cat.id}
+                        onClick={() => {
+                          if (typeof navigator !== 'undefined' && navigator.vibrate) {
+                            try { navigator.vibrate(15); } catch (_) {}
+                          }
+                          setActiveTab(cat.id);
+                        }}
+                        className="p-4 bg-[#FDFBF7] hover:bg-[#F7F4EE] border border-[#1F1B16]/12 hover:border-[#B45309]/40 rounded-2xl cursor-pointer transition-colors shadow-2xs hover:shadow-xs active:scale-[0.99] flex items-center justify-between gap-3 group"
                       >
-                        {d}
-                      </span>
+                        <div className="flex items-center gap-3.5 min-w-0">
+                          <div className={`w-11 h-11 rounded-xl border flex items-center justify-center shrink-0 shadow-2xs ${cat.iconBg} group-hover:scale-105 transition-transform`}>
+                            {cat.icon}
+                          </div>
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-2">
+                              <h3 className="text-sm font-semibold text-[#1F1B16] group-hover:text-[#B45309] transition-colors truncate">
+                                {cat.title}
+                              </h3>
+                              {cat.meta && (
+                                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#F7F4EE] text-[#5E554A] border border-[#1F1B16]/15 shrink-0 hidden sm:inline-block">
+                                  {cat.meta}
+                                </span>
+                              )}
+                            </div>
+                            <p className="text-xs text-[#7B7266] mt-0.5 leading-relaxed line-clamp-1">
+                              {cat.subtitle}
+                            </p>
+                          </div>
+                        </div>
+                        <div className="w-8 h-8 rounded-lg flex items-center justify-center text-[#7B7266] group-hover:text-[#B45309] group-hover:translate-x-1 transition-colors shrink-0">
+                          <ChevronRight className="w-5 h-5" />
+                        </div>
+                      </div>
                     ))}
                   </div>
-                  <ChevronRight className="w-4 h-4 text-[#7B7266] shrink-0" strokeWidth={1.5} />
+
+                  {/* Desktop Cards */}
+                  <div className="hidden md:grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    {items.map((cat) => (
+                      <div
+                        key={cat.id}
+                        onClick={() => setActiveTab(cat.id)}
+                        className="p-5 min-h-[168px] bg-[#FDFBF7] hover:bg-[#FDFBF7] border border-[#1F1B16]/10 hover:border-[#1F1B16]/25 rounded-2xl cursor-pointer transition-colors shadow-[0_1px_2px_rgba(0,0,0,0.03)] flex flex-col justify-between gap-4"
+                      >
+                        <div className="space-y-3">
+                          <div className="flex items-center justify-between gap-2">
+                            <div className="w-10 h-10 rounded-xl bg-[#F7F4EE] border border-[#1F1B16]/10 flex items-center justify-center shrink-0 text-[#5E554A]">
+                              {cat.icon}
+                            </div>
+                            {cat.meta && (
+                              <span className="px-2.5 py-1 rounded-lg bg-[#F7F4EE] border border-[#1F1B16]/10 text-[11px] font-mono font-medium text-[#5E554A]">
+                                {cat.meta}
+                              </span>
+                            )}
+                          </div>
+
+                          <div>
+                            <h3 className="text-[15px] font-semibold text-[#1F1B16]">
+                              {cat.title}
+                            </h3>
+                            <p className="text-[12px] text-[#7B7266] leading-relaxed mt-1">
+                              {cat.subtitle}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center justify-between gap-2 pt-3 border-t border-[#1F1B16]/8">
+                          <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+                            {cat.details?.slice(0, 3).map((d) => (
+                              <span
+                                key={d}
+                                className="text-[11px] text-[#5E554A] bg-[#F7F4EE] px-2 py-0.5 rounded truncate max-w-[140px]"
+                              >
+                                {d}
+                              </span>
+                            ))}
+                          </div>
+                          <ChevronRight className="w-4 h-4 text-[#7B7266] shrink-0" strokeWidth={1.5} />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       )}
@@ -969,6 +1003,9 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
             </div>
 
             <div className="bg-[#FDFBF7] border border-[#1F1B16]/12 rounded-xl divide-y divide-[#1F1B16]/10 shadow-2xs overflow-hidden">
+              <div className="px-4 py-2 bg-[#F7F4EE] text-[11px] font-bold uppercase tracking-wider text-[#7B7266]">
+                1. Sync &amp; Security
+              </div>
               {/* Online Cloud Sync Mode (Always Online) */}
               <div className="px-4 py-3.5 flex flex-wrap items-center justify-between gap-4 bg-emerald-50/40">
                 <div className="min-w-0">
@@ -1085,6 +1122,9 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
                 </div>
               </div>
 
+              <div className="px-4 py-2 bg-[#F7F4EE] text-[11px] font-bold uppercase tracking-wider text-[#7B7266]">
+                2. Restaurant &amp; Order Flow
+              </div>
               {[
                 {
                   key: 'enableTableManagement' as const,
@@ -1145,6 +1185,9 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
                 </div>
               ))}
 
+              <div className="px-4 py-2 bg-[#F7F4EE] text-[11px] font-bold uppercase tracking-wider text-[#7B7266]">
+                3. Packing &amp; Delivery Charges
+              </div>
               {/* Two Editable Parcel Charge Options (1 Plate / 2 Plates) */}
               <div className="px-4 py-3.5 flex flex-wrap items-center justify-between gap-4 hover:bg-[#F7F4EE] transition-colors">
                 <div className="min-w-0">
@@ -1219,6 +1262,9 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
                 </div>
               </div>
 
+              <div className="px-4 py-2 bg-[#F7F4EE] text-[11px] font-bold uppercase tracking-wider text-[#7B7266]">
+                4. Defaults &amp; Audio
+              </div>
               {/* Default Invoice Type Row */}
               <div className="px-4 py-3.5 flex items-center justify-between gap-4 hover:bg-[#F7F4EE] transition-colors">
                 <div>
