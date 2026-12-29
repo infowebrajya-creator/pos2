@@ -750,6 +750,37 @@ export function generateA5ReceiptHtml(invoice: Invoice, shop: ShopProfile, print
   return html;
 }
 
+export async function printHtmlSilently(
+  html: string,
+  options: { is80mm?: boolean; printSettings?: PrintSettings; pageSize?: any } = {}
+): Promise<void> {
+  const is80mm = options.is80mm ?? false;
+  if (isSendToPrintServerEnabled()) {
+    await enqueueRemotePrintJob({
+      jobType: 'bill',
+      htmlPayload: html,
+      paperSize: is80mm ? '80mm' : 'A5',
+      printerName: options.printSettings?.preferredPrinterName
+    });
+    return;
+  }
+  if (await tryLocalBridgePrint(html, options.printSettings)) {
+    return;
+  }
+  if (typeof window !== 'undefined' && window.electronAPI?.isElectron) {
+    const savedPrinter = localStorage.getItem('webrajya_electron_printer') || '';
+    await window.electronAPI.printSilent({
+      html,
+      is80mm,
+      deviceName: savedPrinter || undefined,
+      printerName: savedPrinter || undefined,
+      pageSize: options.pageSize || (is80mm ? { width: 80000, height: 297000 } : 'A4')
+    }).catch(() => {});
+    return;
+  }
+  executeBrowserPrint(html, 800, 950, is80mm);
+}
+
 function executeBrowserPrint(html: string, _popupWidth = 800, _popupHeight = 950, is80mm = false) {
   // If running inside native Windows Electron App: use 100% native silent printing
   if (typeof window !== 'undefined' && window.electronAPI?.isElectron) {
@@ -808,7 +839,7 @@ export function generate80mmReceiptHtml(invoice: Invoice, shop: ShopProfile, pri
   const isGstInvoice = invoice.invoiceType === 'gst';
   const isQuotation = invoice.invoiceType === 'quotation';
   const docTitle = isQuotation ? 'QUOTATION / ESTIMATE' : isGstInvoice ? 'TAX INVOICE' : (printSettings?.billHeaderTitle || '').trim();
-  const showCopyLabel = printSettings?.billShowCopyLabel === true;
+  const showCopyLabel = printSettings?.billShowCopyLabel === true || (isGstInvoice && !isQuotation && printSettings?.billShowCopyLabel !== false && Boolean(copyType || invoice.copyType));
   const effShopName = (printSettings?.billShopNameOverride || '').trim() || shop.shopName || 'Restaurant';
   const effTagline = (printSettings?.billTaglineOverride || '').trim() || shop.tagline;
   const effAddress = (printSettings?.billAddressOverride || '').trim() || shop.address;
@@ -827,7 +858,7 @@ export function generate80mmReceiptHtml(invoice: Invoice, shop: ShopProfile, pri
   const showTerms = printSettings?.showTerms === true;
   const showMrp = printSettings?.billShowMrpColumn === true;
   const showRate = printSettings?.billShowRateColumn === true;
-  const showItemMeta = printSettings?.billShowItemMeta === true;
+  const showItemMeta = printSettings?.billShowItemMeta === true || (isGstInvoice && !isQuotation && printSettings?.billShowItemMeta !== false);
   const showPosRcm = printSettings?.billShowPosRcm === true;
   const showAmountWords = printSettings?.billShowAmountInWords === true;
   const showPaidLine = printSettings?.billShowPaidLine === true;

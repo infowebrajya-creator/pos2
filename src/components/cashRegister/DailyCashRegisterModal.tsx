@@ -11,6 +11,7 @@ import { formatCurrency } from '../../utils/formatters';
 import { useExpenseStore, SHOP_EXPENSE_CATEGORIES } from '../../store/useExpenseStore';
 import { useAuthStore } from '../../store/useAuthStore';
 import { useCashSessionStore } from '../../store/useCashSessionStore';
+import { printHtmlSilently } from '../../lib/print';
 import { useSalesStore } from '../../store/useSalesStore';
 import { useSettingsStore } from '../../store/useSettingsStore';
 import { buildDaySummaryFromInvoices, triggerDaySummaryPrint } from '../../lib/print';
@@ -234,9 +235,6 @@ export const DailyCashRegisterModal: React.FC<DailyCashRegisterModalProps> = ({
 
   // Print Day Closing Slip (Thermal / Paper)
   const handlePrintSlip = () => {
-    const printWin = window.open('', '_blank');
-    if (!printWin) return;
-
     const html = `
       <!DOCTYPE html>
       <html>
@@ -276,9 +274,7 @@ export const DailyCashRegisterModal: React.FC<DailyCashRegisterModalProps> = ({
       </html>
     `;
 
-    printWin.document.open();
-    printWin.document.write(html);
-    printWin.document.close();
+    void printHtmlSilently(html, { is80mm: true });
   };
 
   return (

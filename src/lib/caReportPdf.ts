@@ -1,3 +1,4 @@
+import { printHtmlSilently } from './print';
 import { CaReportData } from '../types/caReport';
 import { formatCurrency, formatDate } from '../utils/formatters';
 
@@ -597,50 +598,5 @@ export function generateCaReportHtml(data: CaReportData): string {
 // Print / Save as PDF Trigger
 export function triggerCaReportPrint(data: CaReportData) {
   const html = generateCaReportHtml(data);
-  const docTitle = `WebRajya_CA_Report_${data.period.startDate}_to_${data.period.endDate}`;
-
-  try {
-    const printWindow = window.open('', '_blank', 'width=1000,height=900');
-    if (printWindow && !printWindow.closed) {
-      printWindow.document.open();
-      printWindow.document.title = `${docTitle}.pdf`;
-      printWindow.document.write(html);
-      printWindow.document.close();
-      return;
-    }
-  } catch (e) {
-    console.warn('Popup blocked, falling back to hidden iframe printing:', e);
-  }
-
-  // Fallback: hidden iframe printing
-  try {
-    const iframe = document.createElement('iframe');
-    iframe.style.position = 'fixed';
-    iframe.style.right = '0';
-    iframe.style.bottom = '0';
-    iframe.style.width = '0';
-    iframe.style.height = '0';
-    iframe.style.border = '0';
-    iframe.style.visibility = 'hidden';
-    document.body.appendChild(iframe);
-
-    const doc = iframe.contentWindow?.document;
-    if (doc) {
-      doc.open();
-      doc.title = `${docTitle}.pdf`;
-      doc.write(html);
-      doc.close();
-      setTimeout(() => {
-        iframe.contentWindow?.focus();
-        iframe.contentWindow?.print();
-        setTimeout(() => {
-          if (document.body.contains(iframe)) {
-            document.body.removeChild(iframe);
-          }
-        }, 4000);
-      }, 500);
-    }
-  } catch (err) {
-    console.error('Print trigger failed:', err);
-  }
+  void printHtmlSilently(html, { is80mm: false, pageSize: 'A4' });
 }

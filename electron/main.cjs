@@ -13,6 +13,14 @@ let tray = null;
 let printServer = null;
 let isQuitting = false;
 
+function resolveAssetPath(filename) {
+  const distCandidate = path.join(__dirname, '../dist', filename);
+  if (fs.existsSync(distCandidate)) return distCandidate;
+  const publicCandidate = path.join(__dirname, '../public', filename);
+  if (fs.existsSync(publicCandidate)) return publicCandidate;
+  return distCandidate;
+}
+
 function createWindow() {
   mainWindow = new BrowserWindow({
     width: 1366,
@@ -20,7 +28,7 @@ function createWindow() {
     minWidth: 1024,
     minHeight: 700,
     title: 'WebRajya Invoice - Retail POS & Inventory',
-    icon: path.join(__dirname, '../public/icon.ico'),
+    icon: resolveAssetPath('icon.ico'),
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'),
       nodeIntegration: false,
@@ -368,8 +376,8 @@ function startEmbeddedPrintServer() {
 
 function createTray() {
   try {
-    const iconPath = path.join(__dirname, '../public/pwa-192x192.png');
-    const fallbackIcon = path.join(__dirname, '../public/icon.ico');
+    const iconPath = resolveAssetPath('pwa-192x192.png');
+    const fallbackIcon = resolveAssetPath('icon.ico');
     const chosen = fs.existsSync(iconPath) ? iconPath : fallbackIcon;
     if (!fs.existsSync(chosen)) return;
 

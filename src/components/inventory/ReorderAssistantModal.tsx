@@ -6,6 +6,7 @@ import {
 import { Modal } from '../common/Modal';
 import { Product, ShopProfile } from '../../types';
 import { formatCurrency } from '../../utils/formatters';
+import { printHtmlSilently } from '../../lib/print';
 
 interface ReorderItem {
   product: Product;
@@ -158,9 +159,6 @@ export const ReorderAssistantModal: React.FC<ReorderAssistantModalProps> = ({
 
   // Print PO Sheet
   const handlePrintPO = () => {
-    const printWin = window.open('', '_blank');
-    if (!printWin) return;
-
     const itemsHtml = orderItems.map((it, idx) => `
       <tr>
         <td style="padding: 6px; border: 1px solid #cbd5e1; text-align: center;">${idx + 1}</td>
@@ -222,9 +220,7 @@ export const ReorderAssistantModal: React.FC<ReorderAssistantModalProps> = ({
       </html>
     `;
 
-    printWin.document.open();
-    printWin.document.write(html);
-    printWin.document.close();
+    void printHtmlSilently(html, { is80mm: false, pageSize: 'A4' });
   };
 
   return (

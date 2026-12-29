@@ -1,18 +1,35 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Flame, Clock, CheckCircle2, ChefHat, Printer, RefreshCw } from 'lucide-react';
 import { useKotStore } from '../../store/useKotStore';
+import { useSettingsStore } from '../../store/useSettingsStore';
+import { triggerKotPrint } from '../../lib/print';
+import { playBeep } from '../../utils/audio';
 import type { KOT, KitchenStation, KotStatus } from '../../types';
 
 const STATIONS: ('All' | KitchenStation)[] = ['All', 'Kitchen', 'Tandoor', 'Bar', 'Beverage', 'Dessert'];
 
 export const KitchenDisplaySection: React.FC = () => {
   const { kots, loadKots, updateKotStatus, updateKotItemStatus } = useKotStore();
+  const { shopProfile, printSettings } = useSettingsStore();
   const [selectedStation, setSelectedStation] = useState<'All' | KitchenStation>('All');
   const [showCompleted, setShowCompleted] = useState(false);
+  const prevKotCountRef = useRef<number | null>(null);
 
   useEffect(() => {
     void loadKots();
+    const timer = setInterval(() => {
+      void loadKots();
+    }, 5000);
+    return () => clearInterval(timer);
   }, [loadKots]);
+
+  useEffect(() => {
+    const activeCount = kots.filter((k) => k.status === 'sent' || k.status === 'preparing').length;
+    if (prevKotCountRef.current !== null && activeCount > prevKotCountRef.current) {
+      playBeep();
+    }
+    prevKotCountRef.current = activeCount;
+  }, [kots]);
 
   const filteredKots = useMemo(() => {
     return kots.filter((k) => {
@@ -25,37 +42,8 @@ export const KitchenDisplaySection: React.FC = () => {
   const getElapsedMinutes = (iso: string) =>
     Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 60000));
 
-  const printKotTicket = (kot: KOT) => {
-    const win = window.open('', '_blank', 'width=360,height=600');
-    if (!win) return;
-    const rows = kot.items
-      .map(
-        (it) => `
-        <div style="display:flex;justify-content:space-between;font-size:15px;font-weight:bold;margin:6px 0;">
-          <span>${it.productName}${it.variantName ? ` (${it.variantName})` : ''}</span>
-          <span>x${it.qty}</span>
-        </div>
-        ${it.addons && it.addons.length ? `<div style="font-size:12px;color:#333;margin-left:8px;">+ ${it.addons.map((a) => a.name).join(', ')}</div>` : ''}
-        ${it.cookingNote ? `<div style="font-size:12px;font-style:italic;margin-left:8px;">Note: ${it.cookingNote}</div>` : ''}
-      `
-      )
-      .join('');
-    win.document.write(`
-      <html><body style="font-family:monospace;padding:12px;width:280px;">
-        <h2 style="margin:0;text-align:center;">KITCHEN ORDER TICKET</h2>
-        <div style="text-align:center;font-weight:bold;margin:4px 0;">${kot.kotNumber} • ${kot.station.toUpperCase()}</div>
-        <hr/>
-        <div style="font-size:13px;"><strong>Type:</strong> ${kot.orderType.toUpperCase()} ${kot.tableName ? `(${kot.tableName})` : ''}</div>
-        ${kot.waiterName ? `<div style="font-size:13px;"><strong>Waiter:</strong> ${kot.waiterName}</div>` : ''}
-        <div style="font-size:12px;"><strong>Time:</strong> ${new Date(kot.createdAt).toLocaleTimeString()}</div>
-        <hr/>
-        ${rows}
-        ${kot.notes ? `<hr/><div style="font-size:12px;"><strong>Order Note:</strong> ${kot.notes}</div>` : ''}
-      </body></html>
-    `);
-    win.document.close();
-    win.focus();
-    win.print();
+  const printKotTicket = async (kot: KOT) => {
+    await triggerKotPrint(kot, shopProfile, printSettings);
   };
 
   const statusBadge = (status: KotStatus) => {

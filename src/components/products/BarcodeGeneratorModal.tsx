@@ -7,6 +7,7 @@ import { Modal } from '../common/Modal';
 import { Product, ShopProfile } from '../../types';
 import { encodeCode128 } from '../../utils/barcode128';
 import { formatCurrency } from '../../utils/formatters';
+import { printHtmlSilently } from '../../lib/print';
 
 export type StickerLayout = 'A4-24' | 'A4-40' | 'Thermal-50x25' | 'Thermal-100x25-2Up';
 
@@ -177,12 +178,6 @@ export const BarcodeGeneratorModal: React.FC<BarcodeGeneratorModalProps> = ({
 
     if (list.length === 0) {
       onToast('info', 'No Stickers', 'Please add at least one product sticker to print.');
-      return;
-    }
-
-    const printWin = window.open('', '_blank');
-    if (!printWin) {
-      onToast('error', 'Popup Blocked', 'Please allow popups to print barcode stickers.');
       return;
     }
 
@@ -380,9 +375,10 @@ export const BarcodeGeneratorModal: React.FC<BarcodeGeneratorModalProps> = ({
       </html>
     `;
 
-    printWin.document.open();
-    printWin.document.write(fullHtml);
-    printWin.document.close();
+    void printHtmlSilently(fullHtml, {
+      is80mm: layoutToUse.startsWith('Thermal'),
+      pageSize: layoutToUse.startsWith('Thermal') ? undefined : 'A4',
+    });
   };
 
   const handlePrint = () => {
