@@ -12,8 +12,8 @@
     "test": "tsx scripts/comprehensiveFeatureCheck.ts && tsx scripts/preHandoverAudit.ts && tsx scripts/verifyRealtimeMultiDeviceSync.ts && tsx scripts/verifyStockIntegrity.ts && tsx scripts/verifySerialAndHardware.ts && tsx scripts/verifyAiConciseness.ts",
     "electron:dev": "electron .",
     "print-bridge": "node scripts/print-bridge.cjs",
-    "dist:win": "npm run build && electron-builder --win nsis --x64",
-    "dist:mac": "npm run build && electron-builder --mac",
+    "dist:win": "npm run build && electron-builder --win nsis --x64 --publish never",
+    "dist:mac": "npm run build && electron-builder --mac --publish never",
     "dist:dir": "npm run build && electron-builder --dir",
     "android:sync": "npm run build && npx cap sync android",
     "android:open": "npx cap open android"
@@ -21,6 +21,7 @@
   "build": {
     "appId": "com.webrajya.invoice",
     "productName": "WebRajya Invoice POS",
+    "npmRebuild": false,
     "directories": {
       "output": "release"
     },
