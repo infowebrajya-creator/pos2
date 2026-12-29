@@ -48,6 +48,7 @@ const SalesSection = lazy(() => import('./components/sales/SalesSection').then(m
 const PhoneOrdersSection = lazy(() => import('./components/sales/PhoneOrdersSection').then(m => ({ default: m.PhoneOrdersSection })));
 const PromotionsSection = lazy(() => import('./components/promotions/PromotionsSection').then(m => ({ default: m.PromotionsSection })));
 const SettingsSection = lazy(() => import('./components/settings/SettingsSection').then(m => ({ default: m.SettingsSection })));
+const OwnerDashboardModal = lazy(() => import('./components/common/OwnerDashboardModal').then(m => ({ default: m.OwnerDashboardModal })));
 
 class WorkspaceErrorBoundary extends Component<
   { children: React.ReactNode; onReset: () => void },
@@ -393,6 +394,7 @@ export function App() {
   const [isAddProductOpenFromApp, setIsAddProductOpenFromApp] = useState(false);
   const [isSupportOpen, setIsSupportOpen] = useState(false);
   const [isShareReportsOpen, setIsShareReportsOpen] = useState(false);
+  const [isOwnerDashboardOpen, setIsOwnerDashboardOpen] = useState(false);
 
   const { 
     hasNativePrompt, isInstalled, isStandalone, isIos, promptInstall 
@@ -732,6 +734,16 @@ export function App() {
           {/* Notification Bell (Updates & Fixes) */}
           <button
             type="button"
+            onClick={() => setIsOwnerDashboardOpen(true)}
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[8px] border bg-emerald-700 hover:bg-emerald-600 text-white border-emerald-500/40 text-[12px] font-semibold transition-colors cursor-pointer whitespace-nowrap"
+            title="Owner Live Control Center"
+          >
+            <BarChart3 className="w-4 h-4 shrink-0" />
+            <span className="hidden sm:inline">Owner</span>
+          </button>
+
+          <button
+            type="button"
             onClick={() => setIsNotificationBoxOpen(true)}
             className="relative inline-flex items-center justify-center p-2 rounded-[8px] border bg-[#2E2821] hover:bg-[#3A3229] text-[#F7F4EE] hover:text-white border-white/12 transition-colors cursor-pointer"
             title="Software Updates & Fixes"
@@ -842,6 +854,7 @@ export function App() {
 
               <div className="bg-white rounded-2xl border border-slate-200/80 divide-y divide-slate-100 overflow-hidden shadow-2xs">
                 {[
+                  { label: 'Owner Live View', sub: 'Today sales, cash/UPI split & 1-tap print', action: () => setIsOwnerDashboardOpen(true) },
                   ...(billingSettings?.enableKotSystem === true
                     ? [{ label: 'Kitchen', sub: 'Open KOTs & kitchen display', action: () => navigateToSection('kitchen') }]
                     : []),
@@ -1163,6 +1176,18 @@ export function App() {
               setIsSyncModalOpen(false);
               navigateToSection('settings');
             }}
+          />
+        )}
+
+        {/* Owner Live Control Center (Phone / Tablet / Desktop) */}
+        {isOwnerDashboardOpen && (
+          <OwnerDashboardModal
+            isOpen={isOwnerDashboardOpen}
+            onClose={() => setIsOwnerDashboardOpen(false)}
+            onNavigate={(sec) => navigateToSection(sec)}
+            onOpenCashRegister={() => setIsCashRegisterOpen(true)}
+            onOpenReports={() => setIsShareReportsOpen(true)}
+            onToast={addToast}
           />
         )}
 

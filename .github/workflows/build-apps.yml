@@ -1,0 +1,88 @@
+name: Build Windows, Mac & Android POS Apps
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run dist:win
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WebRajya-POS-Windows-Installer
+          path: release/*.exe
+
+  build-mac:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run dist:mac
+      - name: Normalize DMG filename
+        run: |
+          for f in release/*.dmg; do
+            cp "$f" release/WebRajya-Invoice-POS-Mac.dmg
+            break
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WebRajya-POS-Mac-Installer
+          path: release/WebRajya-Invoice-POS-Mac.dmg
+
+  build-android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - run: npm ci
+      - run: npm run android:sync
+      - name: Build Android APK
+        working-directory: android
+        run: ./gradlew assembleDebug
+      - name: Rename APK for Release
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk WebRajya-POS-Android.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WebRajya-POS-Android-APK
+          path: WebRajya-POS-Android.apk
+
+  publish-release:
+    needs: [build-windows, build-mac, build-android]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+      - name: Publish to Latest GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: WebRajya Invoice POS (Latest Builds)
+          prerelease: false
+          files: |
+            artifacts/WebRajya-POS-Windows-Installer/*.exe
+            artifacts/WebRajya-POS-Mac-Installer/*.dmg
+            artifacts/WebRajya-POS-Android-APK/*.apk

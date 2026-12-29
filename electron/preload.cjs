@@ -4,6 +4,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
   isElectron: true,
   platform: process.platform,
   getPrinters: () => ipcRenderer.invoke('get-printers'),
+  getPrintServerInfo: () => ipcRenderer.invoke('get-print-server-info'),
   printSilent: (options) => ipcRenderer.invoke('print-silent', options),
   saveLocalBackup: (payload) => ipcRenderer.invoke('save-local-backup', payload),
   minimize: () => ipcRenderer.invoke('minimize-window'),

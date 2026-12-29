@@ -44,8 +44,15 @@ export async function sendToLocalPrintBridge(params: {
   escposBase64?: string;
   printerName?: string;
   bridgeUrl?: string;
+  is80mm?: boolean;
+  pageSize?: any;
+  tcpHost?: string;
+  tcpPort?: number;
 }): Promise<{ success: boolean; error?: string }> {
   const cleanUrl = (params.bridgeUrl || DEFAULT_LOCAL_BRIDGE_URL).replace(/\/+$/, '');
+  const savedTcpHost =
+    params.tcpHost ||
+    (typeof window !== 'undefined' ? localStorage.getItem('webrajya_tcp_printer_ip') || '' : '');
   try {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 4000);
@@ -55,7 +62,11 @@ export async function sendToLocalPrintBridge(params: {
       body: JSON.stringify({
         html: params.html,
         escposBase64: params.escposBase64,
-        printerName: params.printerName || undefined
+        printerName: params.printerName || undefined,
+        is80mm: params.is80mm,
+        pageSize: params.pageSize,
+        tcpHost: savedTcpHost || undefined,
+        tcpPort: params.tcpPort || 9100
       }),
       signal: controller.signal
     });

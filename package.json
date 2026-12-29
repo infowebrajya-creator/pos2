@@ -13,7 +13,10 @@
     "electron:dev": "electron .",
     "print-bridge": "node scripts/print-bridge.cjs",
     "dist:win": "npm run build && electron-builder --win nsis --x64",
-    "dist:dir": "npm run build && electron-builder --dir"
+    "dist:mac": "npm run build && electron-builder --mac",
+    "dist:dir": "npm run build && electron-builder --dir",
+    "android:sync": "npm run build && npx cap sync android",
+    "android:open": "npx cap open android"
   },
   "build": {
     "appId": "com.webrajya.invoice",
@@ -26,6 +29,14 @@
       "electron/**/*",
       "package.json"
     ],
+    "mac": {
+      "target": [
+        "dmg",
+        "zip"
+      ],
+      "category": "public.app-category.business",
+      "icon": "public/pwa-512x512.png"
+    },
     "win": {
       "target": [
         {
@@ -48,6 +59,7 @@
     }
   },
   "dependencies": {
+    "@capacitor/core": "^9.2.1",
     "@supabase/supabase-js": "^2.117.3",
     "@tailwindcss/vite": "^4.3.3",
     "@zxing/library": "^0.23.0",
@@ -67,6 +79,8 @@
     "zustand": "^5.0.15"
   },
   "devDependencies": {
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/cli": "^9.2.1",
     "@types/html2canvas": "^0.5.35",
     "@types/node": "^24.13.3",
     "@types/react": "^19.2.18",
@@ -78,6 +92,7 @@
     "oxlint": "^1.81.0",
     "tsx": "^4.23.15",
     "typescript": "~6.0.2",
-    "vite": "^8.3.0"
+    "vite": "^8.3.0",
+    "vite-plugin-pwa": "^2.0.0"
   }
 }

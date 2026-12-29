@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { 
   Search, Plus, Package, Edit, Trash2, Download, Upload, 
-  AlertTriangle, Eye, Power, ShieldCheck, Camera, Tag, Scan, Layers, Check, X
+  AlertTriangle, Eye, Power, ShieldCheck, Camera, Tag, Scan, Layers, Check, X, FileSpreadsheet
 } from 'lucide-react';
 import { useProductStore, getVisibleCategories } from '../../store/useProductStore';
 import { useBarcodeGun } from '../../hooks/useBarcodeGun';
@@ -11,6 +11,7 @@ import { Modal } from '../common/Modal';
 import { Badge } from '../common/Badge';
 import { ProductDetailModal } from './ProductDetailModal';
 import { BulkImportModal } from './BulkImportModal';
+import { ExcelManagerModal } from './ExcelManagerModal';
 import { BarcodeGeneratorModal } from './BarcodeGeneratorModal';
 import { PurchaseBillScannerModal } from '../inventory/PurchaseBillScannerModal';
 import { ProductBatchesModal } from '../inventory/ProductBatchesModal';
@@ -61,6 +62,7 @@ export const ProductsSection: React.FC<ProductsSectionProps> = ({
   const [viewingProduct, setViewingProduct] = useState<Product | null>(null);
   const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
   const [isBulkImportOpen, setIsBulkImportOpen] = useState(false);
+  const [isExcelManagerOpen, setIsExcelManagerOpen] = useState(false);
   const [isScannerOpen, setIsScannerOpen] = useState(false);
   const [isBarcodeModalOpen, setIsBarcodeModalOpen] = useState(false);
   const [barcodeTargetProduct, setBarcodeTargetProduct] = useState<Product | null>(null);
@@ -599,6 +601,15 @@ export const ProductsSection: React.FC<ProductsSectionProps> = ({
 
           <button
             type="button"
+            onClick={() => setIsExcelManagerOpen(true)}
+            className="h-9 px-3 bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 rounded-lg text-[13px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+            title="Edit catalog like an Excel spreadsheet"
+          >
+            <FileSpreadsheet className="w-4 h-4 text-emerald-700" strokeWidth={1.75} /> Excel Sheet
+          </button>
+
+          <button
+            type="button"
             onClick={() => setIsManageCategoriesOpen(true)}
             className="h-9 px-3 bg-[#F7F4EE] hover:bg-[#EFE9DF] text-[#1F1B16] border border-[#1F1B16]/10 rounded-lg text-[13px] font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
             title="Manage menu categories"
@@ -991,6 +1002,16 @@ export const ProductsSection: React.FC<ProductsSectionProps> = ({
         onClose={() => setIsBulkImportOpen(false)}
         existingProducts={products}
         onCommitImport={commitBatchImport}
+        onToast={onToast}
+      />
+
+      {/* Offline Excel Manager Grid Modal */}
+      <ExcelManagerModal
+        isOpen={isExcelManagerOpen}
+        onClose={() => setIsExcelManagerOpen(false)}
+        products={products}
+        categories={allCategories}
+        onUpdateProduct={updateProduct}
         onToast={onToast}
       />
 

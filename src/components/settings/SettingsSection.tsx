@@ -21,6 +21,8 @@ import { useCustomerStore } from '../../store/useCustomerStore';
 import { usePurchaseStore } from '../../store/usePurchaseStore';
 import { ShopProfileSchema } from '../../utils/validation';
 import { PaperSize, PrintEngine, BillingSettings, SilentPrintMode } from '../../types';
+import type { PrintServerInfo } from '../../types/electron';
+import { exportFullMasterExcelWorkbook, importFullMasterExcelWorkbook } from '../../lib/exportProcessor';
 import { checkLocalBridgeHealth, sendToLocalPrintBridge, DEFAULT_LOCAL_BRIDGE_URL } from '../../lib/silentPrintManager';
 import {
   isPrintServerEnabled,
@@ -231,6 +233,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
   // Electron Native Windows App state
   const isInsideElectron = typeof window !== 'undefined' && !!window.electronAPI?.isElectron;
   const [nativePrinters, setNativePrinters] = useState<Array<{ name: string; displayName: string; isDefault: boolean }>>([]);
+  const [printServerInfo, setPrintServerInfo] = useState<PrintServerInfo | null>(null);
   const [selectedNativePrinter, setSelectedNativePrinter] = useState<string>(
     () => (typeof window !== 'undefined' ? localStorage.getItem('webrajya_electron_printer') || '' : '')
   );
@@ -263,6 +266,9 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
       window.electronAPI.getPrinters().then((printers) => {
         setNativePrinters(printers);
       }).catch(err => console.warn('Could not fetch native printers:', err));
+      window.electronAPI.getPrintServerInfo?.().then((info) => {
+        setPrintServerInfo(info);
+      }).catch(() => {});
     }
 
     return () => {
@@ -2588,7 +2594,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div>
                     <label className="block text-[11px] font-bold text-[#5E554A] mb-1">
                       Windows Printer Name (e.g. BILLING)
@@ -2616,16 +2622,79 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
                   </div>
                   <div>
                     <label className="block text-[11px] font-bold text-[#5E554A] mb-1">
-                      Bridge URL
+                      Bridge / Counter PC LAN URL
+                    </label>
+                    <div className="flex gap-1.5">
+                      <input
+                        type="text"
+                        value={printForm.localBridgeUrl ?? DEFAULT_LOCAL_BRIDGE_URL}
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          setPrintForm({ ...printForm, localBridgeUrl: val });
+                          try { localStorage.setItem('webrajya_lan_bridge_url', val.trim()); } catch {}
+                        }}
+                        placeholder="http://192.168.1.10:9191"
+                        className="flex-1 h-9 px-2.5 bg-white border border-emerald-200 rounded-lg text-xs font-mono text-[#1F1B16]"
+                      />
+                      {!isInsideElectron && (
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            const url = (printForm.localBridgeUrl || DEFAULT_LOCAL_BRIDGE_URL).trim();
+                            try { localStorage.setItem('webrajya_lan_bridge_url', url); } catch {}
+                            const res = await checkLocalBridgeHealth(url);
+                            if (res.online) {
+                              setBridgeStatus({ checking: false, checked: true, online: true, printers: res.printers });
+                              onToast('success', 'Counter PC Connected!', `Found ${res.printers.length} printer(s) at ${url}`);
+                            } else {
+                              onToast('error', 'Counter PC Unreachable', `Check that both devices are on the same Wi-Fi and ${url} is open.`);
+                            }
+                          }}
+                          className="h-9 px-3 bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg text-[11px] font-bold shrink-0 cursor-pointer"
+                        >
+                          Connect &amp; Save
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-bold text-[#5E554A] mb-1">
+                      Wi-Fi Thermal IP (Port 9100, Optional)
                     </label>
                     <input
                       type="text"
-                      value={printForm.localBridgeUrl ?? DEFAULT_LOCAL_BRIDGE_URL}
-                      onChange={(e) => setPrintForm({ ...printForm, localBridgeUrl: e.target.value })}
+                      defaultValue={typeof window !== 'undefined' ? localStorage.getItem('webrajya_tcp_printer_ip') || '' : ''}
+                      onChange={(e) => {
+                        try { localStorage.setItem('webrajya_tcp_printer_ip', e.target.value.trim()); } catch {}
+                      }}
+                      placeholder="192.168.1.100"
                       className="w-full h-9 px-2.5 bg-white border border-emerald-200 rounded-lg text-xs font-mono text-[#1F1B16]"
                     />
                   </div>
                 </div>
+
+                {isInsideElectron && printServerInfo && (
+                  <div className="p-2.5 bg-white/90 border border-emerald-200 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div className="text-[11px] text-[#1F1B16]">
+                      <span className="font-bold text-emerald-800">Built-In Print Server Active (No extra app needed):</span>{' '}
+                      <code className="font-mono font-bold bg-emerald-50 px-1.5 py-0.5 rounded text-emerald-900">
+                        {printServerInfo.lanUrls[0] || printServerInfo.localUrl}
+                      </code>
+                      <span className="text-[#5E554A] ml-1.5">Enter this URL on your iPad / Android to print offline over Wi-Fi.</span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const targetUrl = printServerInfo.lanUrls[0] || printServerInfo.localUrl;
+                        navigator.clipboard?.writeText(targetUrl).catch(() => {});
+                        onToast('success', 'LAN Print URL Copied', targetUrl);
+                      }}
+                      className="px-2.5 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 rounded-lg text-[11px] font-bold shrink-0 cursor-pointer"
+                    >
+                      Copy LAN URL
+                    </button>
+                  </div>
+                )}
               </div>
 
               {/* Chrome Kiosk Silent Print Helper Card */}
@@ -3250,21 +3319,63 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
             <div className="p-4 bg-[#F7F4EE] border border-[#1F1B16]/12 rounded-xl space-y-3">
               <div className="font-bold text-[#1F1B16]">Export Complete JSON Database Backup</div>
               <p className="text-[11px] text-[#7B7266]">Download all local products, invoices, stock movements, and settings into a single JSON file for safe offline keeping.</p>
-              <button
-                onClick={handleDownloadBackup}
-                className="px-4 py-2 bg-[#B45309] hover:bg-[#92400E] text-white rounded-lg text-xs font-bold flex items-center gap-1.5 shadow-xs cursor-pointer"
-              >
-                <Download className="w-4 h-4" /> Download Backup (.json)
-              </button>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  onClick={handleDownloadBackup}
+                  className="px-4 py-2 bg-[#B45309] hover:bg-[#92400E] text-white rounded-lg text-xs font-bold flex items-center gap-1.5 shadow-xs cursor-pointer"
+                >
+                  <Download className="w-4 h-4" /> Download Backup (.json)
+                </button>
+                <button
+                  onClick={async () => {
+                    try {
+                      const res = await exportFullMasterExcelWorkbook();
+                      onToast('success', 'Master Excel Exported', `${res.filename} (${res.sheets} sheets) saved.`);
+                    } catch (err: any) {
+                      onToast('error', 'Excel Export Failed', err?.message || 'Could not generate .xlsx workbook.');
+                    }
+                  }}
+                  className="px-4 py-2 bg-[#15803D] hover:bg-[#166534] text-white rounded-lg text-xs font-bold flex items-center gap-1.5 shadow-xs cursor-pointer"
+                >
+                  <Download className="w-4 h-4" /> Export Full Excel Workbook (.xlsx)
+                </button>
+              </div>
             </div>
 
             <div className="p-4 bg-[#F7F4EE] border border-[#1F1B16]/12 rounded-xl space-y-3">
-              <div className="font-bold text-[#1F1B16]">Restore Database from Backup JSON</div>
-              <p className="text-[11px] text-[#7B7266]">Upload a previously exported WebRajya JSON backup file to restore product catalog and sales history.</p>
-              <label className="inline-flex items-center gap-2 px-4 py-2 bg-[#FDFBF7] hover:bg-[#F7F4EE] text-[#1F1B16] border border-[#1F1B16]/12 rounded-lg text-xs font-bold cursor-pointer shadow-xs">
-                <Upload className="w-4 h-4 text-[#15803D]" /> Select Backup JSON File
-                <input type="file" accept=".json" onChange={handleFileUpload} className="hidden" />
-              </label>
+              <div className="font-bold text-[#1F1B16]">Restore Database from Backup JSON or Excel (.xlsx)</div>
+              <p className="text-[11px] text-[#7B7266]">Upload a previously exported WebRajya JSON backup or Master Excel (.xlsx) workbook to restore your catalog, customers, and suppliers offline.</p>
+              <div className="flex flex-wrap gap-2">
+                <label className="inline-flex items-center gap-2 px-4 py-2 bg-[#FDFBF7] hover:bg-[#F7F4EE] text-[#1F1B16] border border-[#1F1B16]/12 rounded-lg text-xs font-bold cursor-pointer shadow-xs">
+                  <Upload className="w-4 h-4 text-[#15803D]" /> Select Backup JSON File
+                  <input type="file" accept=".json" onChange={handleFileUpload} className="hidden" />
+                </label>
+                <label className="inline-flex items-center gap-2 px-4 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 rounded-lg text-xs font-bold cursor-pointer shadow-xs">
+                  <Upload className="w-4 h-4 text-emerald-700" /> Restore from Excel (.xlsx)
+                  <input
+                    type="file"
+                    accept=".xlsx,.xls"
+                    onChange={async (e) => {
+                      const file = e.target.files?.[0];
+                      e.target.value = '';
+                      if (!file) return;
+                      try {
+                        const res = await importFullMasterExcelWorkbook(file);
+                        await loadProducts(true);
+                        await useCustomerStore.getState().loadCustomers();
+                        onToast(
+                          'success',
+                          'Excel Restore Complete',
+                          `Restored ${res.productsUpdated} products, ${res.customersUpdated} customers, ${res.suppliersUpdated} suppliers.`
+                        );
+                      } catch (err: any) {
+                        onToast('error', 'Excel Restore Failed', err?.message || 'Invalid .xlsx workbook.');
+                      }
+                    }}
+                    className="hidden"
+                  />
+                </label>
+              </div>
             </div>
 
             <div className="p-4 bg-[#F7F4EE] border border-[#1F1B16]/12 rounded-xl space-y-2">

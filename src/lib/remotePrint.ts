@@ -102,10 +102,35 @@ export async function enqueueRemotePrintJob(params: {
   escposBase64?: string;
   paperSize?: '80mm' | '58mm' | 'A5';
   printerName?: string;
+  bridgeUrl?: string;
 }): Promise<{ success: boolean; id?: string; error?: string }> {
+  // 1. Offline-first LAN Print Server (Counter PC Electron / Print Bridge over local Wi-Fi)
+  const savedBridgeUrl =
+    params.bridgeUrl ||
+    (typeof window !== 'undefined' ? localStorage.getItem('webrajya_lan_bridge_url') || '' : '');
+  if (savedBridgeUrl && /^https?:\/\//i.test(savedBridgeUrl)) {
+    const isThermal = (params.paperSize || '80mm') !== 'A5';
+    const ok = await tryLocalBridgePrint(
+      params.htmlPayload,
+      {
+        silentPrintMode: 'local_bridge',
+        localBridgeUrl: savedBridgeUrl,
+        preferredPrinterName: params.printerName,
+      } as PrintSettings,
+      params.escposBase64
+    );
+    if (ok) {
+      return { success: true, id: `lan_${Date.now()}` };
+    }
+    if (!isThermal) {
+      // keep falling back to cloud if LAN bridge was offline
+    }
+  }
+
+  // 2. Fallback to Supabase cloud print_jobs queue when online
   const client = getSupabaseClient();
   if (!client) {
-    return { success: false, error: 'Cloud sync is not connected' };
+    return { success: false, error: 'Counter PC LAN Print Server unreachable & Cloud sync not connected' };
   }
 
   try {

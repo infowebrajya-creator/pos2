@@ -6,10 +6,18 @@ export interface NativePrinterInfo {
   status: number;
 }
 
+export interface PrintServerInfo {
+  running: boolean;
+  port: number;
+  localUrl: string;
+  lanUrls: string[];
+}
+
 export interface ElectronApi {
   isElectron: boolean;
   platform: string;
   getPrinters: () => Promise<NativePrinterInfo[]>;
+  getPrintServerInfo?: () => Promise<PrintServerInfo>;
   printSilent: (options: {
     html: string;
     printerName?: string;
