@@ -38,6 +38,7 @@
       "icon": "public/pwa-512x512.png"
     },
     "win": {
+      "signAndEditExecutable": false,
       "target": [
         {
           "target": "nsis",
