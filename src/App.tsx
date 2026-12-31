@@ -546,7 +546,9 @@ export function App() {
       <header className="no-print hidden md:flex bg-[var(--wr-espresso)] text-[var(--wr-background)] shrink-0 border-b-2 border-[var(--wr-gold)] shadow-sm sticky top-0 z-40 px-3 lg:px-5 h-[74px] items-center justify-between gap-2">
         {/* LEFT: Brand Identity + Vertical Separator */}
         <div className="flex items-center gap-2.5 shrink-0">
-          <div className="w-9 h-9 rounded-[8px] bg-white/10 shrink-0 border border-white/15" aria-hidden="true" />
+          <div className="w-9 h-9 rounded-[8px] bg-white shrink-0 border border-white/15 overflow-hidden flex items-center justify-center p-0.5">
+            <img src="./logo.png" alt="PRO POS" className="w-full h-full object-contain" />
+          </div>
           <div className="flex flex-col leading-none">
             <h1 className="text-[15px] font-semibold text-white tracking-wide uppercase leading-tight">
               PRO POS
