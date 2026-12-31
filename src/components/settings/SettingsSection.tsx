@@ -2724,13 +2724,14 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
                       </div>
                     </div>
                   </div>
-                  <a
-                    href={WINDOWS_EXE_URL}
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('docs')}
                     className="w-full sm:w-auto px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-semibold shrink-0 transition-colors flex items-center justify-center gap-2 shadow-xs cursor-pointer active:scale-95"
                   >
                     <Download className="w-4 h-4 text-emerald-200" />
-                    <span>Download Windows App (.exe)</span>
-                  </a>
+                    <span>Download Installers (Developer Lock)</span>
+                  </button>
                 </div>
               )}
             </div>
