@@ -7,6 +7,7 @@ import {
   ScanBarcode, Barcode, Tag, Lock, BookOpen, Wifi, WifiOff
 } from 'lucide-react';
 import { DocsAndInstallerTab } from './DocsAndInstallerTab';
+import { ProtectedInstallersCard } from './ProtectedInstallersCard';
 import { Modal } from '../common/Modal';
 import { PinUnlockModal } from '../common/PinUnlockModal';
 import { StaffRolesPanel } from './StaffRolesPanel';
@@ -2726,7 +2727,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
                   </div>
                   <button
                     type="button"
-                    onClick={() => setActiveTab('docs')}
+                    onClick={() => setActiveTab('backup')}
                     className="w-full sm:w-auto px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-semibold shrink-0 transition-colors flex items-center justify-center gap-2 shadow-xs cursor-pointer active:scale-95"
                   >
                     <Download className="w-4 h-4 text-emerald-200" />
@@ -3378,6 +3379,8 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
                 </label>
               </div>
             </div>
+
+            <ProtectedInstallersCard onToast={onToast} />
 
             <div className="p-4 bg-[#F7F4EE] border border-[#1F1B16]/12 rounded-xl space-y-2">
               <div className="flex items-center justify-between gap-2">
