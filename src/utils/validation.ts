@@ -7,7 +7,7 @@ export const ProductSchema = z.object({
   hsnCode: z.string().optional().default(''),
   category: z.string().min(1, 'Category is required'),
   packInfo: z.string().optional().default('1 Pcs'),
-  unit: z.enum(['Pcs', 'Pkt', 'Box', 'Dozen', 'Ream', 'Set', 'Roll', 'Pad']),
+  unit: z.enum(['Pcs', 'Pkt', 'Box', 'Dozen', 'Ream', 'Set', 'Roll', 'Pad', 'Kg', 'Gm', 'Ltr', 'Ml', 'Plate', 'Portion']),
   mrp: z.number().min(0, 'MRP cannot be negative'),
   purchaseRate: z.number().min(0, 'Purchase rate cannot be negative').optional().default(0),
   saleRate: z.number().min(0, 'Selling rate cannot be negative'),

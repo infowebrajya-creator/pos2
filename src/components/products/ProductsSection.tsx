@@ -312,6 +312,8 @@ export const ProductsSection: React.FC<ProductsSectionProps> = ({
         if (err.path[0]) errors[err.path[0].toString()] = err.message;
       });
       setFormErrors(errors);
+      const firstIssue = result.error.issues[0];
+      onToast('error', 'Cannot Save Product', firstIssue ? `${firstIssue.path.join('.')}: ${firstIssue.message}` : 'Please check product fields.');
       return;
     }
 
