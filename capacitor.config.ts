@@ -2,7 +2,7 @@ import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
   appId: 'com.webrajya.invoice',
-  appName: 'WebRajya POS',
+  appName: 'PRO POS',
   webDir: 'dist',
   server: {
     androidScheme: 'http',

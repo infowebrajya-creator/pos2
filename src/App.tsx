@@ -552,7 +552,7 @@ export function App() {
               PRO POS
             </h1>
             <span className="text-[11px] font-medium text-[var(--wr-gold)] tracking-[0.14em] uppercase leading-tight">
-              RESTAURANT
+              BY WEBRAJYA
             </span>
           </div>
           <div className="hidden md:block h-8 w-px bg-white/15 ml-2 mr-1" />

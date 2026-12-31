@@ -27,7 +27,7 @@ function createWindow() {
     height: 800,
     minWidth: 1024,
     minHeight: 700,
-    title: 'WebRajya Invoice - Retail POS & Inventory',
+    title: 'PRO POS by WebRajya',
     icon: resolveAssetPath('icon.ico'),
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'),
@@ -383,7 +383,7 @@ function createTray() {
 
     const image = nativeImage.createFromPath(chosen).resize({ width: 18, height: 18 });
     tray = new Tray(image);
-    tray.setToolTip('WebRajya Invoice POS & Silent Print Server');
+    tray.setToolTip('PRO POS by WebRajya - Silent Print Server');
 
     const updateTrayMenu = () => {
       const lanUrls = getLanUrls();
@@ -392,7 +392,7 @@ function createTray() {
 
       const menu = Menu.buildFromTemplate([
         {
-          label: 'Open WebRajya POS',
+          label: 'Open PRO POS',
           click: () => {
             if (mainWindow) {
               mainWindow.show();

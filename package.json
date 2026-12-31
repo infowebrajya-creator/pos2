@@ -20,7 +20,7 @@
   },
   "build": {
     "appId": "com.webrajya.invoice",
-    "productName": "WebRajya Invoice POS",
+    "productName": "PRO POS",
     "npmRebuild": false,
     "directories": {
       "output": "release"
@@ -56,8 +56,8 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "WebRajya Invoice POS",
-      "uninstallDisplayName": "WebRajya Invoice POS"
+      "shortcutName": "PRO POS",
+      "uninstallDisplayName": "PRO POS"
     }
   },
   "dependencies": {
