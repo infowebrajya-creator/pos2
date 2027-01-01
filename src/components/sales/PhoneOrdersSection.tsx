@@ -7,7 +7,9 @@ import {
   Clock,
   AlertTriangle,
   Wifi,
-  Trash2
+  Trash2,
+  QrCode,
+  ChefHat
 } from 'lucide-react';
 import {
   fetchRecentRemotePrintJobs,
@@ -18,6 +20,13 @@ import {
   setPrintServerEnabled,
   type RemotePrintJobRow
 } from '../../lib/remotePrint';
+import {
+  getTableQrOrders,
+  updateTableQrOrderStatus,
+  type TableQrOrder
+} from '../../lib/qrOrders';
+import { useKotStore } from '../../store/useKotStore';
+import { triggerKotPrint } from '../../lib/print';
 import { useSalesStore } from '../../store/useSalesStore';
 import { useSettingsStore } from '../../store/useSettingsStore';
 import { formatCurrency } from '../../utils/formatters';
@@ -60,8 +69,9 @@ function parseReceiptFallback(html?: string | null): {
 
 export const PhoneOrdersSection: React.FC<PhoneOrdersSectionProps> = ({ onToast }) => {
   const { invoices, loadInvoices } = useSalesStore();
-  const { printSettings } = useSettingsStore();
+  const { printSettings, billingSettings, shopProfile } = useSettingsStore();
   const [jobs, setJobs] = useState<RemotePrintJobRow[]>([]);
+  const [qrOrders, setQrOrders] = useState<TableQrOrder[]>(() => getTableQrOrders());
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [filter, setFilter] = useState<'all' | 'pending' | 'printed'>('all');
@@ -89,10 +99,17 @@ export const PhoneOrdersSection: React.FC<PhoneOrdersSectionProps> = ({ onToast 
       void loadJobs(true);
       void loadInvoices(true);
     };
+    const onQrOrder = () => {
+      setQrOrders(getTableQrOrders());
+    };
     window.addEventListener('webrajya:remote-print-status', onRemoteStatus);
+    window.addEventListener('webrajya:qr-order', onQrOrder);
+    window.addEventListener('storage', onQrOrder);
     return () => {
       clearInterval(timer);
       window.removeEventListener('webrajya:remote-print-status', onRemoteStatus);
+      window.removeEventListener('webrajya:qr-order', onQrOrder);
+      window.removeEventListener('storage', onQrOrder);
     };
   }, [loadJobs]);
 
@@ -149,8 +166,87 @@ export const PhoneOrdersSection: React.FC<PhoneOrdersSectionProps> = ({ onToast 
     }
   };
 
+  const pendingQrOrders = useMemo(
+    () => qrOrders.filter((o) => o.status === 'pending'),
+    [qrOrders]
+  );
+
+  const handleAcceptQrOrder = async (order: TableQrOrder) => {
+    const kot = await useKotStore.getState().createKot({
+      orderType: 'dine_in',
+      tableId: order.tableId || undefined,
+      tableName: order.tableName,
+      station: 'Kitchen',
+      notes: order.notes,
+      items: order.items.map((it, idx) => ({
+        id: `qri_${Date.now()}_${idx}`,
+        productId: it.productId,
+        productName: it.productName,
+        qty: it.qty,
+        station: 'Kitchen',
+        cookingNote: order.notes,
+      })),
+    });
+    updateTableQrOrderStatus(order.id, 'accepted');
+    setQrOrders(getTableQrOrders());
+    if (billingSettings?.enableKotSystem === true) {
+      void triggerKotPrint(kot, shopProfile, printSettings);
+    }
+    onToast('success', 'QR Order Sent to Kitchen', `${order.tableName} • ${kot.kotNumber} created.`, true);
+  };
+
   return (
     <div className="max-w-6xl mx-auto space-y-4 font-sans text-[#1F1B16] pb-24 md:pb-8">
+      {/* Incoming Table QR Self-Orders (when Table QR Ordering is ON) */}
+      {billingSettings?.enableTableQrOrdering === true && pendingQrOrders.length > 0 && (
+        <div className="bg-[#FFFBEB] border-2 border-amber-400 rounded-2xl p-4 space-y-3 shadow-xs">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 text-amber-900 font-bold text-sm">
+              <QrCode className="w-4 h-4 text-amber-700" />
+              <span>Incoming Table QR Orders ({pendingQrOrders.length})</span>
+            </div>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+            {pendingQrOrders.map((order) => (
+              <div key={order.id} className="bg-white border border-amber-200 rounded-xl p-3 space-y-2">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="font-black text-[#111827]">{order.tableName}{order.customerName ? ` • ${order.customerName}` : ''}</span>
+                  <span className="font-mono font-bold text-emerald-800">{formatCurrency(order.totalAmount)}</span>
+                </div>
+                <div className="text-xs text-[#374151] space-y-0.5">
+                  {order.items.map((it, idx) => (
+                    <div key={idx} className="flex justify-between">
+                      <span>{it.qty} × {it.productName}</span>
+                      <span className="font-mono">₹{(it.qty * it.unitRate).toFixed(0)}</span>
+                    </div>
+                  ))}
+                  {order.notes && <div className="text-[11px] text-amber-800 italic">Note: {order.notes}</div>}
+                </div>
+                <div className="flex items-center gap-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => void handleAcceptQrOrder(order)}
+                    className="flex-1 h-8 px-3 bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                  >
+                    <ChefHat className="w-3.5 h-3.5" /> Accept &amp; Send KOT
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      updateTableQrOrderStatus(order.id, 'dismissed');
+                      setQrOrders(getTableQrOrders());
+                    }}
+                    className="h-8 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-semibold cursor-pointer"
+                  >
+                    Dismiss
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
       {/* Header + Print Server Toggle */}
       <div className="bg-[#FDFBF7] border border-[#1F1B16]/12 rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-xs">
         <div className="flex items-center gap-3">

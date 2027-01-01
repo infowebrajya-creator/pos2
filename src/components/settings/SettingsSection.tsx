@@ -1176,6 +1176,14 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ onToast }) => 
                   offLabel: 'OFF'
                 },
                 {
+                  key: 'enableTableQrOrdering' as const,
+                  title: 'Table QR Digital Menu & Self-Ordering',
+                  desc: 'Show printable Table QR codes in Tables and let dine-in customers scan to browse the menu and place orders straight into Phone Orders.',
+                  checked: billingForm.enableTableQrOrdering === true,
+                  onLabel: 'ON',
+                  offLabel: 'OFF'
+                },
+                {
                   key: 'autoPrintOnPaymentSelect' as const,
                   title: '1-Tap Payment Auto-Print (KOT & Bill)',
                   desc: 'Tapping Cash, UPI, or Card immediately prints KOT + Bill and disables the separate Print bill button.',

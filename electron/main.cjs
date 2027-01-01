@@ -12,6 +12,62 @@ let mainWindow = null;
 let tray = null;
 let printServer = null;
 let isQuitting = false;
+let lanSyncState = null;
+
+function getLanSyncFilePath() {
+  return path.join(app.getPath('userData'), 'lan-sync-state.json');
+}
+
+function loadLanSyncState() {
+  if (lanSyncState) return lanSyncState;
+  try {
+    const p = getLanSyncFilePath();
+    if (fs.existsSync(p)) {
+      lanSyncState = JSON.parse(fs.readFileSync(p, 'utf8'));
+      return lanSyncState;
+    }
+  } catch { /* ignore */ }
+  lanSyncState = {
+    updatedAt: '',
+    products: [],
+    diningTables: [],
+    kots: [],
+    invoices: [],
+    customers: [],
+    qrOrders: []
+  };
+  return lanSyncState;
+}
+
+function mergeById(existing = [], incoming = [], maxItems = 1000) {
+  const map = new Map();
+  for (const item of existing) {
+    if (item && item.id) map.set(String(item.id), item);
+  }
+  for (const item of incoming) {
+    if (!item || !item.id) continue;
+    const id = String(item.id);
+    const prev = map.get(id);
+    if (!prev) {
+      map.set(id, item);
+    } else {
+      const prevTs = prev.updatedAt || prev.createdAt || '';
+      const nextTs = item.updatedAt || item.createdAt || '';
+      if (!prevTs || nextTs >= prevTs) {
+        map.set(id, item);
+      }
+    }
+  }
+  const merged = Array.from(map.values());
+  return merged.slice(0, maxItems);
+}
+
+function saveLanSyncState(next) {
+  lanSyncState = next;
+  try {
+    fs.writeFileSync(getLanSyncFilePath(), JSON.stringify(next), 'utf8');
+  } catch { /* ignore */ }
+}
 
 function resolveAssetPath(filename) {
   const distCandidate = path.join(__dirname, '../dist', filename);
@@ -356,6 +412,44 @@ function startEmbeddedPrintServer() {
         } catch (err) {
           res.writeHead(500, { 'Content-Type': 'application/json' });
           res.end(JSON.stringify({ ok: false, error: err?.message || 'Silent print failed' }));
+        }
+      });
+      return;
+    }
+
+    if (req.method === 'GET' && req.url === '/sync/snapshot') {
+      const state = loadLanSyncState();
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ ok: true, updatedAt: state.updatedAt, state }));
+      return;
+    }
+
+    if (req.method === 'POST' && req.url === '/sync/push') {
+      let body = '';
+      req.on('data', (chunk) => {
+        body += chunk;
+        if (body.length > 15 * 1024 * 1024) req.destroy();
+      });
+      req.on('end', () => {
+        try {
+          const payload = JSON.parse(body || '{}');
+          const cur = loadLanSyncState();
+          const now = new Date().toISOString();
+          const next = {
+            updatedAt: now,
+            products: Array.isArray(payload.products) ? mergeById(cur.products, payload.products, 5000) : cur.products,
+            diningTables: Array.isArray(payload.diningTables) ? mergeById(cur.diningTables, payload.diningTables, 200) : cur.diningTables,
+            kots: Array.isArray(payload.kots) ? mergeById(cur.kots, payload.kots, 400) : cur.kots,
+            invoices: Array.isArray(payload.invoices) ? mergeById(cur.invoices, payload.invoices, 300) : cur.invoices,
+            customers: Array.isArray(payload.customers) ? mergeById(cur.customers, payload.customers, 3000) : cur.customers,
+            qrOrders: Array.isArray(payload.qrOrders) ? mergeById(cur.qrOrders, payload.qrOrders, 150) : cur.qrOrders,
+          };
+          saveLanSyncState(next);
+          res.writeHead(200, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ ok: true, updatedAt: now }));
+        } catch (err) {
+          res.writeHead(400, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ ok: false, error: err?.message || 'Invalid sync payload' }));
         }
       });
       return;

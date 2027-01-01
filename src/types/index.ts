@@ -411,6 +411,7 @@ export interface BillingSettings {
   enableTableManagement?: boolean;
   enableKotSystem?: boolean;
   enableTokenSystem?: boolean;
+  enableTableQrOrdering?: boolean;
   deliveryPackingCharge?: number;
   parcelCharge1Plate?: number;
   parcelCharge2Plates?: number;

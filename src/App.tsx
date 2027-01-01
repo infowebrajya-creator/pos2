@@ -34,6 +34,7 @@ import {
   switchToOfflineMode
 } from './lib/realtimeSync';
 import { getSupabaseClient } from './lib/supabase';
+import { startLanSyncLoop } from './lib/lanSync';
 import { db } from './lib/db';
 
 import { LoginPage } from './components/auth/LoginPage';
@@ -49,6 +50,7 @@ const PhoneOrdersSection = lazy(() => import('./components/sales/PhoneOrdersSect
 const PromotionsSection = lazy(() => import('./components/promotions/PromotionsSection').then(m => ({ default: m.PromotionsSection })));
 const SettingsSection = lazy(() => import('./components/settings/SettingsSection').then(m => ({ default: m.SettingsSection })));
 const OwnerDashboardModal = lazy(() => import('./components/common/OwnerDashboardModal').then(m => ({ default: m.OwnerDashboardModal })));
+const CustomerQrMenuPage = lazy(() => import('./components/tables/CustomerQrMenuPage').then(m => ({ default: m.CustomerQrMenuPage })));
 
 class WorkspaceErrorBoundary extends Component<
   { children: React.ReactNode; onReset: () => void },
@@ -215,6 +217,7 @@ export function App() {
   // Preload lazy workspace tab chunks during idle time after login for instant tab switching
   useEffect(() => {
     if (!isAuthenticated) return;
+    const stopLanSync = startLanSyncLoop(6000);
     const preloadTabs = () => {
       void import('./components/products/ProductsSection');
       void import('./components/inventory/InventorySection');
@@ -225,10 +228,16 @@ export function App() {
     const w = window as any;
     if (typeof w.requestIdleCallback === 'function') {
       const id = w.requestIdleCallback(preloadTabs, { timeout: 2000 });
-      return () => w.cancelIdleCallback?.(id);
+      return () => {
+        stopLanSync();
+        w.cancelIdleCallback?.(id);
+      };
     }
     const t = setTimeout(preloadTabs, 1200);
-    return () => clearTimeout(t);
+    return () => {
+      stopLanSync();
+      clearTimeout(t);
+    };
   }, [isAuthenticated]);
   const toggleChatbot = useChatbotStore((state) => state.toggleOpen);
   const { status: realtimeStatus, connectedDevices, latencyMs } = useRealtimeStore();
@@ -529,6 +538,25 @@ export function App() {
   );
   const desktopNavItems = navItems.filter((item) => item.id !== 'settings');
   const canAccessSettings = effectivePermissions['settings'] !== false;
+
+  const qrMenuParams = useMemo(() => {
+    if (typeof window === 'undefined') return { isQrMenu: false, tableId: '', tableName: '' };
+    const params = new URLSearchParams(window.location.search);
+    return {
+      isQrMenu: params.get('qrMenu') === '1',
+      tableId: params.get('tableId') || '',
+      tableName: params.get('table') || 'Table',
+    };
+  }, []);
+
+  // Customer QR Self-Ordering View (bypasses staff login; respects ON/OFF toggle)
+  if (qrMenuParams.isQrMenu) {
+    return (
+      <Suspense fallback={<div className="min-h-screen bg-[#F7F4EC] flex items-center justify-center font-bold text-[#0F172A]">Loading Digital Menu...</div>}>
+        <CustomerQrMenuPage tableId={qrMenuParams.tableId} tableName={qrMenuParams.tableName} />
+      </Suspense>
+    );
+  }
 
   // Render Login Page if user is not authenticated
   if (!isAuthenticated) {

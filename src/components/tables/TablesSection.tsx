@@ -1,11 +1,13 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   UtensilsCrossed, ShoppingBag, Bike, Plus, Users, Clock,
-  ArrowRightLeft, Trash2, Receipt
+  ArrowRightLeft, Trash2, Receipt, QrCode
 } from 'lucide-react';
 import { useTableStore } from '../../store/useTableStore';
 import { useKotStore } from '../../store/useKotStore';
 import { useBillingStore } from '../../store/useBillingStore';
+import { useSettingsStore } from '../../store/useSettingsStore';
+import { TableQrModal } from './TableQrModal';
 import type { DiningTable, OrderType } from '../../types';
 
 interface TablesSectionProps {
@@ -16,9 +18,13 @@ export const TablesSection: React.FC<TablesSectionProps> = ({ onOpenOrderScreen 
   const { tables, loadTables, addTable, deleteTable, setActiveTable, transferTable } = useTableStore();
   const { kots, loadKots } = useKotStore();
   const { openTableOrder, setOrderContext, switchCart } = useBillingStore();
+  const { billingSettings, shopProfile } = useSettingsStore();
+  const isTableQrEnabled = billingSettings?.enableTableQrOrdering === true;
 
   const [selectedArea, setSelectedArea] = useState<string>('All');
   const [isAddOpen, setIsAddOpen] = useState(false);
+  const [isQrModalOpen, setIsQrModalOpen] = useState(false);
+  const [qrTargetTableId, setQrTargetTableId] = useState<string | null>(null);
   const [newName, setNewName] = useState('');
   const [newArea, setNewArea] = useState('Main Hall');
   const [newCapacity, setNewCapacity] = useState(4);
@@ -100,14 +106,43 @@ export const TablesSection: React.FC<TablesSectionProps> = ({ onOpenOrderScreen 
             {stats.occupied} running, {stats.billed} waiting to pay
           </p>
         </div>
-        <button
-          type="button"
-          onClick={() => setIsAddOpen((v) => !v)}
-          className="min-w-[44px] min-h-[44px] rounded-full bg-white border border-slate-200/80 text-[#0066FF] flex items-center justify-center shadow-2xs cursor-pointer"
-          aria-label="Add table"
-        >
-          <Plus className="w-5 h-5" strokeWidth={2} />
-        </button>
+        <div className="flex items-center gap-2">
+          {isTableQrEnabled && (
+            <button
+              type="button"
+              onClick={() => {
+                setQrTargetTableId(null);
+                setIsQrModalOpen(true);
+              }}
+              className="min-w-[44px] min-h-[44px] rounded-full bg-white border border-slate-200/80 text-[#B45309] flex items-center justify-center shadow-2xs cursor-pointer"
+              aria-label="Table QR codes"
+            >
+              <QrCode className="w-5 h-5" strokeWidth={2} />
+            </button>
+          )}
+          {isTableQrEnabled && (
+            <button
+              type="button"
+              onClick={() => {
+                setQrTargetTableId(null);
+                setIsQrModalOpen(true);
+              }}
+              className="min-h-[44px] flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-lg bg-[#FFFBEB] hover:bg-amber-100/70 text-[#B45309] border border-amber-300/60 text-[13px] font-semibold cursor-pointer transition-colors"
+            >
+              <QrCode className="w-4 h-4 shrink-0" strokeWidth={1.75} />
+              <span className="truncate">Table QRs</span>
+            </button>
+          )}
+
+          <button
+            type="button"
+            onClick={() => setIsAddOpen((v) => !v)}
+            className="min-w-[44px] min-h-[44px] rounded-full bg-white border border-slate-200/80 text-[#0066FF] flex items-center justify-center shadow-2xs cursor-pointer"
+            aria-label="Add table"
+          >
+            <Plus className="w-5 h-5" strokeWidth={2} />
+          </button>
+        </div>
       </div>
 
       {/* Desktop Top Bar: Dining Floor Header + Quick Order Actions */}
@@ -140,6 +175,20 @@ export const TablesSection: React.FC<TablesSectionProps> = ({ onOpenOrderScreen 
             <Bike className="w-4 h-4 text-[var(--wr-text-secondary)] shrink-0" strokeWidth={1.5} />
             <span className="truncate">Delivery</span>
           </button>
+
+          {isTableQrEnabled && (
+            <button
+              type="button"
+              onClick={() => {
+                setQrTargetTableId(null);
+                setIsQrModalOpen(true);
+              }}
+              className="min-h-[44px] flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-lg bg-[#FFFBEB] hover:bg-amber-100/70 text-[#B45309] border border-amber-300/60 text-[13px] font-semibold cursor-pointer transition-colors"
+            >
+              <QrCode className="w-4 h-4 shrink-0" strokeWidth={1.75} />
+              <span className="truncate">Table QRs</span>
+            </button>
+          )}
 
           <button
             type="button"
@@ -376,6 +425,19 @@ export const TablesSection: React.FC<TablesSectionProps> = ({ onOpenOrderScreen 
                 </span>
 
                 <div className="flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
+                  {isTableQrEnabled && (
+                    <button
+                      type="button"
+                      title="Print Table QR"
+                      onClick={() => {
+                        setQrTargetTableId(table.id);
+                        setIsQrModalOpen(true);
+                      }}
+                      className="min-w-[44px] min-h-[44px] -my-2 inline-flex items-center justify-center rounded-lg hover:bg-amber-50 text-[#B45309] cursor-pointer transition-colors"
+                    >
+                      <QrCode className="w-4 h-4" strokeWidth={1.75} />
+                    </button>
+                  )}
                   {(isOccupied || isBilled) && (
                     <button
                       type="button"
@@ -407,6 +469,16 @@ export const TablesSection: React.FC<TablesSectionProps> = ({ onOpenOrderScreen 
           );
         })}
       </div>
+      )}
+
+      {isTableQrEnabled && (
+        <TableQrModal
+          isOpen={isQrModalOpen}
+          onClose={() => setIsQrModalOpen(false)}
+          tables={tables}
+          shopName={shopProfile.shopName || 'PRO POS'}
+          initialTableId={qrTargetTableId}
+        />
       )}
     </div>
   );

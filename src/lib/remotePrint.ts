@@ -1,5 +1,6 @@
 import { getSupabaseClient } from './supabase';
 import { tryLocalBridgePrint } from './silentPrintManager';
+import { tryAndroidNativePrint } from './androidNativePrinter';
 import type { PrintSettings } from '../types';
 
 const PRINT_SERVER_KEY = 'webrajya_is_print_server';
@@ -104,6 +105,11 @@ export async function enqueueRemotePrintJob(params: {
   printerName?: string;
   bridgeUrl?: string;
 }): Promise<{ success: boolean; id?: string; error?: string }> {
+  // 0. Native Android Direct Thermal Print (TCP Port 9100 or Bluetooth SPP - no PC needed!)
+  if (params.escposBase64 && (await tryAndroidNativePrint(params.escposBase64))) {
+    return { success: true, id: `android_native_${Date.now()}` };
+  }
+
   // 1. Offline-first LAN Print Server (Counter PC Electron / Print Bridge over local Wi-Fi)
   const savedBridgeUrl =
     params.bridgeUrl ||
